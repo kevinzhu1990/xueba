@@ -218,7 +218,10 @@
     .admin-grid{ grid-template-columns:1fr; }
   }
 </style>
-</head>
+<style>
+.island-link{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:10px auto 16px;padding:13px 16px;border-radius:18px;background:linear-gradient(115deg,#006ba8,#007975);color:white;text-decoration:none;font-weight:800;box-shadow:0 4px #005475;max-width:960px;font-size:17px}
+.island-link small{font-size:13px;color:#fff7bf}
+</style></head>
 <body>
 <div id="app">
 
@@ -229,7 +232,8 @@
         <div class="auth-emoji">🎒</div>
         <div class="auth-title">小学霸学习乐园</div>
         <div class="auth-sub">家长登录后可以管理多个孩子档案，并把学习记录同步到云端。<br>也可以先用游客模式体验。</div>
-        <form onsubmit="event.preventDefault();loginParentUI()">
+        <a href="./english/" class="island-link"><span>🐳 单词小岛</span><small>英语 · 粤语　出发 ›</small></a>
+    <form onsubmit="event.preventDefault();loginParentUI()">
         <div class="auth-label">家长邮箱</div>
         <input id="parentEmail" class="auth-input" maxlength="80" autocomplete="email" placeholder="parent@example.com">
         <div class="auth-label">密码</div>
@@ -283,6 +287,7 @@
       <button id="soundBtn" class="sound-btn" onclick="toggleSound()" title="声音开关">🔊</button>
       <div class="star-box">⭐ <span id="totalStars">0</span></div>
     </div>
+    <a href="./english/" class="island-link"><span>🐳 单词小岛</span><small>英语 · 粤语　出发 ›</small></a>
     <div class="habit-panel" id="habitPanel"></div>
     <div class="habit-panel" id="dailyPlanPanel"></div>
     <div class="habit-panel" id="gradePanel"></div>
