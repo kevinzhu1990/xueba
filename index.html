@@ -258,7 +258,18 @@ body:has(#islandWindow[open]){overflow:hidden}
 #islandWait{text-align:center;padding:20px}
 #islandWait a{display:block;padding:10px}
 @media(max-width:370px){.hub-btn{font-size:14px}.hub-box{padding:11px}.hub-trip i{width:61px;height:66px}#home .topbar h1{width:100%}}
-</style><style>.supply-total,.supply-msg{background:#fff1c1;color:#724000;border-radius:14px;padding:10px;margin:12px 0 6px;font-weight:800;text-align:center;font-size:16px}.supply-msg{font-size:15px;background:#dbfff2;color:#095648}.schoolWallet{line-height:1.5}</style></head>
+</style><style>.supply-total,.supply-msg{background:#fff1c1;color:#724000;border-radius:14px;padding:10px;margin:12px 0 6px;font-weight:800;text-align:center;font-size:16px}.supply-msg{font-size:15px;background:#dbfff2;color:#095648}.schoolWallet{line-height:1.5}</style><style>
+#learnCard{overflow-wrap:anywhere;background:linear-gradient(155deg,#effbff,white 44%);border:2px solid white}
+#learnCard .fc-sub{color:#125f94}#learnCard .fc-a{color:#11613c}
+.tryGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:12px}
+.tryGrid:has(>button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+.tryGrid button{font:inherit;font-weight:750;padding:12px 8px;color:#134772;background:#f0faff;border:2px solid #93d6fa;border-radius:16px;box-shadow:0 4px #bfdef2;min-height:52px;cursor:pointer;overflow-wrap:anywhere}
+.tryGrid button:active{transform:translateY(3px);box-shadow:none}
+#practiceNote{color:#135e80;font-weight:bold;margin:12px 0}
+#learnNext{background:linear-gradient(110deg,#1459aa,#007999)!important}
+@media(prefers-reduced-motion:no-preference){#learnCard .fc-a,#practiceNote{animation:uncover .26s ease-out}@keyframes uncover{from{opacity:0;transform:translateY(6px)}}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head>
 <body><dialog id="islandWindow"><header><button onclick="exitIsland()">‹ 回学习乐园</button><span>单词小岛 · 本机记录</span></header><div id="islandWait">小鲸正在准备行李，首次加载约 19 MB…<a href="./english/" target="_blank" rel="noopener">加载慢？单独打开游客版</a></div></dialog>
 <div id="app">
 
@@ -749,7 +760,7 @@ const EN = {
   家人:[["mother","妈妈","👩"],["father","爸爸","👨"],["sister","姐妹","👧"],["brother","兄弟","👦"],["grandma","奶奶","👵"],["grandpa","爷爷","👴"],["baby","宝宝","👶"],["family","家庭","👨‍👩‍👧"]],
   食物:[["rice","米饭","🍚"],["bread","面包","🍞"],["egg","鸡蛋","🥚"],["milk","牛奶","🥛"],["water","水","💧"],["cake","蛋糕","🍰"],["noodle","面条","🍜"],["meat","肉","🍖"],["juice","果汁","🧃"],["candy","糖果","🍬"]],
   自然:[["sun","太阳","☀️"],["moon","月亮","🌙"],["star","星星","⭐"],["sky","天空","🌌"],["tree","树","🌳"],["flower","花","🌸"],["rain","雨","🌧️"],["wind","风","💨"],["snow","雪","❄️"],["cloud","云","☁️"]],
-  学习:[["book","书","📖"],["pen","钢笔","🖊️"],["pencil","铅笔","✏️"],["bag","书包","🎒"],["ruler","尺子","📏"],["desk","桌子","🪑"],["chair","椅子","💺"],["paper","纸","📄"],["school","学校","🏫"],["class","班级","👫"]],
+  学习:[["book","书","📖"],["pen","钢笔","🖊️"],["pencil","铅笔","✏️"],["bag","书包","🎒"],["ruler","尺子","📏"],["desk","书桌","📝"],["chair","椅子","🪑"],["paper","纸","📄"],["school","学校","🏫"],["class","班级","👫"]],
   动作:[["run","跑","🏃"],["jump","跳","⛹️"],["walk","走","🚶"],["eat","吃","🍽️"],["drink","喝","🥤"],["sleep","睡","😴"],["read","读","📖"],["write","写","✍️"],["sing","唱","🎤"],["swim","游泳","🏊"]],
   交通:[["car","汽车","🚗"],["bus","公交车","🚌"],["bike","自行车","🚲"],["train","火车","🚆"],["plane","飞机","✈️"],["boat","船","⛵"],["truck","卡车","🚚"],["taxi","出租车","🚕"]],
   天气:[["hot","热","🥵"],["cold","冷","🥶"],["sunny","晴","🌞"],["rainy","下雨","🌧️"],["windy","刮风","🌬️"],["cloudy","多云","☁️"]],
@@ -791,7 +802,27 @@ function genEnglish(){
       const L=en[0].toUpperCase();
       push(`单词 ${en} 的第一个字母是？`, L, rot(LETTERS.filter(x=>x!==L), en.charCodeAt(0)), null, Math.max(1, lv-1));
       // 看图选英文（与中→英不同的题面）
-      push(`${emo} 看图选出正确的英文单词`, en, rot(otherEn,idx+2), null, lv);
+      const pictureKey = `${emo} 看图选出正确的英文单词`;
+      const clue = {
+        desk:"写作业时，我把书放在书桌上。哪个词表示书桌？",
+        class:"全班同学一起上课。哪个词表示班级？",
+        head:"戴帽子的身体部位叫什么？",
+        jump:"双脚同时离开地面，向上跳！哪个词表示跳？",
+        floor:"房间里，脚下踩着的是地板。哪个词表示地板？",
+        zoo:"我们去看长颈鹿和狮子的地方叫什么？",
+        farm:"种庄稼、养牛羊的农场怎么说？",
+        nurse:"护士正在照顾病人。哪个词表示护士？",
+        big:"大象比老鼠大。哪个词表示大？",
+        small:"老鼠比大象小。哪个词表示小？",
+        short:"两根绳子，一长一短。哪个词表示短的？",
+        slow:"小乌龟爬得很慢。哪个词表示慢的？",
+        fast:"猎豹跑得很快。哪个词表示快的？"
+      }[en];
+      const context = ["家人","时间","课堂指令","情绪","形容词","职业"].includes(cat);
+      const prompt = clue || (context ? `根据提示选英文单词：${zh}` : "看图选出正确的英文单词");
+      const count = DATA.english.questions.length;
+      push(pictureKey, en, rot(otherEn,idx+2), null, lv);
+      if (DATA.english.questions.length > count) DATA.english.questions[count].q = `${emo} ${prompt}`;
     });
   }
 }
@@ -2954,7 +2985,7 @@ function renderEnCats(){
 function learnEn(cat){
   beginLearnSession((cat==="all")? DATA.english.cards : DATA.english.cards.filter(c=>c.say===cat), cat);
 }
-function learnBack(){ go(curSubject==="english"? "enCatScreen":"modeScreen"); }
+function learnBack(){window.speechSynthesis?.cancel(); go(curSubject==="english"? "enCatScreen":"modeScreen"); }
 
 function beginLearnSession(cards, scope){
   const available=visibleLearnCards(cards);
@@ -2979,6 +3010,7 @@ function learnAnswer(text, reading){
   }).join("");
 }
 function renderLearn(){
+  window.speechSynthesis?.cancel();
   const c = learnCards[learnIdx];
   const next=document.getElementById("learnNext"), review=document.getElementById("learnReview");
   if(!c){
@@ -2992,16 +3024,17 @@ function renderLearn(){
   const total=learnReviewPhase ? learnReviewCards.length : learnDeck.length;
   document.getElementById("learnCount").textContent=learnReviewPhase ? `🔁 再练 ${count} / ${total} 张` : `第 ${count} / ${total} 张 · 想一想再揭晓`;
   document.getElementById("learnBar").style.width=((Math.min(learnIdx+1,learnDeck.length)/learnDeck.length)*100)+"%";
-  const speakBtn=curSubject==="cantonese"
+  const speakBtn=!store.sound?"<small>声音已关闭</small>":!("speechSynthesis" in window)?"<small>浏览器不支持朗读</small>":curSubject==="cantonese"
     ? (hkVoice ? `<button class="speakbtn" onclick="speakCard()">🔊 听粤语</button>` : `<div class="fc-detail">🔇 此设备暂无粤语语音，${learnRevealed ? "可看粤拼跟家人一起读。" : "先猜意思，揭晓后再看粤拼。"}</div>`)
     : `<button class="speakbtn" onclick="speakCard()">🔊 ${learnRevealed ? "再听一遍" : "听一听"}</button>`;
   let html;
   if(c.front!==undefined){
     const lvTag=c.lv ? levelText(c.lv) : "";
     html = `
-      <div class="fc-sub">${learnText(c.tag||"知识点")} ${learnText(lvTag)}</div>
-      <div class="fc-prompt">${learnRevealed ? "答对了吗？试着讲给家人听" : "先在心里想一想"}</div>
+      <div class="fc-sub">${learnText(c.tag||"知识点")}</div>
+      <div class="fc-prompt">${c.choices ? (learnRevealed?"一起看答案":"点选答案 · 练习不扣分") : c.cantonese ? "听粤语，说说它的意思" : /[？?]/.test(c.front)?"试着说出你的答案": "你了解它吗？点下方看讲解"}</div>
       <div class="fc-q">${learnText(c.front).replace(/\n/g,"<br>")}</div>
+      ${c.choices ? (learnRevealed ? '<div id="practiceNote" role="status"></div>' : '<div class="tryGrid">'+c.choices.map((x,i)=>'<button onclick="pickPractice('+i+')">'+learnText(x)+'</button>').join("")+'</div>') : ""}
       ${learnRevealed ? learnAnswer(c.back,curSubject==="reading") : ""}
       ${speakBtn}`;
   } else {
@@ -3014,7 +3047,7 @@ function renderLearn(){
       ${speakBtn}`;
   }
   document.getElementById("learnCard").innerHTML = html;
-  next.textContent=learnRevealed ? (learnIdx===learnCards.length-1 ? (!learnReviewPhase&&learnReviewCards.length ? "我会了，复习一下 →" : "我会了，去测一测 →") : "我会了，下一张 →") : "想好了，看答案";
+  next.textContent=learnRevealed ? (learnIdx===learnCards.length-1 ? (!learnReviewPhase&&learnReviewCards.length ? "我会了，复习一下 →" : "我会了，去测一测 →") : "我会了，下一张 →") : c.choices?"不会做，看看讲解":c.front&&!/[?？]/.test(c.front)?"打开讲解":"想好了，看答案";
   review.style.display=learnRevealed&&!learnReviewPhase ? "block" : "none";
 }
 document.getElementById("learnNext").onclick = ()=>{
@@ -3070,6 +3103,7 @@ function speak(txt, lang){
   if(!store.sound) return;                 // 声音总开关关闭时不朗读
   if(!('speechSynthesis' in window)) return;
   if(!usVoice && !zhVoice && !hkVoice) pickVoices();
+  if(lang==="zh-CN")txt=txt.replace(/−/g,"减").replace(/÷/g,"除以").replace(/×/g,"乘以").replace(/=/g,"等于");
   const u = new SpeechSynthesisUtterance(txt);
   if(lang==="zh-HK"){
     if(!hkVoice) return;                     // 没有粤语语音时不能用普通话冒充
@@ -3092,8 +3126,7 @@ function speakCard(){
   if(curSubject==="cantonese"){
     speak(c.cantonese,"zh-HK");
   } else if(c.front!==undefined){
-    if(curSubject==="reading"&&learnRevealed) speak(c.back, "zh-CN");
-    else speak(c.front+(learnRevealed ? "。"+c.back : ""), "zh-CN");
+    speak(learnRevealed ? c.back : c.front,"zh-CN");
   } else if(curSubject==="english" && /^[a-zA-Z]/.test(c.word)){
     speak(c.word, "en-US");          // 英语单词
   } else {
@@ -3613,6 +3646,476 @@ runStartupStep("base-question-bank",()=>buildAll());
 runStartupStep("curriculum-enhancements",()=>{if(window.applyCurriculumEnhancements)window.applyCurriculumEnhancements(DATA);});
 runStartupStep("append-v2-question-bank",()=>{if(window.XUEBA_QUESTION_BANK)window.XUEBA_QUESTION_BANK.append(DATA);});
 runStartupStep("normalize-question-bank",()=>normalizeQuestionBank());
+runStartupStep("math-review",()=>{
+  for(const subject of [DATA.math,DATA.olympiad]){
+    for(const q of subject.questions){
+      q.o.forEach((v,i)=>{
+        if(i===q.a||!/^3-\d+$/.test(v))return;
+        let alt=Number(q.o[q.a])+2;
+        while(q.o.includes(String(alt)))alt++;
+        q.o[i]=String(alt);
+        if(q.optionExplanations)q.optionExplanations[i]="再算一遍，检查每一步。";
+      });
+      q.q=q.q.replace(/用火柴棒摆(\d+)个首尾相连、共用边的正方形，需要多少根？/,"用火柴棒横着摆一排，共$1个一样大的正方形。每边用一根，相邻两格共用一边，需要几根？")
+             .replace("一根绳子剪一刀","一根绳子拉直后从中间剪一刀")
+             .replace("袋里红球和蓝球各很多","袋里只有红球和蓝球，两种球各有十个，不放回地摸球");
+    }
+  }
+  const examples={
+  "知识点：多位数乘一位数": [
+    "123×3 等于多少？",
+    "分开算，300＋60＋9＝369。"
+  ],
+  "知识点：除数是一位数的除法": [
+    "84÷4 等于多少？",
+    "80÷4＝20，4÷4＝1，合起来是21。"
+  ],
+  "知识点：亿以内数的读写": [
+    "5080000 怎么读？",
+    "先按四位一级分成508和0000，读作五百零八万。"
+  ],
+  "知识点：三位数乘两位数的笔算": [
+    "125×12 等于多少？",
+    "125×10＋125×2＝1250＋250＝1500。"
+  ],
+  "知识点：试商和验算": [
+    "96÷24 等于多少？怎么验算？",
+    "商是4，用24×4＝96验算。"
+  ],
+  "知识点：括号和运算顺序": [
+    "24÷(2＋4) 先算哪一步？",
+    "先算括号里的2＋4＝6，再算24÷6＝4。"
+  ],
+  "知识点：乘法分配律": [
+    "99×8 怎么巧算？",
+    "把99写成100减1，算800－8＝792。"
+  ],
+  "知识点：锐角直角钝角和平角": [
+    "120°是什么角？",
+    "大于90°且小于180°，是钝角。"
+  ],
+  "知识点：判断平行和垂直": [
+    "两条直线相交成直角，是什么关系？",
+    "互相垂直，因为夹角是90°。"
+  ],
+  "知识点：用总数除以份数求平均数": [
+    "80分和90分，平均几分？",
+    "先求和再除以2，170÷2＝85分。"
+  ],
+  "知识点：小数乘除法启蒙": [
+    "一支笔1.5元，4支多少钱？",
+    "15角×4＝60角，也就是6元。"
+  ],
+  "知识点：因数和倍数启蒙": [
+    "12是3的倍数吗？",
+    "是。12÷3＝4，没有余数。"
+  ],
+  "知识点：1年级数与计算": [
+    "8＋4等于多少？",
+    "先用2凑成10，再加2，得到12。"
+  ],
+  "知识点：1年级图形与几何": [
+    "正方形有几条一样长的边？",
+    "四条边一样长。"
+  ],
+  "知识点：1年级统计与概率": [
+    "红花4朵，黄花2朵，哪种多？",
+    "红花多，因为4大于2。"
+  ],
+  "知识点：1年级综合实践": [
+    "有4元，买笔花2元，还剩多少？",
+    "用原来的钱减去花掉的钱，剩2元。"
+  ],
+  "知识点：1年级分数与小数": [
+    "一个苹果平均分给两人，每人多少？",
+    "每人一半，两半合起来是一个。"
+  ],
+  "知识点：1年级解决问题": [
+    "树上有4只鸟，又飞来2只，共几只？",
+    "把两群合起来，4＋2＝6只。"
+  ],
+  "知识点：2年级数与计算": [
+    "4个2相加是多少？",
+    "用乘法，4×2＝8。"
+  ],
+  "知识点：2年级图形与几何": [
+    "两个分开的三角形一共有几个顶点？",
+    "每个三角形有3个顶点，合计6个。"
+  ],
+  "知识点：2年级统计与概率": [
+    "4票和2票相差几票？",
+    "用多的减去少的，4－2＝2票。"
+  ],
+  "知识点：2年级综合实践": [
+    "4点整过2小时是几点？",
+    "时针向前走两大格，是6点。"
+  ],
+  "知识点：2年级分数与小数": [
+    "两张饼平均分给4人，每人得多少？",
+    "每张切成两半，每人得到半张。"
+  ],
+  "知识点：2年级解决问题": [
+    "8颗糖平均分给2人，每人几颗？",
+    "8÷2＝4颗。"
+  ],
+  "知识点：3年级数与计算": [
+    "40×2等于多少？",
+    "4个十乘2等于8个十，也就是80。"
+  ],
+  "知识点：3年级图形与几何": [
+    "边长4厘米的正方形，周长多少？",
+    "四条边相加，4×4＝16厘米。"
+  ],
+  "知识点：3年级统计与概率": [
+    "周一借书4本，周二借书2本，共几本？",
+    "两天合计4＋2＝6本。"
+  ],
+  "知识点：3年级综合实践": [
+    "4米等于多少厘米？",
+    "1米等于100厘米，所以是400厘米。"
+  ],
+  "知识点：3年级分数与小数": [
+    "蛋糕平均切成4块，一块占几分之几？",
+    "分母是4，取一块就是1/4。"
+  ],
+  "知识点：3年级解决问题": [
+    "每袋4颗糖，两袋吃掉2颗，剩几颗？",
+    "先算4×2＝8，再减2，剩6颗。"
+  ],
+  "知识点：4年级数与计算": [
+    "4×102怎样巧算？",
+    "拆成4×100＋4×2，结果是408。"
+  ],
+  "知识点：4年级图形与几何": [
+    "长4厘米、宽2厘米，长方形面积是多少？",
+    "长乘宽，4×2＝8平方厘米。"
+  ],
+  "知识点：4年级统计与概率": [
+    "4和6的平均数是多少？",
+    "两数相差2，中间的5就是平均数。"
+  ],
+  "知识点：4年级综合实践": [
+    "一排4棵树，相邻两棵相距2米，首尾多远？",
+    "4棵树之间有3个间隔，共6米。"
+  ],
+  "知识点：4年级分数与小数": [
+    "0.4元等于几角？",
+    "1元等于10角，所以是4角。"
+  ],
+  "知识点：4年级解决问题": [
+    "每分钟走40米，2分钟走多少米？",
+    "速度乘时间，40×2＝80米。"
+  ],
+  "知识点：5年级数与计算": [
+    "8的最小正因数是多少？",
+    "1能整除每个正整数，所以最小正因数是1。"
+  ],
+  "知识点：5年级图形与几何": [
+    "三角形底4厘米，高2厘米，面积是多少？",
+    "底乘高除以2，得4平方厘米。"
+  ],
+  "知识点：5年级统计与概率": [
+    "抛一枚均匀硬币，正面和反面哪面更可能朝上？",
+    "两面机会相同，各是二分之一。"
+  ],
+  "知识点：5年级综合实践": [
+    "一瓶水0.4升，两瓶多少升？",
+    "两瓶共800毫升，即0.8升。"
+  ],
+  "知识点：5年级分数与小数": [
+    "1/4＋1/4等于多少？",
+    "分母不变，分子相加得到2/4，再约分得1/2。"
+  ],
+  "知识点：5年级解决问题": [
+    "每盒4支笔，共8支，需要几盒？",
+    "总数除以每盒支数，8÷4＝2盒。"
+  ],
+  "知识点：6年级数与计算": [
+    "4的二分之一是多少？",
+    "4乘二分之一，也就是4÷2＝2。"
+  ],
+  "知识点：6年级图形与几何": [
+    "半径4厘米的圆，直径多少？",
+    "直径是半径的2倍，等于8厘米。"
+  ],
+  "知识点：6年级统计与概率": [
+    "20人中有4人戴眼镜，占百分之几？",
+    "4÷20＝20％。"
+  ],
+  "知识点：6年级综合实践": [
+    "地图上1厘米代表2千米，4厘米代表多远？",
+    "4个2千米是8千米。"
+  ],
+  "知识点：6年级分数与小数": [
+    "40％写成小数是多少？",
+    "除以100，得到0.4。"
+  ],
+  "知识点：6年级解决问题": [
+    "一本书80页，已读一半，还剩多少页？",
+    "另一半是80÷2＝40页。"
+  ],
+  "知识点：1年级数与计算核心知识": [
+    "8＋6等于多少？",
+    "先用2凑成10，再加4，得到14。"
+  ],
+  "知识点：1年级图形与几何核心知识": [
+    "长方形有几个直角？",
+    "四个角都是直角。"
+  ],
+  "知识点：1年级统计与概率核心知识": [
+    "红花6朵，黄花2朵，哪种多？",
+    "红花多，因为6大于2。"
+  ],
+  "知识点：1年级解决问题核心知识": [
+    "树上有6只鸟，又飞来2只，共几只？",
+    "把两群合起来，6＋2＝8只。"
+  ],
+  "知识点：1年级分数与小数核心知识": [
+    "一半和一个哪个大？",
+    "同一个苹果的一半比整个苹果小。"
+  ],
+  "知识点：1年级综合实践核心知识": [
+    "有6元，买笔花2元，还剩多少？",
+    "用原来的钱减去花掉的钱，剩4元。"
+  ],
+  "知识点：2年级数与计算核心知识": [
+    "6个2相加是多少？",
+    "用乘法，6×2＝12。"
+  ],
+  "知识点：2年级图形与几何核心知识": [
+    "正方形和长方形都有几个直角？",
+    "都有4个直角。正方形的四条边还一样长。"
+  ],
+  "知识点：2年级统计与概率核心知识": [
+    "6票和2票相差几票？",
+    "用多的减去少的，6－2＝4票。"
+  ],
+  "知识点：2年级解决问题核心知识": [
+    "12颗糖平均分给2人，每人几颗？",
+    "12÷2＝6颗。"
+  ],
+  "知识点：2年级分数与小数核心知识": [
+    "一块饼平均分给4人，怎么切？",
+    "先平均分成两半，每半再平均分成两份。"
+  ],
+  "知识点：2年级综合实践核心知识": [
+    "6点整过2小时是几点？",
+    "时针向前走两大格，是8点。"
+  ],
+  "知识点：3年级数与计算核心知识": [
+    "60×2等于多少？",
+    "6个十乘2等于12个十，也就是120。"
+  ],
+  "知识点：3年级图形与几何核心知识": [
+    "边长6厘米的正方形，周长多少？",
+    "四条边相加，6×4＝24厘米。"
+  ],
+  "知识点：3年级统计与概率核心知识": [
+    "周一借书6本，周二借书2本，共几本？",
+    "两天合计6＋2＝8本。"
+  ],
+  "知识点：3年级解决问题核心知识": [
+    "每袋6颗糖，两袋吃掉2颗，剩几颗？",
+    "先算6×2＝12，再减2，剩10颗。"
+  ],
+  "知识点：3年级分数与小数核心知识": [
+    "蛋糕平均切成6块，一块占几分之几？",
+    "分母是6，取一块就是1/6。"
+  ],
+  "知识点：3年级综合实践核心知识": [
+    "6米等于多少厘米？",
+    "1米等于100厘米，所以是600厘米。"
+  ],
+  "知识点：4年级数与计算核心知识": [
+    "6×102怎样巧算？",
+    "拆成6×100＋6×2，结果是612。"
+  ],
+  "知识点：4年级图形与几何核心知识": [
+    "长6厘米、宽2厘米，长方形面积是多少？",
+    "长乘宽，6×2＝12平方厘米。"
+  ],
+  "知识点：4年级统计与概率核心知识": [
+    "6和8的平均数是多少？",
+    "两数相差2，中间的7就是平均数。"
+  ],
+  "知识点：4年级解决问题核心知识": [
+    "每分钟走60米，2分钟走多少米？",
+    "速度乘时间，60×2＝120米。"
+  ],
+  "知识点：4年级分数与小数核心知识": [
+    "0.6元等于几角？",
+    "1元等于10角，所以是6角。"
+  ],
+  "知识点：4年级综合实践核心知识": [
+    "一排6棵树，相邻两棵相距2米，首尾多远？",
+    "6棵树之间有5个间隔，共10米。"
+  ],
+  "知识点：5年级数与计算核心知识": [
+    "12的最大正因数是多少？",
+    "12÷12＝1，最大的正因数是它本身。"
+  ],
+  "知识点：5年级图形与几何核心知识": [
+    "三角形底6厘米，高2厘米，面积是多少？",
+    "底乘高除以2，得6平方厘米。"
+  ],
+  "知识点：5年级统计与概率核心知识": [
+    "两次抛硬币，能保证一次正面吗？",
+    "不能，两次都有可能是反面。"
+  ],
+  "知识点：5年级解决问题核心知识": [
+    "每盒6支笔，共12支，需要几盒？",
+    "总数除以每盒支数，12÷6＝2盒。"
+  ],
+  "知识点：5年级分数与小数核心知识": [
+    "1/6＋1/6等于多少？",
+    "分母不变，分子相加得到2/6，再约分得1/3。"
+  ],
+  "知识点：5年级综合实践核心知识": [
+    "一瓶水0.6升，两瓶多少升？",
+    "两瓶共1200毫升，即1.2升。"
+  ],
+  "知识点：6年级数与计算核心知识": [
+    "6的二分之一是多少？",
+    "6乘二分之一，也就是6÷2＝3。"
+  ],
+  "知识点：6年级图形与几何核心知识": [
+    "半径6厘米的圆，直径多少？",
+    "直径是半径的2倍，等于12厘米。"
+  ],
+  "知识点：6年级统计与概率核心知识": [
+    "20人中有6人戴眼镜，占百分之几？",
+    "6÷20＝30％。"
+  ],
+  "知识点：6年级解决问题核心知识": [
+    "一本书120页，已读一半，还剩多少页？",
+    "另一半是120÷2＝60页。"
+  ],
+  "知识点：6年级分数与小数核心知识": [
+    "60％写成小数是多少？",
+    "除以100，得到0.6。"
+  ],
+  "知识点：6年级综合实践核心知识": [
+    "地图上1厘米代表2千米，6厘米代表多远？",
+    "6个2千米是12千米。"
+  ],
+  "知识点：找规律、巧算、排队和植树": [
+    "一排树有8个间隔，两端都种，共几棵？",
+    "起点有1棵，每过一个间隔多1棵，共1＋8＝9棵。"
+  ]
+};
+  for(const subject of [DATA.math,DATA.olympiad]){
+    for(const c of subject.cards){
+      if(c.word==="剪绳问题")c.mean="绳子拉直，每次只剪断一处。剪1刀变2段，剪2刀变3段，每次多一段。";
+      const line=examples[c.back?.split("\n")[0]];
+      if(Array.isArray(line))[c.front,c.back]=line;
+    }
+  }
+});
+// Invoke after curriculum loading. Keep question ids and answer positions stable.
+function applyScienceFixes(data) {
+  let count=0;
+  function fix(k,old,q,a,why,other) {
+    const d=data[k];
+    for(const x of d.questions.filter(x=>x.q===old)){
+      const o=other ? [...other] : x.o.slice();
+      if(other)o.splice(x.a,0,a); else o[x.a]=a;
+      Object.assign(x,{q,o,explain:why});
+      count++;
+    }
+    for(const c of d.cards)if(c.front?.replace(/\s/g,'')===old){
+      c.front=q;c.back='答案：'+a+'\n想一想：'+why;
+    }
+  }
+  const biology=(...args)=>fix('biology',...args);
+  const physics=(...args)=>fix('physics',...args);
+  const chemistry=(...args)=>fix('chemistry',...args);
+  for(const [names,where,a,bad,why] of [
+    ['鱼 鲸鱼 海豚 鸭','在水里划水前进','游泳',['走','跑','飞'],'在水中靠身体或脚掌划水前进，就是游泳。'],
+    ['青蛙 兔子 袋鼠','用后腿蹬地，身体腾空再落下','跳',['走','游泳','爬'],'后腿发力，身体离开地面再落下，这是跳跃。'],
+    ['鸟 蜜蜂 蝴蝶 蝙蝠 鸽子','扇动翅膀在空中前进','飞',['走','游泳','爬'],'翅膀扇动，帮助身体在空中飞行。'],
+    ['马 老虎 狐狸','在地面上快速追赶伙伴，四脚交替迈开且有时同时离地','跑',['走','游泳','飞'],'奔跑时可以出现四脚同时离地的时刻。'],
+    ['猫 狗 鸡 牛 羊 大象 熊猫 企鹅 长颈鹿','在地面上一小步一小步慢慢散步','走',['游泳','飞','跳'],'慢慢散步时，脚轮流向前迈。'],
+    ['蛇 蚂蚁 乌龟 蜘蛛 蜗牛','贴近地面缓缓前进','爬',['飞','游泳','跳'],'贴近地面缓慢移动，常叫作爬行。'],
+    ['松鼠 猴子','抓住树干往上攀','爬',['飞','游泳','跑'],'抓住树干往上攀，就是爬树。'],
+    ['螃蟹','在沙滩上用几对步足向身体侧面移动','横着爬',['飞','游泳','跳'],'身体向侧面移动，叫横着爬。']
+  ]) for(const name of names.split(' '))biology(name+'怎么移动？',name+where+'，这是在做什么？',a,why,bad);
+  for(const [animal,action,why] of [['蜜蜂','采蜜','蜜蜂从花中采集花蜜。'],['蝴蝶','吸花蜜','许多蝴蝶用长长的口器吸花蜜。']])
+    biology(animal+'一般住在哪里？',animal+action+'时，最可能飞到哪里？','花丛',why,['冰面','水底','沙堆']);
+  for(const [n,part,a,b] of [
+    ['鸟','像外衣一样覆盖身体的是什么','有羽毛','鳞片'],['狗','哪项能帮助身体保暖','有毛','有硬壳'],
+    ['鸡','哪项能帮助身体保暖','有羽毛','有鳞片覆盖全身'],['鸭','哪项能帮助身体保暖','有羽毛','有硬壳'],
+    ['鸽子','哪项能帮助身体保暖','有羽毛','有硬壳覆盖头部'],['袋鼠','哪项能让妈妈把幼崽装在里面','有育儿袋','有翅膀'],
+    ['长颈鹿','哪项方便它够到高处的树叶','脖子很长','有羽毛'],['松鼠','哪项能描述它像小伞一样的尾巴','尾巴蓬松','尾巴光滑无毛']
+  ])biology(n+'身上有什么特征？',n+'的身体特征中，'+part+'？',a,n+(n==='袋鼠'?'妈妈':'')+a+'。',[b,'有鱼鳍','有八条腿']);
+  biology('蜘蛛用什么呼吸？','不同种类的蜘蛛可能用哪些器官呼吸？','书肺或气管，有些两者都有','不同蜘蛛的呼吸器官有差异，不能都归为只用气管。',['鱼鳃','羽毛','触角']);
+  biology('关于大树，下面哪个对？','许多树木的树干横截面上，一圈圈的生长痕迹叫什么？','年轮','在季节变化明显的地方，树木生长快慢不同，常形成一圈圈年轮。',['花瓣','叶脉','根毛']);
+  biology('关于向日葵，下面哪个对？','向日葵还没开花时，花蕾白天通常朝哪边转？','朝着太阳','幼嫩的花蕾会跟着太阳转动，成熟花盘通常朝东。',['一直向北','一直向南','一直向下']);
+  biology('关于仙人掌，下面哪个对？','许多仙人掌的茎肥厚多汁，适合在哪种干旱环境生长？','沙漠','肥厚的茎可以储存水分。',['池塘里','海底','沼泽中']);
+  physics('什么时候会有影子？','光照在墙上，怎样才能让墙上出现手影？','把手放在光源和墙之间','手挡住了部分光，墙上就出现了较暗的手影。',['关掉所有光源','把手放到墙后面','只对着墙拍手']);
+  physics('声音是怎么来的？','敲鼓时，是什么使鼓发出声音？','鼓面振动','鼓面来回振动，引起周围空气振动，声音就传了出去。');
+  physics('有光被挡住时','不透明的物体挡住照向白墙的部分光时，墙上会怎样？','会有影子','光被挡住的地方比周围暗，形成影子。',['整面墙都变亮','墙会发光','墙会透明']);
+  physics('晚上没有光','如果房间里一点光也没有，我们能看到什么？','看不见东西','看到物体需要有光从物体进入眼睛。');
+  physics('热气球能升上天，是因为里面的空气被加热后变得？','热气球内的空气受热膨胀，同样体积的空气和冷空气相比怎样？','更轻','同样体积下，热空气的质量更小。');
+  chemistry('水变冷会变成什么？','把一小杯清水放在零下十八度的冷冻室里一整天，会得到什么？','冰','温度足够低，水会从液态变成固态的冰。');
+  chemistry('水遇冷会怎样？','冬天，池塘表面的水持续降温到冰点以下，通常会怎样？','结成冰','水需要冷到一定程度才会结冰。');
+  chemistry('把糖放进水里会怎样？','把一小勺白糖放进一大杯温水里，充分搅拌后会怎样？','糖溶解在水里','糖仍在水里，只是分散开了，看不见糖粒了。');
+  chemistry('冰化成水这个过程叫什么？','冰从固态变成液态水，科学上把这个过程叫什么？','熔化','物质从固态变为液态叫熔化。');
+  fix('geography','美国的首都是哪里？','美国的首都是哪里？','华盛顿特区','华盛顿特区是美国首都，与美国西北部的华盛顿州不同。');
+  biology('向日葵的花盘白天会怎样？','幼小的向日葵还没开花，花蕾白天通常会怎样？','朝着太阳转','幼嫩的花蕾会随太阳转动，成熟的花盘通常朝东。',['一直向北','始终垂向地面','一直朝着月亮']);
+  for(const c of data.biology.cards)if(c.tag==='动物档案'){
+    c.back=c.back.replace('蜜蜂：用气管，飞，住在花丛','蜜蜂：用气管呼吸，会飞，在花丛中采蜜')
+      .replace('蝴蝶：用气管，飞，住在花丛','蝴蝶：用气管呼吸，会飞，常到花丛中吸花蜜')
+      .replace('蜘蛛：用气管，爬，住在墙角，八条腿，会结网','蜘蛛：用书肺或气管呼吸，有的两者都有。蜘蛛有八条腿，有些织网捕食')
+      .replace('有育儿袋','雌性有育儿袋');
+  }
+  for(const c of data.geography.cards)if(c.back)c.back=c.back.replace('美国 的首都是 华盛顿。','美国的首都是华盛顿特区。');
+  return count;
+}
+runStartupStep("science-review",()=>applyScienceFixes(DATA));
+function prepareLessons(){
+  for(const [key,{cards,questions}] of Object.entries(DATA)){
+    const used=new Set();
+    if(key==="math")for(const q of questions){
+      if(q.id==="v2-math-mul-1")q.q="每箱有246支笔，32箱共有多少支笔？";
+      if(q.id==="v2-math-div-1")q.q="864本书平均放到24个书架上，每个书架放几本？";
+    }
+    const byTitle=new Map(questions.map(q=>[q.q,q]));
+    function example(q){
+      used.add(q.id);
+      const answer=q.o[q.a];
+      const why=/^正确答案是/.test(q.explain)?"":q.explain;
+      return {front:[q.text,q.q].filter(Boolean).join("\n\n"),back:"答案："+answer+(why?"\n"+why:""),tag:"小挑战",lv:q.lv,choices:shuffleQuestionOptions(q).o,answer};
+    }
+    for(let i=0;i<cards.length;i++){
+      const c=cards[i];
+      if(c.word==="逆推法"){
+        cards[i]={front:"一个数加上 3 等于 10，这个数是多少？",tag:"逆推法",lv:1,choices:["3","7","13"],answer:"7",back:"这个数是 7。\n倒着算：10 − 3 = 7。\n验算：7 + 3 = 10。"};
+      }else if(c.word==="倒着想"){
+        cards[i]={front:"小猫吃掉了 3 条鱼，妈妈又送来 5 条。现在有 10 条鱼，原来有几条？",tag:"🐱 倒着想",lv:1,choices:["5 条","8 条","12 条"],answer:"8 条",back:"原来有 8 条鱼。\n第一步：先把妈妈送的 5 条拿回去，10 − 5 = 5。\n第二步：再把吃掉的 3 条补回来，5 + 3 = 8。\n验算：8 − 3 + 5 = 10，正好！"};
+      }else if(c.tag==="课程路线"||/前置知识：/.test(c.back)||/下面哪|下列|以下哪/.test(c.front)||/读一读$/.test(c.front)){
+        const q=byTitle.get(c.front)||questions.find(q=>q.text===c.back&&q.text&&!used.has(q.id))||
+          questions.find(q=>!used.has(q.id)&&q.lv===c.lv&&(q.tag===c.tag||q.unit===c.tag))||
+          questions.find(q=>!used.has(q.id)&&q.lv===c.lv)||questions.find(q=>!used.has(q.id));
+        if(q)cards[i]=example(q);
+      }else if(c.word&&!(key==="english"&&/^[a-z]/i.test(c.word))&&!(key==="idiom"&&i>5)){
+        cards[i]={front:c.word,back:c.mean,tag:"方法小课堂",lv:c.lv||1};
+      }
+    }
+    if(["history","olympiad"].includes(key)){
+      for(const q of questions)if(!used.has(q.id))cards.push(example(q));
+    }
+  }
+}
+function pickPractice(i){
+  const c=learnCards[learnIdx];
+  if(learnRevealed||!c?.choices)return;
+  const hit=c.choices[i]===c.answer;
+  learnRevealed=true;renderLearn();
+  const note=document.getElementById("practiceNote");
+  note.textContent=hit?"⭐ 答对啦！说说你是怎么想的？":"你选了「"+c.choices[i]+"」。一起看看原因吧！";
+}
+
+runStartupStep("practice-cards",prepareLessons);
 window.XUEBA_RUNTIME_STATUS={ready:window.XUEBA_STARTUP_ERRORS.length===0,errors:window.XUEBA_STARTUP_ERRORS,counts:Object.fromEntries(Object.entries(DATA).map(([key,value])=>[key,value.questions?.length||0]))};
 function initApp(){
   if(new URLSearchParams(location.search).get("admin")==="1"){
