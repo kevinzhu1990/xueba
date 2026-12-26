@@ -269,6 +269,15 @@ body:has(#islandWindow[open]){overflow:hidden}
 #learnNext{background:linear-gradient(110deg,#1459aa,#007999)!important}
 @media(prefers-reduced-motion:no-preference){#learnCard .fc-a,#practiceNote{animation:uncover .26s ease-out}@keyframes uncover{from{opacity:0;transform:translateY(6px)}}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><style>#voyage{background:#fff;padding:6px 6px 1px;border-radius:24px;margin:10px 0;box-shadow:0 6px 18px #15477917}
+.seascape{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 87% 19%,#fff8b0 0 13px,#ffffff40 15px,transparent 46px),linear-gradient(110deg,#064575 12%,#087aaa 54%,#52d6ed);border-radius:19px;color:white}
+.seascape.night{background:radial-gradient(circle at 87% 20%,#fffddd 0 12px,#fffdac33 14px,transparent 45px),linear-gradient(120deg,#101b50,#334799 75%,#798bd3)}
+.voytext{width:72%;padding:15px 0 21px 16px;font-weight:650;line-height:1.5;text-shadow:0 1px 3px #053856}
+.voytext h2{margin:4px 0;color:white;font-size:23px}.voyfoot{text-align:center;color:#115579;font-size:14px;padding-top:9px}
+.surf{position:absolute;inset:auto -30% -17px;height:42px;background:radial-gradient(ellipse at bottom,#62e4ea 66%,transparent 68%) 0 0/84px 100%;z-index:-1;filter:drop-shadow(0 -7px #ffffff50)}
+.mist .surf{filter:drop-shadow(0 -10px 7px #fff)}
+.whalepal{position:absolute;bottom:13px;right:3%;background:none;border:none;font-size:clamp(46px,15vw,75px);cursor:pointer;padding:0;filter:drop-shadow(0 6px 5px #033d6266)}
+@media(prefers-reduced-motion:no-preference){.screen.active .surf{animation:tide 7s linear infinite}.screen.active .whalepal span{display:block;animation:swim 3s ease-in-out infinite alternate}@keyframes tide{to{background-position:84px 0}}@keyframes swim{to{transform:translateY(-7px) rotate(-8deg)}}}
 </style></head>
 <body><dialog id="islandWindow"><header><button onclick="exitIsland()">‹ 回学习乐园</button><span>单词小岛 · 本机记录</span></header><div id="islandWait">小鲸正在准备行李，首次加载约 19 MB…<a href="./english/" target="_blank" rel="noopener">加载慢？单独打开游客版</a></div></dialog>
 <div id="app">
@@ -329,7 +338,7 @@ body:has(#islandWindow[open]){overflow:hidden}
   </div>
 
   <!-- 首页 -->
-  <div id="home" class="screen">
+  <div id="field" class="screen"></div><div id="home" class="screen">
     <div class="topbar">
       <h1>🎒 小学霸乐园</h1>
       <button id="profileBtn" class="profile-chip" onclick="switchChild()" title="切换孩子/退出"></button>
@@ -337,7 +346,7 @@ body:has(#islandWindow[open]){overflow:hidden}
       <button id="soundBtn" class="sound-btn" onclick="toggleSound()" title="声音开关">🔊</button>
       <div class="star-box">⭐ <span id="totalStars">0</span></div>
     </div>
-    <div class="hub-row"><button class="hub-btn" onclick="startTodayLearning()">今日挑战 ›</button><button class="hub-btn soft" onclick="document.getElementById('subjectGrid').scrollIntoView()">全部学科 ↓</button><button class="hub-btn soft" onclick="const d=document.querySelector('#home details');d.open=true;d.scrollIntoView()">选年级</button></div><section class="hub-box"><div class="hub-trip"><i></i><div><h2>单词小岛</h2><small class="islandStats"></small></div></div>
+    <div class="hub-row"><button class="hub-btn" onclick="startTodayLearning()">今日挑战 ›</button><button class="hub-btn soft" onclick="document.getElementById('subjectGrid').scrollIntoView()">全部学科 ↓</button><button class="hub-btn soft" onclick="const d=document.querySelector('#home details');d.open=true;d.scrollIntoView()">选年级</button></div><section id="voyage"></section><section class="hub-box"><div class="hub-trip"><i></i><div><h2>单词小岛</h2><small class="islandStats"></small></div></div>
 <div class="hub-row"><button class="hub-btn sun" onclick="launchIsland()">去小岛</button><button class="hub-btn" onclick="launchIsland('story')">星鲸奇遇</button><button class="hub-btn" onclick="launchIsland('nest')">孵化伙伴</button></div>
 <div class="hub-row"><button class="hub-btn soft" id="hubGrade" onclick="launchIsland('grade',0)">分级练词</button><button class="hub-btn soft" onclick="launchIsland('daily',0)">英语复习</button><button class="hub-btn soft" onclick="launchIsland('map',1)">粤语探险</button></div>
 <div class="schoolWallet"></div><div id="supplyButtons"></div><div class="hub-small">各科每题首次答对获得 1 份点心和 1 块木材。小岛进度按本机档案保存，单独统计。跨设备请用小岛内的云端账号。</div></section>
@@ -2386,10 +2395,7 @@ function recordAnswer(subject, isCorrect){
 function totalWrong(){
   return Object.keys(DATA||{}).reduce((sum, key)=>sum+wrongCount(key), 0);
 }
-function wrongCount(subject){
-  const qs = DATA[subject]?.questions || [];
-  return (store.wrong[subject]||[]).filter(i=>qs[i] && !isMastered(subject, i)).length;
-}
+function wrongCount(subject){return reviewPool(subject).length;}
 function subjectRate(key){
   const h=store.history[key];
   if(!h || !h.attempts) return "";
@@ -2424,7 +2430,7 @@ function isMastered(subject, idx){
 function masteredCount(subject){
   const total = DATA[subject]?.questions?.length || 0;
   let n = 0;
-  for(let i=0;i<total;i++) if(isMastered(subject, i)) n++;
+  for(let i=0;i<total;i++) if(inScope(DATA[subject].questions[i])&&isMastered(subject, i)) n++;
   return n;
 }
 function unmasteredItems(subject, lv){
@@ -2433,7 +2439,7 @@ function unmasteredItems(subject, lv){
   if(lv && lv!=='all') items = items.filter(x=>(x.q.lv||1)===lv);
   const win = gradeWindow();                       // 按孩子年级筛掉超纲题
   if(win) items = items.filter(x=>gradeMatch(x.q, win));
-  return items.filter(x=>!isMastered(subject, x.i));
+  return items.filter(x=>inScope(x.q)&&!isMastered(subject, x.i));
 }
 function recordQuestionResult(subject, idx, isCorrect){
   const q = DATA[subject]?.questions?.[idx];
@@ -2491,7 +2497,7 @@ function poolCount(lv){
 }
 function openSetup(){
   setupLv=curSubject==="cantonese" ? "all" : Math.min(getSubjectLevel(curSubject),maxAccessibleLevel()); setupCount=8; setupCustom=8;
-  renderChips(); go('setupScreen');
+  if(!poolCount(setupLv))setupLv='all';renderChips(); go('setupScreen');
 }
 function renderChips(){
   // 难度
@@ -2650,7 +2656,7 @@ function renderHome(){
   const sb=document.getElementById("soundBtn"); if(sb) sb.textContent = store.sound? "🔊":"🔇";
   renderHabitPanel();
   renderDailyPlan();
-  renderGradePanel();refreshIsland();
+  renderGradePanel();refreshIsland();voyageHome();
   const grid = document.getElementById("subjectGrid");
   grid.innerHTML = "";
   const order = window.XUEBA_CURRICULUM?.SUBJECT_ORDER || Object.keys(DATA);
@@ -2670,8 +2676,11 @@ function renderHome(){
       <div class="name">${s.name}</div>
       <div class="route-badge">${meta.route || s.route || "课程"}</div>
       <div class="cnt">当前 ${levelText(lvl)} · 核心进度 ${progress?.pct ?? 0}%</div>
-      <div class="cnt">${s.questions.length}题 · 已会${learnedN}${wrongN?` · 错题${wrongN}`:""}${locked?" · 🔒 会员":""}</div>
+      <div class="cnt">${s.questions.filter(inScope).length}题 · 已会${learnedN}${wrongN?` · 错题${wrongN}`:""}${locked?" · 🔒 会员":""}</div>
       ${rate?`<div class="rate">正确率 ${rate}</div>`:"<div class=\"rate\">还没测试</div>"}`;
+    if(!locked&&!s.questions.some(inScope)&&!visibleLearnCards(s.cards).length){
+      div.disabled=true;div.querySelector(".cnt").textContent="当前年级暂无练习";
+    }
     div.onclick = ()=>locked?showMembershipRequired():openSubject(key);
     grid.appendChild(div);
   });
@@ -2685,24 +2694,14 @@ function renderGradePanel(){
   };
   const chips = chip(null,"不限") + GRADES.map(gr=>chip(gr.g, gr.label)).join("");
   const rec = getRecommendedLevel();
-  const limited = store.settings?.limitBySchoolGrade === true;
-  const tip = limited
-    ? (cur==null ? "已开启学校年级限制，请先选择孩子年级。" : `已按「${gradeLabel(cur)}」筛选题目。${rec.rate!=null? rec.text : ""}`)
-    : "学校年级只用于展示和推荐；当前按孩子实际能力出题，可在下方开启年级限制。";
-  document.getElementById("gradePanel").innerHTML =
-    `<div class="habit-title">孩子年级</div>
-     <div class="chips" style="gap:8px">${chips}</div>
-     <div class="habit-tip">${tip}</div>
-     <label style="display:block;margin-top:10px;font-size:14px;color:#65758b"><input type="checkbox" ${limited?'checked':''} onchange="setGradeLimit(this.checked)"> 按学校年级限制题目范围</label>`;
-}
-function setGradeLimit(enabled){
-  store.settings = store.settings || {};
-  store.settings.limitBySchoolGrade = !!enabled;
-  save();
-  renderHome();
+  const limited=schoolLimit()!=null;
+  document.getElementById("gradePanel").innerHTML=`<div class="habit-title">选择练习年级</div>
+   <div class="chips">${chips}</div><p>${limited?"只练本年级及以前的内容。高正确率不会自动跨级。":"全年级练习，默认不含进阶科学。"}</p>
+   <small>按题目难度建议分级，非指定课本目录。奥数、历史等为兴趣拓展。范围适用于主站，单词小岛另选年级。</small>
+   ${cur==null?'<label style="display:block"><input type="checkbox" '+(store.settings?.showExtra?'checked':'')+' onchange="store.settings=store.settings||{};store.settings.showExtra=this.checked;save();renderHome()">加入进阶科学（选学）</label>':""}`;
 }
 function setGrade(g){
-  store.grade = g;
+  store.grade = g;store.settings=store.settings||{};store.settings.showExtra=false;store.settings.limitBySchoolGrade=g!=null;
   if(currentParent && currentChild){
     currentChild.grade = g;
     updateChildProfile(currentParent.uid, currentChild.id, {grade:g});
@@ -2749,28 +2748,31 @@ function ensureDailyPlan(){
   save({skipCloud:true});
   return store.dailyPlan;
 }
+function activeTasks(){
+ return ensureDailyPlan().tasks.filter(t=>t.done>=t.count||(t.id==="wrong"?wrongCount(t.subject)>0:unmasteredItems(t.subject,"all").length>0));
+}
 function renderDailyPlan(){
-  const plan=ensureDailyPlan(), tasks=plan.tasks||[];
+  const tasks=activeTasks();
   const total=tasks.reduce((n,t)=>n+t.count,0), done=tasks.reduce((n,t)=>n+Math.min(t.done||0,t.count),0);
   const rows=tasks.map(t=>`<button class="chip${t.done>=t.count?' sel':''}" style="margin:4px 5px 0 0" onclick="startDailyTask('${t.id}')">${t.done>=t.count?'✓':'▶'} ${t.title} ${Math.min(t.done||0,t.count)}/${t.count}</button>`).join("");
   document.getElementById("dailyPlanPanel").innerHTML=`<div class="habit-title">今日学习计划</div><div class="habit-tip">先完成核心课程，再复习错题，最后做拓展。今日进度：${done}/${total}</div><div>${rows}</div><button class="nextbtn show" style="margin-top:10px;background:linear-gradient(135deg,#7b8cff,#a06bff)" onclick="startTodayLearning()">开始今日学习</button>`;
 }
 function startTodayLearning(){
-  const t=ensureDailyPlan().tasks.find(x=>(x.done||0)<x.count)||ensureDailyPlan().tasks[0];
+  const t=activeTasks().find(x=>(x.done||0)<x.count);if(!t)return smartTrip();
   startDailyTask(t.id);
 }
 function startDailyTask(id){
   const plan=ensureDailyPlan(), task=plan.tasks.find(x=>x.id===id); if(!task) return;
   if(!canAccessSubject(task.subject)){showMembershipRequired();return;}
   dailyActiveTaskId=id; curSubject=task.subject;
-  if(id==="wrong") startTest("wrong",{count:task.count});
-  else startTest("all",{lv:"all",count:task.count});
+  if(id==="wrong") startTest("wrong",{count:task.count,daily:true});
+  else startTest("all",{lv:"all",count:task.count,daily:true});
 }
 function updateDailyPlanProgress(){
   if(!dailyActiveTaskId) return;
   const plan=ensureDailyPlan(), task=plan.tasks.find(x=>x.id===dailyActiveTaskId); if(!task) return;
   task.done=Math.min(task.count,(task.done||0)+1);
-  if(plan.tasks.every(t=>(t.done||0)>=t.count)){
+  if(activeTasks().every(t=>(t.done||0)>=t.count)){
     plan.completed=true;
     if(!plan.bonusAwarded){plan.bonusAwarded=true;store.stars+=10;}
   }
@@ -2828,7 +2830,7 @@ function renderParent(){
   const weakDetail = report.recentWrong.length
     ? report.recentWrong.slice(0,5).map(x=>`${x.subject}「${x.q.replace(/<[^>]+>/g,"").slice(0,22)}」错${x.wrongs}次`).join("；")
     : "暂时还没有具体薄弱题点。";
-  const gradeText = report.grade==null? "未设置（显示全部难度）" : gradeLabel(report.grade);
+  const gradeText = report.grade==null? "未设置（全年级）" : gradeLabel(report.grade);
   const member = activeMembership();
   const savedMember = currentMembership();
   const memberText = member
@@ -2937,6 +2939,7 @@ function importProgress(event){
 }
 
 function openSubject(key){
+  dailyActiveTaskId=null;
   document.getElementById("subjectIsland").hidden=!["english","cantonese"].includes(key);
   curSubject = key;
   const s = DATA[key];
@@ -2955,16 +2958,8 @@ const LEARN_BATCH_SIZE=6;
 let learnCards=[], learnDeck=[], learnReviewCards=[];
 let learnReviewPhase=false, learnRevealed=false, learnCursorKey="", learnStart=0, learnAvailable=0;
 function visibleLearnCards(cards){
-  const grade = store.grade;
-  cards=(cards||[]).filter(c=>hasPremiumAccess()||(Number(c.lv)||1)<=maxAccessibleLevel());
-  if(grade==null) return cards;
-  const filtered = cards.filter(c=>{
-    const lv = Number(c.lv)||1;
-    if(grade<=1) return lv<=1;      // 低年级先看基础概念和生活观察
-    if(grade<=3) return lv<=2;      // 中低年级开放常用方法卡
-    return true;                    // 高年级开放全部拓展卡
-  });
-  return filtered.length ? filtered : cards;
+ const g=schoolLimit();
+ return (cards||[]).filter(c=>(hasPremiumAccess()||(c.lv||1)<=maxAccessibleLevel())&&(g==null?c.minSchool!==7||store.settings?.showExtra===true:c.minSchool<=g));
 }
 function startLearn(){
   if(curSubject==="english"){ renderEnCats(); go("enCatScreen"); return; }
@@ -3152,18 +3147,20 @@ function speakQuestion(){
 
 /* ============== 测试 ============== */
 function startTest(mode, cfg){
+  if(mode==="trip")return smartTrip();
+  if(!cfg?.daily)dailyActiveTaskId=null;
   if(!canAccessSubject(curSubject)){showMembershipRequired();return;}
   testMode = mode;
   const s = DATA[curSubject];
   if(mode==="wrong"){
-    const idxs = (store.wrong[curSubject]||[]).filter(i=>s.questions[i] && !isMastered(curSubject, i));
+    const idxs = reviewPool(curSubject);
     if(idxs.length===0){ go("testScreen"); showEmpty("太棒了！这一科没有需要重练的错题了。"); return; }
     testQueue = idxs.map(i=>({i, q:s.questions[i]}));
-    shuffle(testQueue);
+    shuffle(testQueue);if(cfg?.count)testQueue=testQueue.slice(0,cfg.count);
   } else {
     cfg = cfg || lastCfg || {lv:'all', count:SESSION_N};
     let pool = unmasteredItems(curSubject, cfg.lv);
-    if(pool.length===0){ go("testScreen"); showEmpty("这一组题都已学会啦！可以换个难度或换一科挑战。"); return; }
+    if(pool.length===0){ go("testScreen"); showEmpty("当前年级和难度暂无待练题，请换个难度或学科。"); return; }
     testQueue = pickPracticeQueue(curSubject, pool, cfg.count||SESSION_N);
   }
   testIdx=0; testCorrect=0; schoolWins=0;
@@ -3171,21 +3168,7 @@ function startTest(mode, cfg){
   renderQuestion();
 }
 
-function pickPracticeQueue(subject, pool, count){
-  if(window.XUEBA_ADAPTIVE) return window.XUEBA_ADAPTIVE.pickPracticeQueue(store, subject, pool, count);
-  const wrongSet = new Set(store.wrong[subject]||[]);
-  const easyWrong = [], normal = [];
-  pool.forEach(item=>{
-    const st = store.qstats?.[subject]?.[String(item.i)];
-    if(wrongSet.has(item.i) || (st && st.wrongs>0)) easyWrong.push(item);
-    else normal.push(item);
-  });
-  shuffle(easyWrong);
-  shuffle(normal);
-  const ordered = easyWrong.concat(normal);
-  return ordered.slice(0, Math.min(count, ordered.length));
-}
-
+function pickPracticeQueue(subject,pool,count){return variedQueue(subject,pool,count)}
 function showEmpty(msg){
   clearAutoNextTimers();
   document.getElementById("testBar").style.width="100%";
@@ -3211,7 +3194,7 @@ function renderQuestion(){
   const item = testQueue[testIdx];
   const q = item.q;
   document.getElementById("testBar").style.width = (testIdx/testQueue.length*100)+"%";
-  const meta = `${q.level||"基础"}${(q.tags&&q.tags[0])? " · "+q.tags[0] : ""}`;
+  const meta = `${testMode==="trip"?"🐳 "+voyageStops[voyageState().stage][0]+" · ":""}${q.gradeMin===7?"进阶选学 · ":""}${q.level||"基础"}${(q.tags&&q.tags[0])? " · "+q.tags[0] : ""}`;
   document.getElementById("qType").textContent =
     `第 ${testIdx+1} / ${testQueue.length} 题 · ${meta}` + (testMode==="wrong"?" · 错题重练":"");
   document.getElementById("qText").textContent = q.q;
@@ -3247,7 +3230,6 @@ function choose(btn, correct, qIndex){
   recordAnswerMeta(q, correct);                 // 最近正确率 + 知识点统计
   const qStat = recordQuestionResult(curSubject, qIndex, correct);
   const answerRecord = {
-    id:(crypto.randomUUID?crypto.randomUUID():`answer_${Date.now()}_${Math.random().toString(36).slice(2)}`),
     id:`${Date.now()}_${curSubject}_${qIndex}`,
     questionId:q.id || `${curSubject}_${qIndex}`,
     questionText:q.q,
@@ -3401,6 +3383,7 @@ function showResult(){
   document.getElementById("resultCard").innerHTML = `
     <div class="emoji">${emoji}</div>
     <h2>${msg}</h2>
+    ${testMode==="trip"?'<div class="advice">🐳 '+voyageState().pet+' · '+(schoolWins>0&&voyageState().n%3<schoolWins?"解锁新航段！":"继续探索")+'<br>'+voyageStops[voyageState().stage][1]+'</div>':""}
     <div class="score">${testCorrect} / ${total}</div>
     <p>答对 ${testCorrect} 题，得到 ${testCorrect} 颗⭐</p>
     <div class="advice">${advice}</div>
@@ -3542,7 +3525,7 @@ function getQuestionsByGrade(grade, subject, level){
   const subs = subject ? [subject] : Object.keys(DATA);
   subs.forEach(s=>{
     (DATA[s].questions||[]).forEach((q,i)=>{
-      if(grade!=null && !(q.gradeMin<=grade && grade<=q.gradeMax)) return;
+      if(q.sameAs!=null||q.gradeMin>(grade??6))return;
       if(level && level!=='all' && q.level!==level) return;
       out.push({subject:s, i, q});
     });
@@ -3589,16 +3572,7 @@ function getRecommendedLevel(subject){
   return            {dir:"stay", rate, level:"提高", text:`最近 ${n} 题正确率 ${rate}%，保持当前难度继续练习。`};
 }
 // 当前选题的有效年级窗口（按推荐结果略微放宽/收紧）
-function gradeWindow(){
-  if(store.settings?.limitBySchoolGrade !== true) return null;
-  const g = store.grade;
-  if(g==null) return null;                 // 不限年级
-  const rec = getRecommendedLevel(curSubject);
-  let lo = Math.max(0, g-1), hi = g;
-  if(rec.dir==="up")   hi = g+1;           // 表现好：放开高一档基础题
-  if(rec.dir==="down") { hi = g; lo = Math.max(0, g-1); }
-  return [lo, hi];
-}
+function gradeWindow(){const g=schoolLimit();return g==null?null:[0,g]}
 function gradeMatch(q, win){
   if(!win) return true;
   return q.gradeMin<=win[1] && q.gradeMax>=win[0];
@@ -4010,6 +3984,8 @@ runStartupStep("math-review",()=>{
 };
   for(const subject of [DATA.math,DATA.olympiad]){
     for(const c of subject.cards){
+      const sourceYear=Number(c.front?.match(/^([1-6])年级/)?.[1]);
+      if(sourceYear)c.sourceYear=sourceYear;
       if(c.word==="剪绳问题")c.mean="绳子拉直，每次只剪断一处。剪1刀变2段，剪2刀变3段，每次多一段。";
       const line=examples[c.back?.split("\n")[0]];
       if(Array.isArray(line))[c.front,c.back]=line;
@@ -4077,19 +4053,329 @@ function applyScienceFixes(data) {
   return count;
 }
 runStartupStep("science-review",()=>applyScienceFixes(DATA));
-function prepareLessons(){
-  for(const [key,{cards,questions}] of Object.entries(DATA)){
-    const used=new Set();
+// 建议首次练习年级，按本题实际运算要求判断，不限制高年级复习。
+function mathGrade(q) {
+  const s=String(q.q||q.front||"").replace(/\s+/g,"");
+  const tag=q.tag||"";
+  const nums=(s.match(/\d+/g)||[]).map(Number);
+  const largest=Math.max(0,...nums);
+  if (/鸡兔|假设法/.test(tag)||/鸡和兔/.test(s)) return /鸡有\d+只，兔有/.test(s)?2:4;
+  if (/抽屉原理/.test(tag)) return 5;
+  if (/周期|火柴棒|巧算|凑整|逆推$/.test(tag)) return 3;
+  if (/排队|植树|两端都种|年龄问题|盈亏|逻辑推理|等差规律/.test(tag)) return 2;
+  if (/小数乘法|因数和倍数/.test(tag)||/\d+\.\d+×|既是.*倍数/.test(s)) return 5;
+  if (/亿以内|三位数乘两位数|两位数除法|试商|括号|分配律|平均数|锐角|垂直|面积推理|速度时间路程|和倍问题|逆推应用/.test(tag)||/读作|°|平均分是多少|平均分是几|先加.*再乘/.test(s)) return 4;
+  if (/价格数量总价|分数意义/.test(tag)||/面积|周长|四分之一|长方体|每小时|每天读|每盒有\d+支笔|写作业|1,4,9,16/.test(s)) return 3;
+  if (/找规律/.test(s)) return largest<=10&&q.subject!=="olympiad"?1:2;
+  if (/^\d+[+\-−×÷]\d+/.test(s)) {
+    if(s.includes("÷")) return nums[1]>=10?4:nums[0]>81?3:2;
+    if(s.includes("×")) return Math.min(nums[0],nums[1])>=10?4:largest>=10?3:2;
+    return largest>=100?3:largest>20?2:1;
+  }
+  if (/小猫，每只|一周有|每盘|每本多少元|平均分给|平均分成|每排|每段|平均每人|里面有几个|倍是|装一袋|买6支|第10个/.test(s)||largest>20) return 2;
+  return 1;
+}
+
+function languageReview(DATA){
+  const log=[];
+  function revise(q,changes,reason){
+    const old=q.q;
+    Object.assign(q,changes);
+    log.push({id:q.id,old,reason});
+  }
+  // 原中译英与基础词卡重复，改为带中文线索的短句，保留题号与目标词。
+  const scenes={
+    apple:["I eat an ___.","我吃一个苹果。","egg orange ice-cream"],
+    book:["I read a ___.","我读一本书。","story letter poem"],
+    school:["I go to ___.","我去上学。","bed work sleep"],
+    family:["This is my ___.","这是我的家人。","friend class team"],
+    sunny:["It is ___ today.","今天阳光明媚。","rainy windy cloudy"],
+    run:["I can ___ fast.","我能跑得很快。","swim read write"],
+    happy:["I feel ___.","我很开心。","sad tired cold"],
+    water:["I drink ___.","我喝水。","milk juice tea"],
+    friend:["This is my ___.","这是我的朋友。","sister brother teacher"],
+    teacher:["This is my ___.","这是我的老师。","mother father friend"],
+    cat:["I see a ___.","我看见一只猫。","dog pig duck"],
+    dog:["I see a ___.","我看见一只狗。","cat rabbit bird"],
+    red:["My bag is ___.","我的书包是红色的。","blue yellow green"],
+    big:["The box is ___.","这个箱子很大。","small red new"],
+    eat:["I ___ rice.","我吃米饭。","cook like buy"]
+  };
+  for(const q of DATA.english.questions){
+    const word=q.o[q.a],s=scenes[word];
+    if(/^v2-english-translate-/.test(q.id)&&s&&q.q.endsWith("用英语怎么说？")){
+      const [line,zh,other]=s;
+      const o=other.split(" ");o.splice(q.a,0,word);
+      revise(q,{q:zh+" 选词填空："+line,o,explain:line.replace("___",word)+" "+zh},"用双语语境区分重复翻译题，干扰项改为同类词");
+    }
+  }
+  // 同一成语的第3和第9题原本逐字复用整组选项和答案。
+  const examples={
+    专心致志:"小安盯着棋盘思考下一步，连窗外的鸟叫都没听到。",
+    坚持不懈:"小雨跳绳总是绊脚，仍然每天练，终于能连跳一百下。",
+    井然有序:"图书馆的书按类别和编号排得整整齐齐。",
+    恍然大悟:"听完老师的提示，我突然明白了自己错在哪里。",
+    津津有味:"弟弟吃着刚出锅的饺子，一口接一口，直说好吃。",
+    五湖四海:"夏令营的伙伴来自祖国各地。",
+    画龙点睛:"海报添上最后一句标语，保护大海的主题一下就突出了。",
+    自相矛盾:"他说自己从来没坐过飞机，又说昨天刚坐飞机回来。",
+    亡羊补牢:"丢了一只鸡后，爷爷马上修好了鸡舍的破洞。",
+    拔苗助长:"妹妹刚学会拼音，爸爸就逼她一天背完一本书，结果她害怕读书了。"
+  };
+  const terms=Object.keys(examples);
+  for(const q of DATA.idiom.questions){
+    const answer=q.o[q.a];
+    if(/^v2-idiom-\d+-9$/.test(q.id)&&examples[q.tag]&&answer!==examples[q.tag]&&q.q.startsWith("再举一个")){
+      const i=terms.indexOf(q.tag),o=[1,2,3].map(n=>examples[terms[(i+n)%terms.length]]);
+      o.splice(q.a,0,examples[q.tag]);
+      revise(q,{o,explain:q.explain.replace(answer,examples[q.tag])},"第二次应用换成全新情境");
+    }
+    const full=q.q.startsWith("补全成语：")?q.q.slice(5).replace("（ ）",answer):q.q+" "+answer;
+    if(/厚积薄发|融会贯通|不耻下问|循序渐进|孜孜不倦|精益求精/.test(full)&&q.gradeMin<4)
+      revise(q,{gradeMin:4,gradeMax:6},"抽象学习方法移至中高年级拓展，非教材定级");
+    if(/^补全成语：/.test(q.q)&&/专心听讲|专心读书|勇敢顽强|认真负责|诚实守信|礼貌待人|团结协作|独立思考|反复推敲|查漏补缺|团结友爱|尊老爱幼/.test(full))
+      revise(q,{q:q.q.replace("补全成语","补全四字词语"),explain:"把“"+answer+"”填进去，读作“"+full+"”。"},"普通四字词语不笼统标为成语");
+  }
+  return log;
+}
+
+// Suggested entry grades for this game, independent of any particular textbook.
+function scienceGrade(q) {
+  const s=q.subject, t=[q.q,...(q.o||[])].join(' '),u=q.unit||'';
+  if(s==='history'){
+    if(/时间概念|古今对比/.test(u))return 1;
+    if(/时间线/.test(u))return 3;
+    if(/世界文明|世界历史|近代|历史影响/.test(u))return 6;
+    return /朝代|开创|制度|统一|之治|改革|发明/.test(t)?5:4;
+  }
+  if(s==='geography'){
+    if(/中国的首都|哪个星球|海水是什么味道/.test(q.q))return 1;
+    if(/首都|大洲|洲际|海拔|高原|盆地|经线|纬线|行政区|季风|降水量/.test(t))return 5;
+    if(/省会|发源|地形|河流|沙漠|山脉|海洋|流星/.test(t))return 4;
+    return /方向|季节|太阳/.test(q.q)?2:3;
+  }
+  if(s==='comprehensive')return /变量|公平|对照|误差|推理|因果/.test(t)?5:/证据|记录|测量|判断|比较/.test(t)?3:2;
+  if(s==='biology'){
+    if(/书肺|气管呼吸|呼吸器官|光合作用|食物链|细胞|繁殖|遗传|生态系统/.test(t))return 5;
+    if(/消化|心脏|血液|吸收|器官|传粉|发芽|呼吸|组织|年轮|脂肪|产卵|恒牙/.test(t))return 4;
+    if(/证据|说明|分类|比较|保护环境|昆虫|植物/.test(q.q))return 3;
+    return /几条腿|飞|游泳|什么味道|吃什么|刷牙/.test(q.q)?1:2;
+  }
+  if(s==='chemistry'||s==='physics'){
+    if(/硫化|氯化钠|酸碱指示剂|石灰水|升华|表面张力|哪种元素|铬|动能|惯性|助燃|吸附作用|气流快|水银|酒精灯|纯氧|酸雨/.test(t))return 7;
+    if(/折射|色散|密度|气压|气体膨胀|电磁铁|力臂|力矩|杠杆|滑轮|斜面|透镜|光年|氧化|化学变化|物理变化|碱性|酸性|沸点|凝固点|光谱/.test(t))return 6;
+    if(/反射|浮力|重力|摩擦|弹力|传播|真空|静电|二氧化碳|氧气|氮气|燃烧|铁锈|生锈|过滤|绝缘/.test(t))return 5;
+    if(/振动|音调|响度|电路|导电|电池|热量|蒸发|凝结|凝固|熔化|观察记录|研究/.test(t))return 4;
+    if(/溶解|混合|分离|液体|固体|气体|磁极|温度/.test(t))return 3;
+    return /什么味道|往下掉|听声音|看东西/.test(q.q)?1:2;
+  }
+  return 1;
+}
+function scienceReview(DATA){
+  function edit(k,i,text,answer,why,bad){
+    const d=DATA[k], q=d.questions.find(x=>x.id===k+'-'+i);
+    if(!q||q.q===text)return;
+    const old=q.q, o=bad?bad.slice():q.o.slice();
+    if(bad)o.splice(q.a,0,answer);else o[q.a]=answer;
+    q.o=o;q.q=text;q.explain=why;
+    for(const c of d.cards)if(c.front===old){
+      c.front=text;c.back='答案：'+answer+'\n想一想：'+why;
+      if(c.choices||c.answer){c.choices=o.slice();c.answer=answer;}
+    }
+  }
+  const bio=(...args)=>edit('biology',...args),chem=(...args)=>edit('chemistry',...args),phy=(...args)=>edit('physics',...args);
+  bio(186,'骆驼的驼峰里主要储存什么？','脂肪','驼峰中的脂肪能储存能量，驼峰不是水袋。');
+  bio(202,'吸入的空气经过鼻腔和气管后，主要在哪里进行气体交换？','肺','空气先经过呼吸道，进入肺后在肺泡里进行气体交换。');
+  bio(203,'食物中的大多数营养物质主要在哪里被吸收？','小肠','小肠内壁有许多绒毛，能帮助吸收营养物质。',['口腔','食道','胃']);
+  bio(205,'如果四颗智齿都长齐，且其他恒牙也齐全，共有多少颗恒牙？','32颗','上下两排各有16颗。有人没有长齐智齿，牙齿总数会不同。');
+  phy(56,'光在同一种均匀透明的物质中通常怎样传播？','沿直线传播','光在均匀透明的物质里通常沿直线传播。');
+  phy(61,'通常把彩虹的颜色分成几种来描述？','七种','常用红橙黄绿蓝靛紫来描述彩虹，颜色之间其实是连续变化的。');
+  phy(77,'放大镜常用的中间厚、边缘薄的镜片叫什么？','凸透镜','凸透镜中间厚、边缘薄，可以放大近处的物体。');
+  phy(7,'一块干燥的软木放进清水里通常会怎样？','浮起来','软木的密度比水小。');
+  phy(16,'一个充满空气、扎紧口的气球放到水面会怎样？','浮起来','充气气球整体的平均密度比水小。');
+  chem(3,'水沸腾时，液态水会变成哪种气体？','水蒸气','水沸腾时，一部分液态水变成气态的水蒸气。');
+  chem(30,'湿毛巾晾干时，里面的水大多怎样了？','变成水蒸气','水可以在常温下蒸发到空气中。');
+  chem(69,'铅笔芯里的石墨和钻石都是由哪种元素组成的？','碳','石墨和钻石都由碳元素组成，铅笔芯还含有黏土等材料。');
+  chem(117,'面对一瓶没有标签的液体，小学生应该怎么做？','先远离并告诉老师','没有标签就不能确定里面是什么，请老师处理。',['凑近闻','尝一口','倒在手上']);
+  chem(119,'厨房里突然起火，小朋友首先应该怎么做？','远离火源，到安全处呼救','先保护自己，马上向大人求助。',['自己靠近火源','躲在厨房里','留下来拍视频']);
+  chem(123,'怎样做能减少一次性塑料袋带来的垃圾？','重复使用购物袋，减少一次性袋子的使用','购物时自带可重复使用的袋子，可减少一次性塑料垃圾。');
+  chem(124,'用完的充电电池应该送到哪里？','指定的废电池回收点','不同种类电池的分类要求可能不同，应按当地回收指引处理。',['草地上','河里','厨余垃圾桶']);
+  edit('geography',156,'夜空中的流星通常是由什么进入地球大气层引起的？','流星体','流星体高速进入大气层会产生发光现象，落到地面的残余物才叫陨石。',['云朵','太阳','月球']);
+}
+
+function minSchool(q){
+ const k=q.subject, words=[q.q,q.tag,q.o?.[q.a]].join(' ');
+ if(k==='cantonese')return 0;
+ if(k==='math'||k==='olympiad'){
+   const g=/直角|植树问题|剪绳问题|排队问题/.test(words)?2:/半径|直径|百分之|％|百分数|圆周率|圆的面积|比例尺/.test(words)?6:/小数|因数|倍数|分数加减|抛硬币|可能性/.test(words)?5:/乘法|除法|平均分给|×|÷|余数/.test(words)?2:1;
+   return Math.max(g,mathGrade(q),k==='olympiad'?2:1);
+ }
+ if(['reading','english','idiom'].includes(k))return Math.max(1,q.gradeMin||1,/厚积薄发|融会贯通|不耻下问|循序渐进|孜孜不倦|精益求精/.test(words)?4:1);
+ return scienceGrade(q);
+}
+const tidy=s=>String(s||"").normalize("NFKC").replace(/[\s。？?！!，,：:、’‘“”]/gu,'');
+function seniorMath(){
+ const tasks=[
+ [5,"小数乘法","每本练习本 2.5 元，买 3 本需要多少钱？","7.5 元","5.5 元|6 元|75 元","把 2.5 元换成 25 角，25 × 3 = 75 角，也就是 7.5 元。"],
+ [5,"体积","长方体木块长 5 厘米、宽 3 厘米、高 2 厘米，体积是多少？","30 立方厘米","10 立方厘米|15 立方厘米|62 立方厘米","每层放 5 × 3 个小方块，共两层，15 × 2 = 30。"],
+ [5,"分数加减","小鲸上午游完全程的 1/2，下午又游了全程的 1/4，一共游了全程的几分之几？","3/4","2/6|1/4|2/4","先把一半换成 2/4，再加 1/4，得到 3/4。"],
+ [5,"因数","把 18 颗珠子和 12 个贝壳平均分给几人，每种都不剩，最多能分给几人？","6 人","3 人|9 人|12 人","18 和 12 的公因数有 1、2、3、6，最大的是 6。"],
+ [5,"小数除法","4.8 米绳子平均剪成 6 段，每段多长？","0.8 米","0.08 米|1.2 米|8 米","4.8 米是 48 分米。48 ÷ 6 = 8 分米，等于 0.8 米。"],
+ [5,"方程","盒子里原有 x 张贴纸，送出 8 张后还剩 17 张。哪个方程符合题意？","x − 8 = 17","x + 8 = 17|8 − x = 17|17 − x = 8","原有的数量减掉送出的数量，才是剩下的数量。"],
+ [6,"百分数","25 个贝壳中有 5 个白色贝壳。白色占百分之几？","20%","5%|25%|80%","5 ÷ 25 = 0.2 = 20%。"],
+ [6,"圆的面积","圆形花坛的半径是 3 米。圆周率取 3.14，花坛面积是多少？","28.26 平方米","9.42 平方米|18.84 平方米|36 平方米","圆的面积等于圆周率乘半径的平方，3.14 × 3 × 3 = 28.26。"],
+ [6,"比例尺","地图比例尺是 1∶10000，图上 2 厘米表示实际多远？","200 米","20 米|2000 米|2 米","2 × 10000 = 20000 厘米，换成米要除以 100。"],
+ [6,"比","红花和黄花的数量比为 2∶3，一共有 30 朵花。红花有几朵？","12 朵","10 朵|15 朵|18 朵","共 5 份，每份 6 朵。红花占 2 份，6 × 2 = 12。"],
+ [6,"分数除法","3 升果汁，每杯装 3/4 升，正好能装几杯？","4 杯","2 杯|3 杯|6 杯","每升分成 4 个四分之一升，共 12 份。每杯装 3 份，12 ÷ 3 = 4。"],
+ [6,"圆柱","圆柱形水箱的底面积是 12 平方分米，水深 5 分米。水的体积是多少？","60 立方分米","17 立方分米|30 立方分米|120 立方分米","水的体积等于底面积乘水深，12 × 5 = 60。"]
+ ];
+ tasks.forEach(([g,tag,q,answer,others,explain],i)=>{
+ const item={id:"harbor-math-"+i,subject:"math",q,o:[answer,...others.split("|")],a:0,tag,tags:[tag],unit:tag,gradeMin:g,gradeMax:6,lv:2,level:"L2 理解",courseType:"core",explain,type:"single-choice",source:"自编练习"};
+ DATA.math.questions.push(item);
+ DATA.math.cards.push({front:q,back:"答案："+answer+"\n"+explain,choices:shuffleQuestionOptions(item).o,answer,lv:2,tag,sourceYear:g});
+ });
+}
+
+function reviewSchool(){
+ seniorMath();
+ for(const key of ["math"]){const questions=DATA[key].questions;
     if(key==="math")for(const q of questions){
       if(q.id==="v2-math-mul-1")q.q="每箱有246支笔，32箱共有多少支笔？";
       if(q.id==="v2-math-div-1")q.q="864本书平均放到24个书架上，每个书架放几本？";
     }
+}
+ languageReview(DATA);scienceReview(DATA);
+ for(const [k,d] of Object.entries(DATA)){
+   const seen=new Map();
+   d.questions.forEach((q,i)=>{
+     if(k==="chemistry"&&q.q==="话梅是什么味道？"){
+       const old=q.q;q.q="没有加糖的酸梅汁通常以哪种味道为主？";q.explain="青梅中含有有机酸，酸味突出。";
+       for(const c of d.cards)if(c.front===old){c.front=q.q;c.back="答案：酸的。\n"+q.explain}
+     }
+     if(k==="math"&&/平均分是/.test(q.q)&&/1(?:05|10|15|20)分/.test(q.q))q.q="两次练习的满分都是120分。"+q.q;
+     const key=JSON.stringify([tidy(q.text),tidy(q.q)]);
+     if(seen.has(key))q.sameAs=seen.get(key);else seen.set(key,i);
+     q.originalMin=q.gradeMin;
+     q.gradeMin=Math.max(minSchool(q),q.gradeMin||0);q.gradeMax=6;
+   });
+ }
+}
+function gradeCards(){
+ for(const [k,d] of Object.entries(DATA)){
+   const seen=new Set(),map=new Map(d.questions.map(q=>[tidy(q.q),q]));
+   d.cards=d.cards.filter(c=>{
+     const key=tidy(c.front||c.word);
+     if(seen.has(key))return false;
+     seen.add(key);
+     const q=map.get(key);
+     c.minSchool=Math.max(c.sourceYear||0,k==="idiom"?2:0,c.fromGrade??q?.gradeMin??minSchool({subject:k,q:c.front||c.word,tag:c.tag,o:[c.back||c.mean],a:0,gradeMin:c.lv||1}));
+     return true;
+   });
+ }
+}
+function schoolLimit(){return store.grade!=null?Number(store.grade):null}
+function inScope(q){
+ const g=schoolLimit();
+ return q.sameAs==null&&(g==null?q.gradeMin<=6||store.settings?.showExtra===true:q.gradeMin<=g)&&(hasPremiumAccess()||q.lv<=maxAccessibleLevel());
+}
+function reviewPool(k){
+ const d=DATA[k].questions;
+ return [...new Set((store.wrong[k]||[]).map(i=>d[i]?.sameAs??Number(i)))].filter(i=>d[i]&&inScope(d[i])&&!isMastered(k,i));
+}
+function variedQueue(s,pool,n){
+ const weak=new Set(getWeakTags(3).filter(t=>t.rate<70).map(t=>t.tag));
+ const now=Date.now(),rank=x=>{
+   const st=store.qstats?.[s]?.[x.i],age=now-Date.parse(st?.updatedAt||'');
+   if(st?.wrongs&&st.rightStreak===0&&age>600000)return 0;
+   if(age<600000)return 5;
+   if(st&&age>86400000*[1,1,3,7,14][Math.min(st.rightStreak||0,4)])return 1;
+   return x.q.tags?.some(t=>weak.has(t))?2:!st?.updatedAt?3:4;
+ };
+ const buckets=[[],[],[],[],[],[]];
+ pool.forEach(x=>buckets[rank(x)].push(x));
+ const out=[],later=[],seen=new Set();
+ for(const b of buckets){
+   if(!b.length)continue;
+   shuffle(b);
+   const seq=window.XUEBA_ADAPTIVE?.pickPracticeQueue(store,s,b,Math.min(n*3,b.length))||b;
+   const ids=new Set(seq.map(x=>x.i));
+   const randomized=[...seq,...b.filter(y=>!ids.has(y.i))];
+   if(b===buckets[3]){shuffle(randomized);if(schoolLimit()!=null)randomized.sort((a,b)=>b.q.gradeMin-a.q.gradeMin);}
+   for(const x of randomized){
+     const q=x.q,theme=q.text||q.q.replace(/[0-9０-９]+/g,'#');
+     const key=s==='english'?(q.q.match(/[a-z]+/i)?.[0]||q.o[q.a]).toLowerCase():s==="comprehensive"?q.q.split("（").pop():s==="idiom"&&q.tag?.length===4&&!/成语|词语/.test(q.tag)?q.tag:theme;
+     if(seen.has(key))later.push(x);else{out.push(x);seen.add(key)}
+     if(out.length>=n)return out;
+   }
+ }
+ return out.concat(later).slice(0,n);
+}
+
+const voyageStops=[
+ ["雾海来信","小鲸迷路了！点亮航灯，帮它找到海岸。","🐋"],
+ ["月光浅滩","小鲸带来一张藏宝图。一起找齐碎片！","🗺️"],
+ ["珊瑚宝洞","打开宝箱，带小鲸去看星空！","🪸"]
+];
+function voyageState(){
+ let n=0;try{n=supplyBook().count}catch{}
+ const h=new Date().getHours(),stage=Math.floor(n/3)%3;
+ return {n,stage,night:h<7||h>=18,cycle:1+Math.floor(n/9),pet:n>=18?"星海领航鲸":n>=9?"追光鲸":n>=3?"小蓝鲸":"鲸宝宝"};
+}
+function voyageHome(){
+ const {n,stage,night,cycle,pet}=voyageState(),[title,line,icon]=voyageStops[stage];
+ const a=document.getElementById('voyage');
+ a.innerHTML=`<div class="seascape ${night?'night':''} ${stage===0?'mist':''}">
+ <div class="surf"></div><button class="whalepal" style="max-width:27%;line-height:1;font-size:clamp(42px,${n>=18?19:n>=9?17:n>=3?15:13}vw,78px)" aria-label="和${pet}互动" onclick="whaleTap(this)"><span>${n>=18?"👑":n>=9?"✨":""}🐳</span></button>
+ <div class="voytext"><small>航程 ${cycle} · 第 ${stage+1} 站　${'★'.repeat(n%3)+'☆'.repeat(3-n%3)}</small>
+ <h2>${title} ${icon}</h2><div id="whaleLine" aria-live="polite">${line}</div></div></div>
+ <div class="voyfoot"><strong>${pet}</strong> · 首次答对 ${3-n%3} 题，${stage===2?'开启下一段航程':'到达下一站'}</div>
+ <div class="hub-row"><button class="hub-btn" onclick="smartTrip()">启航练 5 题</button><button class="hub-btn soft" onclick="fieldTrip(0)">🔭 看实景</button></div>`;
+}
+function whaleTap(b){b=b.firstElementChild;
+ const {stage,pet,n}=voyageState();
+ b.textContent=b.textContent.endsWith("🐳")?"🐋":(n>=18?"👑":n>=9?"✨":"")+"🐳";
+ document.getElementById('whaleLine').textContent=[pet+' 喷了一朵水花！再摸摸我吧。','藏宝图上有一弯月亮，去看实景吧！','我会守着宝箱，陪你一起解题！'][stage];
+ if(b.textContent.endsWith("🐳"))document.getElementById('whaleLine').textContent=voyageStops[stage][1];
+}
+function smartTrip(){
+ const options=Object.keys(DATA).filter(canAccessSubject).map(k=>{
+   const pool=unmasteredItems(k,'all').filter(x=>x.q.gradeMin<=6);
+   const due=pool.filter(x=>{const st=store.qstats?.[k]?.[x.i];return st?.wrongs&&!st.rightStreak&&Date.now()-Date.parse(st.updatedAt)>600000}).length;
+   const fresh=pool.filter(x=>!store.qstats?.[k]?.[x.i]?.updatedAt).length;
+   return {k,pool,score:Math.min(5,due)*10+Math.min(5,fresh)+Math.random()};
+ }).filter(x=>x.pool.length).sort((a,b)=>b.score-a.score);
+ if(!options.length){document.getElementById('whaleLine').textContent="本组已完成，换个年级或去看实景吧！";return}
+ const {k,pool}=options.find(x=>x.pool.length>=5)||options[0];dailyActiveTaskId=null;openSubject(k);
+ testQueue=variedQueue(k,pool,5);testMode='trip';testIdx=testCorrect=schoolWins=0;go("testScreen");renderQuestion();
+}
+const fieldData=[
+ ["The_Earth_seen_from_Apollo_17","地球","NASA / Apollo 17 crew","地球上大片蓝色区域主要是什么？",["海洋","森林","沙漠"],0,"这里是海洋。再找一找，白色的云带在哪里？"],
+ ["FullMoon2010","月球","Gregory H. Revera","月面上颜色较深的大块平原叫月海。它们和地球上的海洋一样吗？",["一样，装满海水","不一样，主要是岩石"],1,"月海是古代熔岩冷却形成的平原。再看看月球表面的小圆坑。"]
+];
+function fieldTrip(i){
+ const [file,name,credit,q,o]=fieldData[i];
+ const box=document.getElementById("field");
+ box.innerHTML=`<div class="topbar"><button class="profile-chip" onclick="go('home')">← 回港</button><b>太空观察站 · ${i+1} / 2</b></div>
+ <article class="card flashcard"><h2>${name}</h2><img style="width:100%;max-width:425px;border-radius:22px" src="field/${file}.webp" alt="${name}实拍照片">
+ <p><small>摄影 <a href="https://commons.wikimedia.org/wiki/File:${file}.jpg" rel="noopener" target="_blank">${credit}</a> · 已缩放转码 ${i?'<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>':''}</small></p>
+ <p class="fc-q">${q}</p><div class="tryGrid">${o.map((v,j)=>`<button onclick="fieldAnswer(${i},${j})">${v}</button>`).join("")}</div>
+ <div id="observe" role="status"></div></article>`;go("field");
+}
+function fieldAnswer(i,j){
+ const [,,,q,o,a,why]=fieldData[i];
+ document.getElementById('observe').innerHTML=`<p class="fc-detail">${a===j?'⭐ 观察得好！':'再看一眼，答案是「'+o[a]+'」。'}${why}</p><button class="hub-btn" onclick="${i?"go('home')":"fieldTrip(1)"}">${i?'完成观察，回港':'下一站 · 月球'}</button>`;
+}
+
+runStartupStep("scope",reviewSchool);
+function prepareLessons(){
+  for(const [key,{cards,questions}] of Object.entries(DATA)){
+    const used=new Set();
     const byTitle=new Map(questions.map(q=>[q.q,q]));
     function example(q){
       used.add(q.id);
       const answer=q.o[q.a];
       const why=/^正确答案是/.test(q.explain)?"":q.explain;
-      return {front:[q.text,q.q].filter(Boolean).join("\n\n"),back:"答案："+answer+(why?"\n"+why:""),tag:"小挑战",lv:q.lv,choices:shuffleQuestionOptions(q).o,answer};
+      return {fromGrade:q.gradeMin,front:[q.text,q.q].filter(Boolean).join("\n\n"),back:"答案："+answer+(why?"\n"+why:""),tag:"小挑战",lv:q.lv,choices:shuffleQuestionOptions(q).o,answer};
     }
     for(let i=0;i<cards.length;i++){
       const c=cards[i];
@@ -4120,7 +4406,7 @@ function pickPractice(i){
   note.textContent=hit?"⭐ 答对啦！说说你是怎么想的？":"你选了「"+c.choices[i]+"」。一起看看原因吧！";
 }
 
-runStartupStep("practice-cards",prepareLessons);
+runStartupStep("practice-cards",prepareLessons);runStartupStep("card-scope",gradeCards);
 window.XUEBA_RUNTIME_STATUS={ready:window.XUEBA_STARTUP_ERRORS.length===0,errors:window.XUEBA_STARTUP_ERRORS,counts:Object.fromEntries(Object.entries(DATA).map(([key,value])=>[key,value.questions?.length||0]))};
 function initApp(){
   if(new URLSearchParams(location.search).get("admin")==="1"){
