@@ -89,6 +89,8 @@ const app = createApp({
 
 const PUBLIC_DIR = process.env.PUBLIC_DIR || path.join(__dirname, "..", "public");
 const MIME_TYPES = {
+  ".webp": "image/webp",
+  ".mp3": "audio/mpeg",
   ".html": "text/html; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -106,7 +108,7 @@ const STATIC_SECURITY_HEADERS = {
 
 function safePublicPath(urlPath) {
   const cleanPath = decodeURIComponent(String(urlPath || "/").split("?")[0]);
-  const relative = cleanPath === "/" ? "index.html" : cleanPath.replace(/^\/+/, "");
+  const relative = cleanPath === "/" ? "index.html" : cleanPath === "/english/" ? "english/index.html" : cleanPath.replace(/^\/+/, "");
   const resolved = path.resolve(PUBLIC_DIR, relative);
   const root = path.resolve(PUBLIC_DIR);
   if(resolved !== root && !resolved.startsWith(root + path.sep)) return null;
@@ -118,12 +120,19 @@ async function staticResponse(urlPath) {
   const file = safePublicPath(urlPath);
   if(!file) return null;
   try {
-    const body = await fs.promises.readFile(file, "utf8");
+    const body = await fs.promises.readFile(file, /\.(mp3|webp)$/i.test(file)?null:"utf8");
+    const island=file===path.join(PUBLIC_DIR,"english","index.html");
+    const frameHeaders=island?{
+      "X-Frame-Options":"SAMEORIGIN",
+      "Content-Security-Policy":STATIC_SECURITY_HEADERS["Content-Security-Policy"]
+        .replace("frame-ancestors 'none'","frame-ancestors 'self'")
+        .replace("font-src 'self'","font-src 'self' data:")
+    }:{};
     const ext = path.extname(file).toLowerCase();
     return {
       statusCode: 200,
       headers: {
-        ...STATIC_SECURITY_HEADERS,
+        ...STATIC_SECURITY_HEADERS,...frameHeaders,
         "Content-Type": MIME_TYPES[ext] || "application/octet-stream",
         "Cache-Control": ext === ".html" ? "no-store" : "public, max-age=14400"
       },
@@ -192,8 +201,8 @@ function eventResponse(result) {
   return {
     statusCode: result.statusCode || 200,
     headers: result.headers || {},
-    body: result.body || "",
-    isBase64Encoded: false
+    body: Buffer.isBuffer(result.body)?result.body.toString("base64"):result.body || "",
+    isBase64Encoded: Buffer.isBuffer(result.body)
   };
 }
 

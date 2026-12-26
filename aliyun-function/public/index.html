@@ -2673,8 +2673,8 @@ function renderHabitPanel(){
   const wrongN = totalWrong();
   const goal = 10;
   const tip = today.attempts>=goal
-    ? `热身完成啦！休息一下，或带伙伴去探索。`
-    : `再答 ${goal-today.attempts} 题，就能完成热身！`;
+    ? `计划完成啦！休息一下，或带伙伴去探索。`
+    : `再答 ${goal-today.attempts} 题，就能完成今天的计划！`;
   document.getElementById("habitPanel").innerHTML = `
     <div class="habit-title">今日计划 · 10 题</div>
     <div class="habit-stats">
@@ -2688,6 +2688,7 @@ function renderHabitPanel(){
 let dailyActiveTaskId = null;
 let recallRound=[],recallIndex=0,recallWins=0,recallMiss=[];
 function startRecall(){
+ window.speechSynthesis?.cancel();
  recallRound=learnDeck.slice();shuffle(recallRound);
  recallIndex=recallWins=0;recallMiss=[];go("recallScreen");renderRecall();
 }
@@ -2946,8 +2947,10 @@ function renderEnCats(){
   all.className="chip sel"; all.innerHTML="🌈 全部单词";
   all.onclick=()=>learnEn("all"); box.appendChild(all);
   for(const cat in EN){
+    const available=visibleLearnCards(DATA.english.cards.filter(c=>c.say===cat||c.alsoIn===cat)).length;
+    if(!available)continue;
     const b=document.createElement("div"); b.className="chip";
-    b.innerHTML=`${EN_CAT_EMO[cat]||"🔤"} ${cat}<small>${EN[cat].length} 个词</small>`;
+    b.innerHTML=`${EN_CAT_EMO[cat]||"🔤"} ${cat}<small>${available} 个词</small>`;
     b.onclick=()=>learnEn(cat); box.appendChild(b);
   }
 }
@@ -4235,7 +4238,7 @@ function reviewSchool(){
        const old=q.q;q.q="没有加糖的酸梅汁通常以哪种味道为主？";q.explain="青梅中含有有机酸，酸味突出。";
        for(const c of d.cards)if(c.front===old){c.front=q.q;c.back="答案：酸的。\n"+q.explain}
      }
-     if(k==="math"&&/平均分是/.test(q.q)&&/1(?:05|10|15|20)分/.test(q.q))q.q="两次练习的满分都是120分。"+q.q;
+
      const key=JSON.stringify([tidy(q.text),tidy(q.q)]);
      if(seen.has(key))q.sameAs=seen.get(key);else seen.set(key,i);
      q.originalMin=q.gradeMin;
@@ -4825,6 +4828,11 @@ function qualityPass(){
  const en=DATA.english.cards.filter(c=>c.word&&c.emoji),idioms=DATA.idiom.cards.filter(c=>c.word);
  for(const [k,d] of Object.entries(DATA)){
    const oldFront=new Map(),groups=new Map();
+   if(k==="biology")for(const q of d.questions){
+     if(/^(鸟|鸡|鸭|鸽子)有羽毛。$/.test(q.explain))q.explain+="羽毛之间能留住空气，像羽绒服一样减少身体热量的散失。";
+     if(q.explain==="狗有毛。")q.explain="狗毛之间会留住空气，减少热量散失，帮助身体保暖。";
+     if(q.explain==="松鼠尾巴蓬松。")q.explain="松鼠尾巴上的长毛向四周散开，看起来就像一把毛茸茸的小伞。";
+   }
    for(const q of d.questions){
      const prev=before.get(q),a=q.o[q.a];
      if(prev){

@@ -33,6 +33,10 @@ with sync_playwright() as pw:
           all++;must(q.q&&q.id&&!seen.has(q.id)&&q.o.length===4&&q.o.every(x=>String(x).trim())&&new Set(q.o).size===4&&Number.isInteger(q.a)&&q.o[q.a],q.id);
           seen.add(q.id);
           const z=shuffleQuestionOptions(q);must(z.o[z.a]===q.o[q.a],q.id);
+          if(q.id.startsWith("v2-math-average-")){
+            const [a,b]=q.q.match(/得(\d+)分和(\d+)分/).slice(1).map(Number);
+            must((a+b)/2===Number(q.o[q.a])&&q.explain.includes(a+'＋'+b+'＝'+(a+b))&&q.explain.includes((a+b)+'÷2＝'+(a+b)/2),q.id+' average');
+          }
           if(q.retired==='口算专项')oral++;
           if(q.retired||q.sameAs!=null)continue;
           const key=JSON.stringify([tidy(q.text),tidy(q.q)]);
