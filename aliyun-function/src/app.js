@@ -12,6 +12,14 @@ const DEFAULT_PLANS = [
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const rateBuckets = new Map();
 
+const {smsProvider,wechatProvider} = require("./providers");
+const PHONE_RE = /^1[3-9]\d{9}$/;
+function account(value) {
+  const input = normalizeUser(value);
+  if(input.includes("@")) return input;
+  return input.replace(/[\s-]/g,"").replace(/^\+86/,"");
+}
+
 function normalizeUser(username) {
   return String(username || "").trim().toLowerCase();
 }
@@ -174,6 +182,7 @@ function defaultCodeCatalog() {
 
 function createApp({
   storage,
+  sms = smsProvider(), wechat = wechatProvider(),
   tokenSecret = process.env.TOKEN_SECRET || "change-me",
   redeemCodes = defaultCodeCatalog(),
   adminPassword = process.env.ADMIN_PASSWORD || "",
@@ -187,7 +196,7 @@ function createApp({
     if(!payload || !payload.uid) return null;
     const uid = normalizeUser(payload.uid);
     const user = await storage.get(`parents/${safeKey(uid)}.json`);
-    if(!user || user.status === "frozen") return null;
+    if(!user || user.username !== uid || user.status === "frozen") return null;
     if(Number(payload.v || 0) !== Number(user.tokenVersion || 0)) return null;
     return uid;
   }
@@ -217,33 +226,88 @@ function createApp({
     return {uid};
   }
 
+  async function sendSms(req) {
+    if(!sms) return json(503,{error:"尚未开通短信验证"});
+    const phone = account(parseBody(req).username);
+    if(!PHONE_RE.test(phone)) return json(400,{error:"请输入中国大陆手机号"});
+    if(rateLimited(req,"sms-ip","all",10,3600000) ||
+       rateLimited({headers:{}},"sms-phone",phone,1,60000))
+      return json(429,{error:"请求频繁，稍后再试"});
+    try {
+      if(await sms.send(phone)) return json(200,{ok:true});
+    } catch {}
+    return json(503,{error:"短信发送未成功，请稍后重试"});
+  }
+
+  async function wechatAuth(req,bind) {
+    if(!wechat || !storage.create) return json(503,{error:"微信登录尚未开通"});
+    if(rateLimited(req,"wx","all",20,600000)) return json(429,{error:"请稍后再试"});
+    const {code,password}=parseBody(req);
+    if(typeof code!=="string" || !/^[a-zA-Z0-9_-]{5,256}$/.test(code)) return json(400,{error:"微信授权码无效"});
+    const uid=bind ? await currentUser(req) : null;
+    if(bind) {
+      if(!uid) return json(401,{error:"请重新登录家长账号"});
+      const parent=await storage.get(`parents/${safeKey(uid)}.json`);
+      if(typeof password!=="string" || password.length>128 || passwordHash(password,parent.salt)!==parent.passwordHash)
+        return json(403,{error:"家长密码不正确，请重新绑定"});
+    }
+    let openid;
+    try { openid=await wechat.exchange(code); } catch {}
+    if(!openid) return json(401,{error:"微信授权失败或已过期，请重新扫码"});
+    const key="wechat/"+sha256(wechat.appid+":"+openid)+".json";
+    if(bind) {
+      const created=await storage.create(key,{uid,createdAt:nowIso()});
+      if(!created && (await storage.get(key))?.uid!==uid)
+        return json(409,{error:"此微信已绑定其他家长账号"});
+      return json(200,{ok:true});
+    }
+    const link=await storage.get(key);
+    if(!link) return json(404,{error:"请先用手机号或邮箱登录，在孩子档案页绑定微信"});
+    const parent=await storage.get(`parents/${safeKey(link.uid)}.json`);
+    if(!parent || parent.username!==link.uid) return json(403,{error:"请重新绑定微信"});
+    return signedIn(parent,link.uid);
+  }
+
   async function register(req) {
     const body = parseBody(req);
-    const username = normalizeUser(body.username);
+    const username = account(body.username);
     const password = String(body.password || "");
     const displayName = cleanText(body.displayName || "家长", 40) || "家长";
     if(rateLimited(req, "register", username, 5, 30 * 60 * 1000)) return json(429, {error: "注册尝试过于频繁，请稍后再试"});
-    if(!EMAIL_RE.test(username) || password.length < 8 || password.length > 128) return json(400, {error: "请输入有效邮箱和至少 8 位密码"});
+    if((!EMAIL_RE.test(username) && !PHONE_RE.test(username)) || password.length < 8 || password.length > 128) return json(400, {error: "请输入手机号或有效邮箱，以及至少 8 位密码"});
     const key = `parents/${safeKey(username)}.json`;
+    if(PHONE_RE.test(username)){
+      if(!sms) return json(503,{error:"短信验证尚未开通"});
+      let verified=false;
+      try { verified=typeof body.smsCode==="string" && /^\d{6}$/.test(body.smsCode) && await sms.verify(username,body.smsCode); }
+      catch { return json(503,{error:"验证服务暂不可用"}); }
+      if(!verified) return json(403,{error:"短信验证码不正确或已过期"});
+    }
     const existing = await storage.get(key);
     if(existing) return json(409, {error: "这个账号已注册，请直接登录"});
     const salt = crypto.randomBytes(16).toString("hex");
     const user = {username, displayName, salt, passwordHash: passwordHash(password, salt), tokenVersion:0, status:"active", createdAt: nowIso(), updatedAt: nowIso(), loginCount:0, lastLoginAt:null};
-    await storage.put(key, user);
+    if(storage.create) {
+      if(!await storage.create(key,user)) return json(409,{error:"账号已注册"});
+    } else await storage.put(key,user);
     return json(200, {displayName, token: signToken({uid: username, role: "parent", v:0}, tokenSecret)});
   }
 
   async function login(req) {
     const body = parseBody(req);
-    const username = normalizeUser(body.username);
+    const username = account(body.username);
     const password = String(body.password || "");
     if(rateLimited(req, "login", username, 10, 15 * 60 * 1000)) return json(429, {error: "登录尝试过于频繁，请 15 分钟后再试"});
     const user = await storage.get(`parents/${safeKey(username)}.json`);
-    if(!user || user.passwordHash !== passwordHash(password, user.salt)) return json(401, {error: "账号或密码不正确"});
+    if(!user || user.username!==username || user.passwordHash !== passwordHash(password, user.salt)) return json(401, {error: "账号或密码不正确"});
+    return signedIn(user,username);
+  }
+
+  async function signedIn(user,username) {
     if(user.status==="frozen") return json(403,{error:"账号已被冻结，请联系客服"});
     user.loginCount=(Number(user.loginCount)||0)+1;user.lastLoginAt=nowIso();user.updatedAt=nowIso();await storage.put(`parents/${safeKey(username)}.json`,user);
     await storage.put(`login-events/${Date.now()}-${crypto.randomBytes(3).toString("hex")}.json`,{username,createdAt:user.lastLoginAt});
-    return json(200, {displayName: user.displayName || "家长", token: signToken({uid: username, role: "parent", v:Number(user.tokenVersion || 0)}, tokenSecret)});
+    return json(200, {username,displayName: user.displayName || "家长", token: signToken({uid: username, role: "parent", v:Number(user.tokenVersion || 0)}, tokenSecret)});
   }
 
   async function adminLogin(req) {
@@ -289,7 +353,7 @@ function createApp({
   async function createPasswordResetCode(req, username) {
     const auth = await requireAdmin(req, "Admin");
     if(auth.error) return auth.error;
-    username = normalizeUser(username);
+    username = account(username);
     const user = await storage.get(`parents/${safeKey(username)}.json`);
     if(!user) return json(404, {error:"用户不存在"});
     const resetCode = crypto.randomBytes(18).toString("base64url").toUpperCase();
@@ -359,11 +423,11 @@ function createApp({
 
   async function resetPassword(req) {
     const body = parseBody(req);
-    const username = normalizeUser(body.username);
+    const username = account(body.username);
     const password = String(body.password || "");
     const code = String(body.recoveryCode || body.resetCode || "").trim().toUpperCase();
     if(rateLimited(req, "password-reset", username, 6, 30 * 60 * 1000)) return json(429, {error:"重置尝试过于频繁，请稍后再试"});
-    if(!EMAIL_RE.test(username) || password.length < 8 || password.length > 128) return json(400, {error: "请输入有效邮箱和至少 8 位新密码"});
+    if((!EMAIL_RE.test(username) && !PHONE_RE.test(username)) || password.length < 8 || password.length > 128) return json(400, {error: "请输入手机号或有效邮箱，以及至少 8 位新密码"});
     const resetKey = `password-resets/${safeKey(username)}.json`;
     const reset = await storage.get(resetKey);
     if(!reset || reset.usedAt || Date.parse(reset.expiresAt || "") <= Date.now() || sha256(code) !== reset.codeHash) {
@@ -371,7 +435,7 @@ function createApp({
     }
     const key = `parents/${safeKey(username)}.json`;
     const user = await storage.get(key);
-    if(!user) return json(404, {error: "这个账号还没有注册，请先注册家长账号"});
+    if(!user || user.username!==username) return json(404, {error: "这个账号还没有注册，请先注册家长账号"});
     const salt = crypto.randomBytes(16).toString("hex");
     const updated = {
       ...user,
@@ -516,6 +580,11 @@ function createApp({
     if(req.method === "OPTIONS") return json(204, {});
     const path = req.path || new URL(req.url || "http://local/").pathname;
     if(path === "/" || path === "/health") return json(200, {ok: true, storage: "oss", node: process.version, tokenSecretSet: tokenSecret !== "change-me"});
+    if(path==="/api/auth/options" && req.method==="GET")
+      return json(200,{sms:!!sms,wechat:wechat && storage.create ? {appid:wechat.appid,redirect:wechat.redirect} : null});
+    if(path==="/api/auth/sms" && req.method==="POST") return sendSms(req);
+    if(path==="/api/auth/wechat/bind" && req.method==="POST") return wechatAuth(req,true);
+    if(path==="/api/auth/wechat/login" && req.method==="POST") return wechatAuth(req,false);
     if(path === "/api/register" && req.method === "POST") return register(req);
     if(path === "/api/login" && req.method === "POST") return login(req);
     if(path === "/api/password/reset" && req.method === "POST") return resetPassword(req);

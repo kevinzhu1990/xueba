@@ -18,6 +18,14 @@ function fileStorage() {
         throw e;
       }
     },
+    async create(key, value) {
+      const file = path.join(baseDir, key);
+      await fs.promises.mkdir(path.dirname(file), {recursive:true});
+      try {
+        await fs.promises.writeFile(file, JSON.stringify(value), {flag:"wx"});
+        return true;
+      } catch(e) { if(e.code==="EEXIST") return false; throw e; }
+    },
     async put(key, value) {
       const file = path.join(baseDir, key);
       await fs.promises.mkdir(path.dirname(file), {recursive: true});
@@ -54,6 +62,14 @@ function ossStorage() {
         throw e;
       }
     },
+    async create(key, value) {
+      try {
+        await client.put(prefix + key, Buffer.from(JSON.stringify(value)), {
+          headers: {"Content-Type":"application/json","x-oss-forbid-overwrite":"true"}
+        });
+        return true;
+      } catch(e) { if(e.code==="FileAlreadyExists" || e.status===409) return false; throw e; }
+    },
     async put(key, value) {
       await client.put(prefix + key, Buffer.from(JSON.stringify(value), "utf8"), {
         headers: {"Content-Type": "application/json; charset=utf-8"}
@@ -62,6 +78,9 @@ function ossStorage() {
   };
 }
 
+if(!process.env.TOKEN_SECRET || process.env.TOKEN_SECRET === "change-me") {
+  throw new Error("TOKEN_SECRET must be configured and must not use the default value");
+}
 const app = createApp({
   storage: ossStorage(),
   tokenSecret: process.env.TOKEN_SECRET

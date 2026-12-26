@@ -217,6 +217,7 @@
     .redeem-row button{ width:100%; padding:14px; }
     .admin-grid{ grid-template-columns:1fr; }
   }
+[hidden]{display:none!important}
 </style>
 <style>
 .island-link{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:10px auto 16px;padding:13px 16px;border-radius:18px;background:linear-gradient(115deg,#006ba8,#007975);color:white;text-decoration:none;font-weight:800;box-shadow:0 4px #005475;max-width:960px;font-size:17px}
@@ -307,20 +308,28 @@ body:has(#islandWindow[open]){overflow:hidden}
         <div class="hub-scene"><div><strong>小学霸学习乐园</strong>今天，和小星鲸一起出发！</div></div>
 <div class="hub-row"><button class="hub-btn sun" onclick="startGuest()">游客进乐园</button><button class="hub-btn" onclick="launchIsland()">单词小岛 ›</button></div>
 <p class="hub-small">直接体验会保存在这台设备。已有档案？请先登录。</p>
-    <form onsubmit="event.preventDefault();loginParentUI()">
-        <div class="auth-label">家长邮箱</div>
-        <input id="parentEmail" class="auth-input" maxlength="80" autocomplete="email" placeholder="parent@example.com">
-        <div class="auth-label">密码</div>
-        <input id="parentPassword" class="auth-input" type="password" maxlength="128" autocomplete="current-password" placeholder="至少 8 位">
-        <div class="auth-label">家长昵称（注册时填写）</div>
-        <input id="parentName" class="auth-input" maxlength="16" autocomplete="name" placeholder="比如：妈妈">
-        <div class="auth-error" id="loginError"></div>
-        <button class="startbtn" type="submit">家长登录 →</button>
-        <button class="startbtn" type="button" onclick="registerParentUI()" style="margin-top:10px;background:linear-gradient(135deg,#4a90e2,#56ccf2)">注册家长账号</button>
-        
-        <button class="plain-link" type="button" onclick="forgotPassword()" style="color:#9aa7b4;font-size:13px;margin-top:4px">忘记密码？</button>
-        </form>
-        <div class="auth-tip">登录后星星、错题、学习记录自动保存到阿里云，换手机换电脑都不丢失。也可游客体验（记录仅存本机）。</div>
+    <form id="parentForm" onsubmit="event.preventDefault();submitParent()">
+        <label style="display:block" class="auth-label" for="parentEmail" id="authIdLabel">家长邮箱</label>
+        <input id="parentEmail" class="auth-input" required maxlength="80" autocomplete="username" autocapitalize="none" spellcheck="false" oninput="authEl('smsCode').value='';updateAuth()" placeholder="parent@example.com">
+        <label style="display:block" class="auth-label" for="parentPassword">密码</label>
+        <input id="parentPassword" class="auth-input" type="password" required maxlength="128" autocomplete="current-password" placeholder="至少 8 位">
+        <div id="signupBox" hidden>
+          <label style="display:block" class="auth-label" for="parentName">家长昵称（选填）</label>
+          <input id="parentName" class="auth-input" maxlength="16" autocomplete="nickname" placeholder="比如：妈妈">
+          <div id="smsBox" hidden>
+            <label style="display:block" class="auth-label" for="smsCode">短信验证码</label>
+            <div class="hub-row"><input id="smsCode" inputmode="numeric" maxlength="6" class="auth-input" autocomplete="one-time-code" placeholder="6 位数字">
+            <button class="hub-btn" type="button" id="sendCode" onclick="sendParentCode()">获取验证码</button></div>
+          </div>
+        </div>
+        <p class="hub-small" id="authHint">请使用注册时的账号，登录后选择孩子档案。</p>
+        <div class="auth-error" role="status" id="loginError"></div>
+        <button class="startbtn" id="authSubmit" type="submit">家长登录 →</button>
+        <div class="hub-row"><button class="hub-btn soft" id="switchAuth" type="button" onclick="toggleParentSignup()">新家长？注册账号</button>
+        <button type="button" id="forgotLink" class="plain-link" onclick="forgotPassword()">忘记密码？</button></div>
+        <button id="wxLogin" class="startbtn" style="background:#087b51" type="button" hidden onclick="beginWechat(false)">微信扫码登录</button>
+    </form>
+        <div class="auth-tip">登录后可在不同设备同步学习记录。也可游客体验（记录仅存本机）。</div>
       </div>
     </div>
   </div>
@@ -331,6 +340,12 @@ body:has(#islandWindow[open]){overflow:hidden}
     <div class="card">
       <div class="mode-title">选择孩子档案</div>
       <div class="mode-sub" id="parentAccountInfo"></div>
+      <button id="wxBind" class="hub-btn" hidden onclick="beginWechat(true)">绑定微信扫码登录</button>
+      <form id="wxConfirm" hidden onsubmit="event.preventDefault();confirmWechat()">
+        <input id="wxPassword" type="password" class="auth-input" autocomplete="current-password" placeholder="输入家长密码确认绑定">
+        <button class="hub-btn" type="submit">确认绑定此微信</button>
+      </form>
+      <p id="wxMessage" role="status"></p>
       <div id="memberPanel" class="member-panel"></div>
       <div id="childList" class="modebtns"></div>
       <div class="setup-label">新增 / 编辑孩子</div>
@@ -1747,7 +1762,7 @@ function authHeaders(){ const h={'Content-Type':'application/json'}; if(currentP
 function cloudOn(){ return !!(CLOUD_API && currentParent && currentParent.token); }
 function cloudErrorMessage(action, status, data){
   if(status>=500) return "阿里云服务器当前异常（"+status+"），暂时无法"+action+"。这不是密码问题，请稍后再试；也可以先用游客体验。";
-  if(action==="登录" && status===401) return "账号或密码不正确。请检查邮箱和密码；如果忘记密码，请联系管理员获取一次性重置码。";
+  if(action==="登录" && status===401) return "账号或密码不正确。请检查账号和密码；如果忘记密码，请联系管理员获取一次性重置码。";
   if(action==="注册" && status===409) return "这个账号已注册。请直接登录；如果忘记密码，点下面“忘记密码”重设。";
   return (data&&data.error) || (action+"失败");
 }
@@ -1885,34 +1900,140 @@ async function redeemCodeUI(){
 }
 
 
-async function registerParent(email, password, displayName){
-  email=String(email||'').trim().toLowerCase(); displayName=String(displayName||'家长').trim()||'家长';
+const authEl=id=>document.getElementById(id);
+let authOptions={}, signup=false, pendingBind=null;
+function parentId(value){
+  const id=String(value||'').trim().toLowerCase();
+  return id.includes('@')?id:id.replace(/[\s-]/g,'').replace(/^\+86/,'');
+}
+function updateAuth(){
+  const phone=/^1[3-9]\d{9}$/.test(parentId(authEl('parentEmail').value));
+  authEl('smsBox').hidden=!(signup&&phone&&authOptions.sms);
+  authEl('signupBox').hidden=!signup;
+  authEl('forgotLink').hidden=signup;
+  authEl('authSubmit').textContent=signup?'注册家长账号':'家长登录 →';
+  authEl('switchAuth').textContent=signup?'已有账号？返回登录':'新家长？注册账号';
+  authEl('parentPassword').autocomplete=signup?'new-password':'current-password';
+  authEl('authIdLabel').textContent=authOptions.sms?'家长手机号或邮箱':'家长邮箱';
+  authEl('parentEmail').placeholder=authOptions.sms?'中国大陆手机号或邮箱':'parent@example.com';
+  authEl('authHint').textContent=phone&&!authOptions.sms?'当前站点未开通短信注册。已有手机账号可用密码登录。':
+    signup?'请使用家长本人的账号。手机和邮箱分别注册会建立两个独立档案。':'请使用注册时的账号，登录后选择孩子档案。';
+}
+function toggleParentSignup(){
+  signup=!signup;
+  authEl('loginError').textContent='';
+  authEl('smsCode').value='';
+  updateAuth();
+}
+async function authPost(path,body,withSession=false){
+  const res=await fetch(api('/api/auth/'+path),{method:'POST',headers:withSession?authHeaders():{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const data=await res.json().catch(()=>null);
+  if(!res.ok||!data)throw Error(data?.error||'登录服务暂不可用，请稍后再试');
+  return data;
+}
+async function sendParentCode(){
+  const button=authEl('sendCode'),err=authEl('loginError');
+  button.disabled=true;
+  try{
+    const username=parentId(authEl('parentEmail').value);
+    await authPost('sms',{username});
+    err.textContent='验证码已发送，5 分钟内有效。';
+    let left=60;
+    button.textContent=left+' 秒';
+    const timer=setInterval(()=>{
+      button.textContent=--left+' 秒';
+      if(!left){clearInterval(timer);button.disabled=false;button.textContent='获取验证码'}
+    },1000);
+  }catch(e){button.disabled=false;err.textContent=e.message}
+}
+async function loadAuthOptions(){
+  try{
+    const res=await fetch(api('/api/auth/options'),{cache:'no-store'});
+    if(!res.ok)return;
+    const cfg=await res.json();
+    authOptions.sms=cfg.sms===true;
+    if(cfg.wechat?.appid && cfg.wechat.redirect===location.origin+location.pathname && crypto.getRandomValues){
+      authOptions.wechat=cfg.wechat;
+      authEl('wxLogin').hidden=false;
+      authEl('wxBind').hidden=false;
+    }
+    updateAuth();
+  }catch{}
+}
+function beginWechat(bind){
+  const {appid,redirect}=authOptions.wechat;
+  const state=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('');
+  sessionStorage.setItem('wx-request',JSON.stringify({state,bind,uid:currentParent?.uid,expires:Date.now()+300000}));
+  location.assign('https://open.weixin.qq.com/connect/qrconnect?'+new URLSearchParams({appid,redirect_uri:redirect,response_type:'code',scope:'snsapi_login',state})+'#wechat_redirect');
+}
+async function acceptWechat(){
+  const params=new URLSearchParams(location.search);
+  if(!params.has('state') || (!params.has('code') && !sessionStorage.getItem('wx-request')))return false;
+  history.replaceState(null,'',location.pathname);
+  try{
+    const req=JSON.parse(sessionStorage.getItem('wx-request')||'null');
+    sessionStorage.removeItem('wx-request');
+    const code=params.get('code');
+    if(!req||req.state!==params.get('state')||req.expires<Date.now()||!code)throw Error('微信授权取消或已过期，请重新扫码');
+    if(req.bind){
+      if(!currentParent||currentParent.uid!==req.uid)throw Error('家长账号已切换，请重新绑定');
+      pendingBind={code,uid:req.uid};
+      authEl('wxConfirm').hidden=false;
+    }else{
+      const data=await authPost('wechat/login',{code});
+      if(!data.username||!data.token)throw Error('微信登录失败');
+      currentParent={uid:data.username,email:data.username,token:data.token,displayName:data.displayName,role:'parent'};
+      saveParentSession(currentParent);cloudState='synced';
+    }
+    await renderChildScreen();
+  }catch(e){
+    if(currentParent){await renderChildScreen();authEl('wxMessage').textContent=e.message}
+    else {go('authScreen');authEl('loginError').textContent=e.message}
+  }
+  return true;
+}
+async function confirmWechat(){
+  const pwd=authEl('wxPassword'),msg=authEl('wxMessage');
+  if(!pendingBind||currentParent?.uid!==pendingBind.uid)return;
+  if(!pwd.value){msg.textContent='请输入当前家长密码';return}
+  try{
+    await authPost('wechat/bind',{code:pendingBind.code,password:pwd.value},true);
+    msg.textContent='微信已绑定，下次可扫码登录。';
+    pendingBind=null;authEl('wxConfirm').hidden=true;
+  }catch(e){msg.textContent=e.message}
+  finally{pwd.value=''}
+}
+
+async function registerParent(email, password, displayName,smsCode){
+  email=parentId(email); displayName=String(displayName||'家长').trim()||'家长';
   if(!email || !password || password.length<8) throw new Error('请输入账号和至少 8 位密码');
   if(CLOUD_API){
     let res, data;
-    try{ res=await fetch(api('/api/register'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:email,password,displayName})}); data=await res.json().catch(()=>({})); }
+    try{ res=await fetch(api('/api/register'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:email,password,displayName,smsCode})}); data=await res.json().catch(()=>({})); }
     catch(e){ throw new Error('连不上阿里云服务器，请检查网络后重试；也可以先用游客体验'); }
     if(!res.ok) throw new Error(cloudErrorMessage('注册', res.status, data));
+    if(!data.token)throw Error('云端未返回登录凭证，请重试');
     const parent={uid:email,email,displayName:data.displayName||displayName,token:data.token,role:'parent'};
     currentParent=parent; saveParentSession(parent); cloudReady=true; cloudState='synced'; return parent;
   }
   throw new Error('云端认证尚未配置，请联系管理员');
 }
 async function loginParent(email, password){
-  email=String(email||'').trim().toLowerCase();
+  email=parentId(email);
   if(!email || !password) throw new Error('请输入账号和密码');
   if(CLOUD_API){
     let res, data;
     try{ res=await fetch(api('/api/login'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:email,password})}); data=await res.json().catch(()=>({})); }
     catch(e){ throw new Error('连不上阿里云服务器，请检查网络后重试；也可以先用游客体验'); }
     if(!res.ok) throw new Error(cloudErrorMessage('登录', res.status, data));
+    if(!data.token)throw Error('云端未返回登录凭证，请重试');
     const parent={uid:email,email,displayName:data.displayName||'家长',token:data.token,role:'parent'};
     currentParent=parent; saveParentSession(parent); cloudReady=true; cloudState='synced'; return parent;
   }
   throw new Error('云端认证尚未配置，请联系管理员');
 }
 async function resetCloudPassword(email, password, recoveryCode){
-  email=String(email||'').trim().toLowerCase();
+  email=parentId(email);
   if(!email || !password || password.length<8) throw new Error('请输入账号和至少 8 位新密码');
   if(!recoveryCode) throw new Error('请输入管理员提供的一次性重置码');
   let res, data;
@@ -1926,11 +2047,13 @@ async function resetCloudPassword(email, password, recoveryCode){
   }catch(e){
     throw new Error('连不上阿里云服务器，请检查网络后重试');
   }
-  if(!res.ok) throw new Error((data&&data.error)||'密码重置失败');
+  if(!res.ok || !data.token) throw new Error((data&&data.error)||'密码重置失败');
   const parent={uid:email,email,displayName:data.displayName||'家长',token:data.token,role:'parent'};
   currentParent=parent; saveParentSession(parent); cloudReady=true; cloudState='synced'; return parent;
 }
 async function logoutParent(){
+  pendingBind=null;authEl('wxConfirm').hidden=true;authEl('wxPassword').value=authEl('wxMessage').textContent='';
+  authEl('parentForm').reset();authEl('loginError').textContent='';signup=false;updateAuth();
   verifiedMembership=null;
   currentParent=null; currentChild=null; activeProfile=null; saveParentSession(null); localStorage.removeItem(PROFILE_KEY);
   SAVE_KEY=profileSaveKey(null); store=load(); go('authScreen');
@@ -2216,7 +2339,7 @@ const reportService={getParentDashboard:()=>getParentReport(),getChildReport:()=
 
 function forgotPassword(){
   if(CLOUD_API){
-    const email = String(document.getElementById('parentEmail')?.value || prompt('请输入已注册的家长邮箱：') || '').trim().toLowerCase();
+    const email = String(document.getElementById('parentEmail')?.value || prompt('请输入已注册的手机号或邮箱：') || '').trim().toLowerCase();
     if(!email) return;
     const newPwd = prompt('请输入新密码（至少 8 位）：');
     if(!newPwd || newPwd.length < 8){ alert('密码至少需要 8 位，未重置。'); return; }
@@ -2237,20 +2360,32 @@ function forgotPassword(){
   alert('云端认证尚未配置，请联系管理员。');
 }
 
-async function loginParentUI(){
-  const err=document.getElementById('loginError'); err.textContent='正在登录...';
-  try{ await loginParent(document.getElementById('parentEmail').value, document.getElementById('parentPassword').value); await renderChildScreen(); }
-  catch(e){ err.textContent=e.message||'登录失败'; }
-}
-async function registerParentUI(){
-  const err=document.getElementById('loginError'); err.textContent='正在注册...';
-  try{ await registerParent(document.getElementById('parentEmail').value, document.getElementById('parentPassword').value, document.getElementById('parentName').value); await renderChildScreen(); }
-  catch(e){ err.textContent=e.message||'注册失败'; }
+async function submitParent(){
+  const id=parentId(authEl('parentEmail').value),pwd=authEl('parentPassword'),code=authEl('smsCode');
+  const err=authEl('loginError'),submit=authEl('authSubmit');
+  if(submit.disabled)return;
+  submit.disabled=authEl('switchAuth').disabled=true;
+  try{
+    if(signup){
+      if(/^1[3-9]\d{9}$/.test(id)){
+        if(!authOptions.sms)throw Error('短信注册尚未开通，请使用邮箱注册。');
+        if(!/^\d{6}$/.test(code.value))throw Error('请输入 6 位短信验证码');
+      }else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id))throw Error('请输入有效邮箱或中国大陆手机号');
+    }
+    err.textContent=signup?'正在注册…':'正在登录…';
+    if(signup)await registerParent(id,pwd.value,authEl('parentName').value,code.value);
+    else await loginParent(id,pwd.value);
+    pwd.value=code.value=err.textContent='';
+    signup=false;updateAuth();
+    await renderChildScreen();
+  }catch(e){err.textContent=e.message}
+  finally{submit.disabled=authEl('switchAuth').disabled=false}
 }
 function startGuest(){ activeProfile={id:'guest',name:'游客',parentUid:'guest',avatar:'🎒',grade:null}; currentChild=activeProfile; localStorage.setItem(PROFILE_KEY, JSON.stringify(activeProfile)); SAVE_KEY=profileSaveKey(activeProfile); store=load(); go('home'); }
 async function renderChildScreen(){
   if(!currentParent){ go('authScreen'); return; }
   childrenCache=await getChildren(currentParent.uid);
+  if(!currentParent){go('authScreen');authEl('loginError').textContent='登录已过期，请重新登录';return}
   document.getElementById('parentAccountInfo').textContent = `${currentParent.displayName||'家长'} · ${currentParent.email} · ${cloudLabel()}`;
   await syncMembershipFromCloud();
   renderMemberPanel();
@@ -6124,6 +6259,8 @@ function initApp(){
   }
 
   initAuth().then(async()=>{
+    loadAuthOptions();
+    if(await acceptWechat())return;
     if(currentParent){
       await renderChildScreen();
     } else if(activeProfile && activeProfile.id==="guest"){

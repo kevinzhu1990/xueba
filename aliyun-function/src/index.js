@@ -15,6 +15,14 @@ function fileStorage() {
         throw e;
       }
     },
+    async create(key, value) {
+      const file = path.join(baseDir, key);
+      await fs.promises.mkdir(path.dirname(file), {recursive:true});
+      try {
+        await fs.promises.writeFile(file, JSON.stringify(value), {flag:"wx"});
+        return true;
+      } catch(e) { if(e.code==="EEXIST") return false; throw e; }
+    },
     async put(key, value) {
       const file = path.join(baseDir, key);
       await fs.promises.mkdir(path.dirname(file), {recursive: true});
@@ -59,6 +67,14 @@ function ossStorage() {
         if(e && (e.code === "NoSuchKey" || e.status === 404)) return null;
         throw e;
       }
+    },
+    async create(key, value) {
+      try {
+        await client.put(prefix + key, Buffer.from(JSON.stringify(value)), {
+          headers: {"Content-Type":"application/json","x-oss-forbid-overwrite":"true"}
+        });
+        return true;
+      } catch(e) { if(e.code==="FileAlreadyExists" || e.status===409) return false; throw e; }
     },
     async put(key, value) {
       await client.put(prefix + key, Buffer.from(JSON.stringify(value), "utf8"), {
