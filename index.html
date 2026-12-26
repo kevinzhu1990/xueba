@@ -221,8 +221,45 @@
 <style>
 .island-link{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:10px auto 16px;padding:13px 16px;border-radius:18px;background:linear-gradient(115deg,#006ba8,#007975);color:white;text-decoration:none;font-weight:800;box-shadow:0 4px #005475;max-width:960px;font-size:17px}
 .island-link small{font-size:13px;color:#fff7bf}
+</style><style>body{background:linear-gradient(#b8edff,#effcff 45vh,#fff8e9);color:#18436b;background-attachment:fixed}
+#authScreen .auth-card{padding:16px;border-radius:26px;border:3px solid white;box-shadow:0 12px 35px #14549b22}
+.auth-emoji,.auth-title,.auth-sub{display:none}
+.hub-scene{background:#1463ab url(english/whale.webp) 0 0/300% 300%;aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:20px;margin:0 0 12px}
+.hub-scene div{position:absolute;inset:auto 0 0;padding:32px 15px 14px;background:linear-gradient(transparent,#003b6bef);color:white;font-size:14px}
+.hub-scene strong{display:block;font-size:clamp(22px,5vw,32px)}
+.hub-row{display:flex;gap:8px;align-items:stretch;margin:10px 0}
+.hub-row>*{min-width:0;flex:1}
+.hub-btn,#dailyPlanPanel .nextbtn.show{border:0;border-radius:16px;padding:13px 5px;min-height:46px;background:linear-gradient(#208edc,#0967b5)!important;color:white;font-weight:800;font-size:16px;box-shadow:0 4px #075194;cursor:pointer}
+.hub-btn.sun{background:linear-gradient(#ffe998,#ffc135)!important;color:#693803;box-shadow:0 4px #e8941f}
+.hub-btn.soft{background:#dff4ff!important;color:#095584;box-shadow:0 3px #abd9f4}
+.hub-small{font-size:13px;line-height:1.55;color:#466684;margin:12px 0 4px}
+.hub-box,#home .habit-panel,#home details{background:white;border-radius:20px;padding:15px;box-shadow:0 5px 0 #cce7f3;margin:14px 0}
+#home details .habit-panel{box-shadow:none;margin:0;padding:8px 0}
+.hub-box h2,#home summary,.hub-section{font-size:18px;color:#114b79;font-weight:850;margin:0}
+.hub-section{margin:20px 0 12px}
+#home summary{cursor:pointer}
+#home .topbar{flex-wrap:wrap;gap:6px}
+#home .topbar h1{font-size:21px;color:#104a76;flex:auto}
+#home .subject{border-radius:20px;box-shadow:0 4px 0 #cde5ed}
+#home .habit-stat{background:#ebf8ff;color:#16528b}
+#home .habit-title{color:#134f7e}
+#home .grid{gap:12px}
+.hub-trip{display:flex;gap:10px;align-items:center}
+.hub-trip i{flex:none;width:78px;height:75px;border-radius:16px;background:url(english/whale.webp) 50% 0/300% 300%}
+.hub-trip small{display:block;font-size:13px;color:#456985;line-height:1.65}
+.hub-bar{height:9px;background:#e1edf4;border-radius:10px;overflow:hidden;margin:9px 0}
+.hub-bar i{display:block;height:100%;background:linear-gradient(90deg,#05b7a4,#85d551)}
+#islandWindow{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#ecfaff;color:#135482}
+#islandWindow[open]{display:flex;flex-direction:column}
+#islandWindow header{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:calc(6px + env(safe-area-inset-top)) 10px 7px;font-size:13px}
+#islandWindow header button{padding:9px 13px;border:none;border-radius:14px;background:#0d6eb6;color:white;font-size:15px;font-weight:bold}
+#islandWindow iframe{width:100%;flex:1;min-height:0;border:none;background:white}
+body:has(#islandWindow[open]){overflow:hidden}
+#islandWait{text-align:center;padding:20px}
+#islandWait a{display:block;padding:10px}
+@media(max-width:370px){.hub-btn{font-size:14px}.hub-box{padding:11px}.hub-trip i{width:61px;height:66px}#home .topbar h1{width:100%}}
 </style></head>
-<body>
+<body><dialog id="islandWindow"><header><button onclick="exitIsland()">‹ 回学习乐园</button><span>单词小岛 · 本机记录</span></header><div id="islandWait">小鲸正在准备行李，首次加载约 19 MB…<a href="./english/" target="_blank" rel="noopener">加载慢？单独打开游客版</a></div></dialog>
 <div id="app">
 
   <!-- 登录 -->
@@ -232,7 +269,9 @@
         <div class="auth-emoji">🎒</div>
         <div class="auth-title">小学霸学习乐园</div>
         <div class="auth-sub">家长登录后可以管理多个孩子档案，并把学习记录同步到云端。<br>也可以先用游客模式体验。</div>
-        <a href="./english/" class="island-link"><span>🐳 单词小岛</span><small>英语 · 粤语　出发 ›</small></a>
+        <div class="hub-scene"><div><strong>小学霸学习乐园</strong>今天，和小星鲸一起出发！</div></div>
+<div class="hub-row"><button class="hub-btn sun" onclick="startGuest()">游客进乐园</button><button class="hub-btn" onclick="launchIsland()">单词小岛 ›</button></div>
+<p class="hub-small">直接体验会保存在这台设备。已有档案？请先登录。</p>
     <form onsubmit="event.preventDefault();loginParentUI()">
         <div class="auth-label">家长邮箱</div>
         <input id="parentEmail" class="auth-input" maxlength="80" autocomplete="email" placeholder="parent@example.com">
@@ -243,7 +282,7 @@
         <div class="auth-error" id="loginError"></div>
         <button class="startbtn" type="submit">家长登录 →</button>
         <button class="startbtn" type="button" onclick="registerParentUI()" style="margin-top:10px;background:linear-gradient(135deg,#4a90e2,#56ccf2)">注册家长账号</button>
-        <button class="plain-link" type="button" onclick="startGuest()">游客体验</button>
+        
         <button class="plain-link" type="button" onclick="forgotPassword()" style="color:#9aa7b4;font-size:13px;margin-top:4px">忘记密码？</button>
         </form>
         <div class="auth-tip">登录后星星、错题、学习记录自动保存到阿里云，换手机换电脑都不丢失。也可游客体验（记录仅存本机）。</div>
@@ -287,10 +326,13 @@
       <button id="soundBtn" class="sound-btn" onclick="toggleSound()" title="声音开关">🔊</button>
       <div class="star-box">⭐ <span id="totalStars">0</span></div>
     </div>
-    <a href="./english/" class="island-link"><span>🐳 单词小岛</span><small>英语 · 粤语　出发 ›</small></a>
+    <div class="hub-row"><button class="hub-btn" onclick="startTodayLearning()">今日挑战 ›</button><button class="hub-btn soft" onclick="document.getElementById('subjectGrid').scrollIntoView()">全部学科 ↓</button><button class="hub-btn soft" onclick="const d=document.querySelector('#home details');d.open=true;d.scrollIntoView()">选年级</button></div><section class="hub-box"><div class="hub-trip"><i></i><div><h2>单词小岛</h2><small class="islandStats"></small></div></div>
+<div class="hub-row"><button class="hub-btn sun" onclick="launchIsland()">去小岛</button><button class="hub-btn" onclick="launchIsland('story')">星鲸奇遇</button><button class="hub-btn" onclick="launchIsland('nest')">孵化伙伴</button></div>
+<div class="hub-row"><button class="hub-btn soft" id="hubGrade" onclick="launchIsland('grade',0)">分级练词</button><button class="hub-btn soft" onclick="launchIsland('daily',0)">英语复习</button><button class="hub-btn soft" onclick="launchIsland('map',1)">粤语探险</button></div>
+<div class="hub-small">小岛进度按本机档案保存，单独统计。跨设备请用小岛内的云端账号。</div></section>
     <div class="habit-panel" id="habitPanel"></div>
     <div class="habit-panel" id="dailyPlanPanel"></div>
-    <div class="habit-panel" id="gradePanel"></div>
+    <details><summary id="hubGradeName">年级与出题范围</summary><div class="habit-panel" id="gradePanel"></div></details><h2 class="hub-section">选一门课，开始挑战</h2>
     <div class="grid" id="subjectGrid"></div>
     <div class="footer-note">
       👆 选一个学科开始吧！<br>
@@ -303,7 +345,7 @@
     <button class="backbtn" onclick="go('home')">← 返回</button>
     <div class="mode-title" id="modeSubjName"></div>
     <div class="mode-sub" id="modeSubjDesc"></div>
-    <div class="modebtns">
+    <div id="subjectIsland" hidden><div class="hub-row"><button class="hub-btn sun" onclick="launchIsland('grade',curSubject==='cantonese'?1:0)">跟年级练词</button><button class="hub-btn" onclick="launchIsland('books',curSubject==='cantonese'?1:0)">同步教材</button><button class="hub-btn soft" onclick="launchIsland('daily',curSubject==='cantonese'?1:0)">复习错词</button></div></div><div class="modebtns">
       <button class="modebtn m-learn" onclick="startLearn()">
         <span class="big">📖</span><span>学一学<small>看知识卡片，先认识再记住</small></span>
       </button>
@@ -2491,13 +2533,49 @@ function go(id){
 }
 
 /* ============== 首页 ============== */
+function islandScope(){
+ return !activeProfile||activeProfile.id==='guest'?'':'school:'+profileSaveKey(activeProfile)+':';
+}
+function islandStats(){
+ const read=k=>{try{return JSON.parse(localStorage.getItem(islandScope()+k))}catch{return null}};
+ const marks=read('island-school-v1')?.marks||[];
+ const counts=[0,1].map(i=>(String(marks[i]||'').match(/[23]/g)||[]).length);
+ const story=read('island-whale-v1')||[];
+ const friends=story.reduce((s,v)=>s+Math.floor(((v.nest||0)+1)/4),0);
+ return '英语 '+counts[0]+' 词 · 粤语 '+counts[1]+' 词<br>两种语言共孵化 '+friends+' / 6 位伙伴';
+}
+function refreshIsland(){
+ document.querySelectorAll('.islandStats').forEach(el=>el.innerHTML=islandStats());
+ const g=store.grade;
+ document.getElementById('hubGrade').textContent=g>=1&&g<=6?gradeLabel(g)+'练词':'分级练词';
+ document.getElementById('hubGradeName').textContent='年级与出题范围 · '+gradeLabel(g);
+}
+function launchIsland(mode='map',lang=null){
+ const d=document.getElementById('islandWindow'),wait=document.getElementById('islandWait');
+ const f=document.createElement('iframe');
+ f.title='单词小岛';f.allow='autoplay';
+ f.islandConfig={prefix:islandScope(),mode,lang,grade:store?.grade,sound:store?.sound};
+ f.onload=()=>{try{if(f.contentWindow.islandReady)wait.hidden=true}catch{}};
+ wait.hidden=false;
+ f.src='./english/?v=28hub';
+ d.append(f);d.showModal();
+}
+function exitIsland(){
+ const d=document.getElementById('islandWindow');
+ d.querySelector('iframe')?.remove();
+ if(d.open)d.close();
+ if(document.getElementById('home').classList.contains('active'))refreshIsland();
+}
+document.getElementById('islandWindow').addEventListener('cancel',e=>{e.preventDefault();exitIsland()});
+window.addEventListener('pageshow',()=>{if(document.getElementById('home').classList.contains('active'))refreshIsland()});
+
 function renderHome(){
   document.getElementById("totalStars").textContent = store.stars;
   const pb=document.getElementById("profileBtn"); if(pb) pb.textContent = activeProfile? `👤 ${activeProfile.name}` : "未登录";
   const sb=document.getElementById("soundBtn"); if(sb) sb.textContent = store.sound? "🔊":"🔇";
   renderHabitPanel();
   renderDailyPlan();
-  renderGradePanel();
+  renderGradePanel();refreshIsland();
   const grid = document.getElementById("subjectGrid");
   grid.innerHTML = "";
   const order = window.XUEBA_CURRICULUM?.SUBJECT_ORDER || Object.keys(DATA);
@@ -2563,16 +2641,16 @@ function renderHabitPanel(){
   const wrongN = totalWrong();
   const goal = 10;
   const tip = today.attempts>=goal
-    ? `今日目标完成啦！建议按：核心课程 60% · 薄弱复习 20% · 奥数能力 10% · 拓展 10%。`
-    : `今天优先做校内核心知识，再补薄弱点和错题；完成后再进入奥数或拓展。`;
+    ? `热身完成啦！休息一下，或带伙伴去探索。`
+    : `再答 ${goal-today.attempts} 题，就能完成热身！`;
   document.getElementById("habitPanel").innerHTML = `
-    <div class="habit-title">今日小任务</div>
+    <div class="habit-title">今日热身 · 10 题</div>
     <div class="habit-stats">
       <div class="habit-stat"><b>${today.attempts}</b><span>今日答题</span></div>
       <div class="habit-stat"><b>${store.streak}</b><span>连续天数</span></div>
       <div class="habit-stat"><b>${wrongN}</b><span>待练错题</span></div>
     </div>
-    <div class="habit-tip">${tip}</div>`;
+    <div class="hub-bar"><i style="width:${Math.min(100,today.attempts*10)}%"></i></div><div class="habit-tip">${tip}</div>`;
 }
 
 let dailyActiveTaskId = null;
@@ -2784,6 +2862,7 @@ function importProgress(event){
 }
 
 function openSubject(key){
+  document.getElementById("subjectIsland").hidden=!["english","cantonese"].includes(key);
   curSubject = key;
   const s = DATA[key];
   const meta = window.XUEBA_CURRICULUM?.SUBJECT_META?.[key] || {};
