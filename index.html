@@ -6144,8 +6144,18 @@ function termResult(){
 }
 
 runStartupStep("term-practice",installTerms);
+// Progress and the wrong-answer book use stable array indices. Never write to a partial bank.
+runStartupStep("complete-bank",()=>{
+ const expected={english:989,idiom:740,reading:312,geography:412,biology:361,chemistry:225,physics:232,math:877,cantonese:120,comprehensive:111,olympiad:119,history:108};
+ const missing=Object.entries(expected).filter(([k,n])=>DATA[k]?.questions.length!==n).map(([k])=>k);
+ if(missing.length||termUnits.length!==48||!window.XUEBA_ADAPTIVE)throw Error("题库加载不完整 "+missing.join(","));
+});
 window.XUEBA_RUNTIME_STATUS={ready:window.XUEBA_STARTUP_ERRORS.length===0,errors:window.XUEBA_STARTUP_ERRORS,counts:Object.fromEntries(Object.entries(DATA).map(([key,value])=>[key,value.questions?.length||0]))};
 function initApp(){
+  if(!window.XUEBA_RUNTIME_STATUS.ready){
+    document.getElementById('app').innerHTML='<section class="card flashcard" role="alert"><h2>题库没有加载完整</h2><p style="margin:18px 0">为了保护学习进度，请检查网络后重新加载。</p><button class="hub-btn" onclick="location.reload()">重新加载</button></section>';
+    return;
+  }
 
   initAuth().then(async()=>{
     if(currentParent){

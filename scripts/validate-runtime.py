@@ -85,5 +85,16 @@ with sync_playwright() as pw:
     t.wait_for_timeout(3250)
     assert t.evaluate("answered&&testIdx===0")
     assert not errors,errors
+    t.reload(timeout=90000)
+    t.wait_for_selector("#home.active")
+    assert t.evaluate("dailyCount()") == 1
+    # Missing source files must not shift progress onto another question.
+    t.route("**/data/questions/reading.js*",lambda route:route.abort())
+    t.reload(timeout=90000)
+    assert t.get_by_role("button",name="重新加载").is_visible()
+    t.unroute("**/data/questions/reading.js*")
+    t.get_by_role("button",name="重新加载").click()
+    t.wait_for_selector("#home.active")
+    assert t.evaluate("dailyCount()") == 1
     b.close()
 http.shutdown()
