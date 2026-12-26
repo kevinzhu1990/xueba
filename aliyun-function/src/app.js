@@ -437,7 +437,7 @@ function createApp({
     const active = !!(member && (member.plan === "lifetime" || Date.parse(member.expiresAt) > Date.now()));
     const entitlements = active
       ? {tier:"premium", subjects:"all", maxLevel:5}
-      : {tier:"free", subjects:["math","reading","english","idiom"], maxLevel:2};
+      : {tier:"free", subjects:["math","reading","english","idiom","cantonese"], maxLevel:2};
     return json(200, {membership: member || null, active, entitlements});
   }
 
@@ -445,6 +445,16 @@ function createApp({
     const auth = await requireUser(req);
     if(auth.error) return auth.error;
     const code = String(parseBody(req).code || "").trim().toUpperCase();
+    if(rateLimited({headers:{}}, "redeem-user", auth.uid, 6, 15*60*1000) ||
+       rateLimited(req, "redeem-ip", "all", 40, 15*60*1000))
+      return json(429, {error:"兑换尝试过多，请在 15 分钟后重试。"});
+    // Share the account window across cold starts. The instance limit above
+    // also bounds the requests that reach storage during a burst.
+    const bucketKey = `membership-attempts/${safeKey(auth.uid)}.json`;
+    const time = Date.now(), oldBucket = await storage.get(bucketKey);
+    const bucket = oldBucket && oldBucket.until > time ? oldBucket : {count:0,until:time+900000};
+    if(bucket.count >= 6)return json(429,{error:"兑换尝试过多，请稍后重试。"});
+    await storage.put(bucketKey,{...bucket,count:bucket.count+1});
     const codeKey = `redeem-codes/${safeKey(code)}.json`;
     const generated = await storage.get(codeKey);
     const item = generated || redeemCodes[code];

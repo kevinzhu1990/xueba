@@ -76,13 +76,15 @@
     if(isCorrect) rec.correct += 1;
     rec.recentResults.push(isCorrect ? 1 : 0);
     if(rec.recentResults.length > 8) rec.recentResults = rec.recentResults.slice(-8);
-    const type = q.type || q.practiceType || "single-choice";
+    const type = q.practiceType || q.type || "single-choice";
     if(isCorrect && !rec.questionTypesCorrect.includes(type)) rec.questionTypesCorrect.push(type);
     rec.lastPracticedAt = new Date().toISOString();
     const accuracy = rec.attempts ? rec.correct / rec.attempts : 0;
     const recent = rec.recentResults.length ? rec.recentResults.reduce((a,b)=>a+b,0) / rec.recentResults.length : 0;
+    rec.distinctCorrect=rec.distinctCorrect||[];
+    if(isCorrect&&q.id&&!rec.distinctCorrect.includes(q.id)&&rec.distinctCorrect.length<6)rec.distinctCorrect.push(q.id);
     const diversity = rec.questionTypesCorrect.length;
-    if(rec.attempts >= 6 && accuracy >= .88 && recent >= .8 && diversity >= 2) rec.masteryLevel = 4;
+    if(rec.attempts >= 6 && accuracy >= .88 && recent >= .8 && (diversity >= 2 || rec.distinctCorrect.length>=3)) rec.masteryLevel = 4;
     else if(rec.attempts >= 4 && accuracy >= .75 && recent >= .67) rec.masteryLevel = 3;
     else if(rec.attempts >= 3 && accuracy >= .6) rec.masteryLevel = 2;
     else if(rec.attempts > 0) rec.masteryLevel = 1;

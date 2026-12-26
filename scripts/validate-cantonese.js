@@ -74,7 +74,7 @@ for(const level of [1,2]) {
   assert.deepEqual(Array.from(gradeContext.baseGradeBand('cantonese',level)),[0,6],'粤语启蒙不应被学校年级筛掉');
 }
 assert.ok(html.includes('data/cantonese.js?v=cantonese-20260926'));
-assert.ok(html.includes('adaptive-engine.js?v=cantonese-20260926'));
+assert.ok(html.includes('adaptive-engine.js?v=adaptive3'));
 assert.ok(html.includes('data/curriculum-enhancements.js?v=cantonese-20260926'));
 assert.ok(/FREE_SUBJECTS[^\n]*"cantonese"/.test(html));
 const curriculum = fs.readFileSync(path.join(root, 'data/curriculum-enhancements.js'), 'utf8');

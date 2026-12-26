@@ -69,6 +69,8 @@ const app = createApp({
 
 const PUBLIC_DIR = process.env.PUBLIC_DIR || path.join(__dirname, "public");
 const MIME_TYPES = {
+  ".webp": "image/webp",
+  ".mp3": "audio/mpeg",
   ".html": "text/html; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -79,7 +81,7 @@ const MIME_TYPES = {
 
 function safePublicPath(urlPath) {
   const cleanPath = decodeURIComponent(String(urlPath || "/").split("?")[0]);
-  const relative = cleanPath === "/" ? "index.html" : cleanPath.replace(/^\/+/, "");
+  const relative = cleanPath === "/" ? "index.html" : cleanPath === "/english/" ? "english/index.html" : cleanPath.replace(/^\/+/, "");
   const resolved = path.resolve(PUBLIC_DIR, relative);
   const root = path.resolve(PUBLIC_DIR);
   if(resolved !== root && !resolved.startsWith(root + path.sep)) return null;
@@ -91,7 +93,7 @@ async function staticResponse(urlPath) {
   const file = safePublicPath(urlPath);
   if(!file) return null;
   try {
-    const body = await fs.promises.readFile(file, "utf8");
+    const body = await fs.promises.readFile(file, /\.(mp3|webp)$/i.test(file)?null:"utf8");
     const ext = path.extname(file).toLowerCase();
     return {
       statusCode: 200,
@@ -177,8 +179,8 @@ function eventResponse(result) {
   return {
     statusCode: result.statusCode || 200,
     headers: result.headers || {},
-    body: result.body || "",
-    isBase64Encoded: false
+    body: Buffer.isBuffer(result.body)?result.body.toString("base64"):result.body || "",
+    isBase64Encoded: Buffer.isBuffer(result.body)
   };
 }
 

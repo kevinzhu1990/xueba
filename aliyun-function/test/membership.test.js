@@ -211,3 +211,25 @@ test("progress updates use revisions to prevent one device overwriting another",
   assert.equal(JSON.parse(stale.body).revision,1);
   assert.deepEqual(JSON.parse(stale.body).store,{stars:1});
 });
+test("membership redemption attempts are limited per parent",async()=>{
+ const app=createApp({storage:memoryStorage(),tokenSecret:"test-secret"});
+ const reg=await call(app,"POST","/api/register",{username:"rate-test@example.com",password:GOOD_PASSWORD,displayName:"家长"});
+ const {token}=JSON.parse(reg.body);assert.ok(token);
+ for(let n=1;n<=7;n++){
+   const result=await call(app,"POST","/api/membership/redeem",{code:"INVALIDTEST"},token);
+   assert.equal(result.statusCode===429,n===7);
+ }
+});
+test("shared redemption window survives a cold start",async()=>{
+ const storage=memoryStorage(),cfg={storage,tokenSecret:'local-test'};
+ const app=createApp(cfg);
+ const uid="window-test@example.com";
+ const registered=await call(app,"POST","/api/register",{username:uid,password:GOOD_PASSWORD,displayName:"家长"});
+ const token=JSON.parse(registered.body).token;
+ await call(app,"POST","/api/membership/redeem",{code:"TEST"},token);
+ const key=Object.keys(storage.dump()).find(x=>x.startsWith('membership-attempts/'));
+ assert.ok(key);
+ await storage.put(key,{count:6,until:Date.now()+60000});
+ const response=await call(createApp(cfg),"POST","/api/membership/redeem",{code:"TEST"},token);
+ assert.equal(response.statusCode,429);
+});

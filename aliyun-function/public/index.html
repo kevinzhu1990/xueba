@@ -218,8 +218,68 @@
     .admin-grid{ grid-template-columns:1fr; }
   }
 </style>
-</head>
-<body>
+<style>
+.island-link{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:10px auto 16px;padding:13px 16px;border-radius:18px;background:linear-gradient(115deg,#006ba8,#007975);color:white;text-decoration:none;font-weight:800;box-shadow:0 4px #005475;max-width:960px;font-size:17px}
+.island-link small{font-size:13px;color:#fff7bf}
+</style><style>body{background:linear-gradient(#b8edff,#effcff 45vh,#fff8e9);color:#18436b;background-attachment:fixed}
+#authScreen .auth-card{padding:16px;border-radius:26px;border:3px solid white;box-shadow:0 12px 35px #14549b22}
+.auth-emoji,.auth-title,.auth-sub{display:none}
+.hub-scene{background:#1463ab url(english/whale.webp) 0 0/300% 300%;aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:20px;margin:0 0 12px}
+.hub-scene div{position:absolute;inset:auto 0 0;padding:32px 15px 14px;background:linear-gradient(transparent,#003b6bef);color:white;font-size:14px}
+.hub-scene strong{display:block;font-size:clamp(22px,5vw,32px)}
+.hub-row{display:flex;gap:8px;align-items:stretch;margin:10px 0}
+.hub-row>*{min-width:0;flex:1}
+.hub-btn,#dailyPlanPanel .nextbtn.show{border:0;border-radius:16px;padding:13px 5px;min-height:46px;background:linear-gradient(#208edc,#0967b5)!important;color:white;font-weight:800;font-size:16px;box-shadow:0 4px #075194;cursor:pointer}
+.hub-btn.sun{background:linear-gradient(#ffe998,#ffc135)!important;color:#693803;box-shadow:0 4px #e8941f}
+.hub-btn.soft{background:#dff4ff!important;color:#095584;box-shadow:0 3px #abd9f4}
+.hub-small{font-size:13px;line-height:1.55;color:#466684;margin:12px 0 4px}
+.hub-box,#home .habit-panel,#home details{background:white;border-radius:20px;padding:15px;box-shadow:0 5px 0 #cce7f3;margin:14px 0}
+#home details .habit-panel{box-shadow:none;margin:0;padding:8px 0}
+.hub-box h2,#home summary,.hub-section{font-size:18px;color:#114b79;font-weight:850;margin:0}
+.hub-section{margin:20px 0 12px}
+#home summary{cursor:pointer}
+#home .topbar{flex-wrap:wrap;gap:6px}
+#home .topbar h1{font-size:21px;color:#104a76;flex:auto}
+#home .subject{border-radius:20px;box-shadow:0 4px 0 #cde5ed}
+#home .habit-stat{background:#ebf8ff;color:#16528b}
+#home .habit-title{color:#134f7e}
+#home .grid{gap:12px}
+.hub-trip{display:flex;gap:10px;align-items:center}
+.hub-trip i{flex:none;width:78px;height:75px;border-radius:16px;background:url(english/whale.webp) 50% 0/300% 300%}
+.hub-trip small{display:block;font-size:13px;color:#456985;line-height:1.65}
+.hub-bar{height:9px;background:#e1edf4;border-radius:10px;overflow:hidden;margin:9px 0}
+.hub-bar i{display:block;height:100%;background:linear-gradient(90deg,#05b7a4,#85d551)}
+#islandWindow{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#ecfaff;color:#135482}
+#islandWindow[open]{display:flex;flex-direction:column}
+#islandWindow header{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:calc(6px + env(safe-area-inset-top)) 10px 7px;font-size:13px}
+#islandWindow header button{padding:9px 13px;border:none;border-radius:14px;background:#0d6eb6;color:white;font-size:15px;font-weight:bold}
+#islandWindow iframe{width:100%;flex:1;min-height:0;border:none;background:white}
+body:has(#islandWindow[open]){overflow:hidden}
+#islandWait{text-align:center;padding:20px}
+#islandWait a{display:block;padding:10px}
+@media(max-width:370px){.hub-btn{font-size:14px}.hub-box{padding:11px}.hub-trip i{width:61px;height:66px}#home .topbar h1{width:100%}}
+</style><style>.supply-total,.supply-msg{background:#fff1c1;color:#724000;border-radius:14px;padding:10px;margin:12px 0 6px;font-weight:800;text-align:center;font-size:16px}.supply-msg{font-size:15px;background:#dbfff2;color:#095648}.schoolWallet{line-height:1.5}</style><style>
+#learnCard{overflow-wrap:anywhere;background:linear-gradient(155deg,#effbff,white 44%);border:2px solid white}
+#learnCard .fc-sub{color:#125f94}#learnCard .fc-a{color:#11613c}
+.tryGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:12px}
+.tryGrid:has(>button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+.tryGrid button{font:inherit;font-weight:750;padding:12px 8px;color:#134772;background:#f0faff;border:2px solid #93d6fa;border-radius:16px;box-shadow:0 4px #bfdef2;min-height:52px;cursor:pointer;overflow-wrap:anywhere}
+.tryGrid button:active{transform:translateY(3px);box-shadow:none}
+#practiceNote{color:#135e80;font-weight:bold;margin:12px 0}
+#learnNext{background:linear-gradient(110deg,#1459aa,#007999)!important}
+@media(prefers-reduced-motion:no-preference){#learnCard .fc-a,#practiceNote{animation:uncover .26s ease-out}@keyframes uncover{from{opacity:0;transform:translateY(6px)}}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><style>#voyage{background:#fff;padding:6px 6px 1px;border-radius:24px;margin:10px 0;box-shadow:0 6px 18px #15477917}
+.seascape{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 87% 19%,#fff8b0 0 13px,#ffffff40 15px,transparent 46px),linear-gradient(110deg,#064575 12%,#087aaa 54%,#52d6ed);border-radius:19px;color:white}
+.seascape.night{background:radial-gradient(circle at 87% 20%,#fffddd 0 12px,#fffdac33 14px,transparent 45px),linear-gradient(120deg,#101b50,#334799 75%,#798bd3)}
+.voytext{width:72%;padding:15px 0 21px 16px;font-weight:650;line-height:1.5;text-shadow:0 1px 3px #053856}
+.voytext h2{margin:4px 0;color:white;font-size:23px}.voyfoot{text-align:center;color:#115579;font-size:14px;padding-top:9px}
+.surf{position:absolute;inset:auto -30% -17px;height:42px;background:radial-gradient(ellipse at bottom,#62e4ea 66%,transparent 68%) 0 0/84px 100%;z-index:-1;filter:drop-shadow(0 -7px #ffffff50)}
+.mist .surf{filter:drop-shadow(0 -10px 7px #fff)}
+.whalepal{position:absolute;bottom:13px;right:3%;background:none;border:none;font-size:clamp(46px,15vw,75px);cursor:pointer;padding:0;filter:drop-shadow(0 6px 5px #033d6266)}
+@media(prefers-reduced-motion:no-preference){.screen.active .surf{animation:tide 7s linear infinite}.screen.active .whalepal span{display:block;animation:swim 3s ease-in-out infinite alternate}@keyframes tide{to{background-position:84px 0}}@keyframes swim{to{transform:translateY(-7px) rotate(-8deg)}}}
+</style></head>
+<body><dialog id="islandWindow"><header><button onclick="exitIsland()">‹ 回学习乐园</button><span>单词小岛 · 本机记录</span></header><div id="islandWait">小鲸正在准备行李，首次加载约 19 MB…<a href="./english/" target="_blank" rel="noopener">加载慢？单独打开游客版</a></div></dialog>
 <div id="app">
 
   <!-- 登录 -->
@@ -229,7 +289,10 @@
         <div class="auth-emoji">🎒</div>
         <div class="auth-title">小学霸学习乐园</div>
         <div class="auth-sub">家长登录后可以管理多个孩子档案，并把学习记录同步到云端。<br>也可以先用游客模式体验。</div>
-        <form onsubmit="event.preventDefault();loginParentUI()">
+        <div class="hub-scene"><div><strong>小学霸学习乐园</strong>今天，和小星鲸一起出发！</div></div>
+<div class="hub-row"><button class="hub-btn sun" onclick="startGuest()">游客进乐园</button><button class="hub-btn" onclick="launchIsland()">单词小岛 ›</button></div>
+<p class="hub-small">直接体验会保存在这台设备。已有档案？请先登录。</p>
+    <form onsubmit="event.preventDefault();loginParentUI()">
         <div class="auth-label">家长邮箱</div>
         <input id="parentEmail" class="auth-input" maxlength="80" autocomplete="email" placeholder="parent@example.com">
         <div class="auth-label">密码</div>
@@ -239,7 +302,7 @@
         <div class="auth-error" id="loginError"></div>
         <button class="startbtn" type="submit">家长登录 →</button>
         <button class="startbtn" type="button" onclick="registerParentUI()" style="margin-top:10px;background:linear-gradient(135deg,#4a90e2,#56ccf2)">注册家长账号</button>
-        <button class="plain-link" type="button" onclick="startGuest()">游客体验</button>
+        
         <button class="plain-link" type="button" onclick="forgotPassword()" style="color:#9aa7b4;font-size:13px;margin-top:4px">忘记密码？</button>
         </form>
         <div class="auth-tip">登录后星星、错题、学习记录自动保存到阿里云，换手机换电脑都不丢失。也可游客体验（记录仅存本机）。</div>
@@ -275,7 +338,7 @@
   </div>
 
   <!-- 首页 -->
-  <div id="home" class="screen">
+  <div id="field" class="screen"></div><div id="home" class="screen">
     <div class="topbar">
       <h1>🎒 小学霸乐园</h1>
       <button id="profileBtn" class="profile-chip" onclick="switchChild()" title="切换孩子/退出"></button>
@@ -283,9 +346,13 @@
       <button id="soundBtn" class="sound-btn" onclick="toggleSound()" title="声音开关">🔊</button>
       <div class="star-box">⭐ <span id="totalStars">0</span></div>
     </div>
+    <div class="hub-row"><button class="hub-btn" onclick="startTodayLearning()">今日挑战 ›</button><button class="hub-btn soft" onclick="document.getElementById('subjectGrid').scrollIntoView()">全部学科 ↓</button><button class="hub-btn soft" onclick="const d=document.querySelector('#home details');d.open=true;d.scrollIntoView()">选年级</button></div><section id="voyage"></section><section class="hub-box"><div class="hub-trip"><i></i><div><h2>单词小岛</h2><small class="islandStats"></small></div></div>
+<div class="hub-row"><button class="hub-btn sun" onclick="launchIsland()">去小岛</button><button class="hub-btn" onclick="launchIsland('story')">星鲸奇遇</button><button class="hub-btn" onclick="launchIsland('nest')">孵化伙伴</button></div>
+<div class="hub-row"><button class="hub-btn soft" id="hubGrade" onclick="launchIsland('grade',0)">分级练词</button><button class="hub-btn soft" onclick="launchIsland('daily',0)">英语复习</button><button class="hub-btn soft" onclick="launchIsland('map',1)">粤语探险</button></div>
+<div class="schoolWallet"></div><div id="supplyButtons"></div><div class="hub-small">各科每题首次答对获得 1 份点心和 1 块木材。小岛进度按本机档案保存，单独统计。跨设备请用小岛内的云端账号。</div></section>
     <div class="habit-panel" id="habitPanel"></div>
     <div class="habit-panel" id="dailyPlanPanel"></div>
-    <div class="habit-panel" id="gradePanel"></div>
+    <details><summary id="hubGradeName">年级与出题范围</summary><div class="habit-panel" id="gradePanel"></div></details><h2 class="hub-section">选一门课，开始挑战</h2>
     <div class="grid" id="subjectGrid"></div>
     <div class="footer-note">
       👆 选一个学科开始吧！<br>
@@ -294,11 +361,12 @@
   </div>
 
   <!-- 模式选择 -->
+  <div id="recallScreen" class="screen"><button class="backbtn" onclick="go('modeScreen')">← 返回</button><div class="card flashcard" id="recallBox"></div></div>
   <div id="modeScreen" class="screen">
     <button class="backbtn" onclick="go('home')">← 返回</button>
     <div class="mode-title" id="modeSubjName"></div>
     <div class="mode-sub" id="modeSubjDesc"></div>
-    <div class="modebtns">
+    <div id="topicBox" class="chips"></div><div id="subjectIsland" hidden><div class="hub-row"><button class="hub-btn sun" onclick="launchIsland('grade',curSubject==='cantonese'?1:0)">跟年级练词</button><button class="hub-btn" onclick="launchIsland('books',curSubject==='cantonese'?1:0)">同步教材</button><button class="hub-btn soft" onclick="launchIsland('daily',curSubject==='cantonese'?1:0)">复习错词</button></div></div><div class="modebtns">
       <button class="modebtn m-learn" onclick="startLearn()">
         <span class="big">📖</span><span>学一学<small>看知识卡片，先认识再记住</small></span>
       </button>
@@ -370,19 +438,11 @@
     <div class="card" id="parentCard"></div>
   </div>
 
-  <!-- 兑换码后台 -->
-  <div id="adminScreen" class="screen">
-    <div class="card">
-      <div class="mode-title">会员兑换码后台</div>
-      <div class="mode-sub">兑换码、用户、会员和操作日志请在独立后台管理。</div>
-      <a class="startbtn" href="/admin.html" style="display:block;text-decoration:none">打开管理后台 →</a>
-      <div class="admin-help">请使用管理员账号登录后台。会员只需要在学习网站的“会员兑换”里输入你发给他的兑换码。</div>
-    </div>
-  </div>
+
 
 </div>
 
-<script src="adaptive-engine.js?v=cantonese-20260926"></script>
+<script src="adaptive-engine.js?v=adaptive3"></script>
 <script src="data/questions/question-bank-loader.js?v=question-bank-20260925"></script>
 <script src="data/questions/math-extra-v2.js?v=question-bank-20260925"></script>
 <script src="data/questions/olympiad-extra-v2.js?v=question-bank-20260925"></script>
@@ -702,7 +762,7 @@ const EN = {
   家人:[["mother","妈妈","👩"],["father","爸爸","👨"],["sister","姐妹","👧"],["brother","兄弟","👦"],["grandma","奶奶","👵"],["grandpa","爷爷","👴"],["baby","宝宝","👶"],["family","家庭","👨‍👩‍👧"]],
   食物:[["rice","米饭","🍚"],["bread","面包","🍞"],["egg","鸡蛋","🥚"],["milk","牛奶","🥛"],["water","水","💧"],["cake","蛋糕","🍰"],["noodle","面条","🍜"],["meat","肉","🍖"],["juice","果汁","🧃"],["candy","糖果","🍬"]],
   自然:[["sun","太阳","☀️"],["moon","月亮","🌙"],["star","星星","⭐"],["sky","天空","🌌"],["tree","树","🌳"],["flower","花","🌸"],["rain","雨","🌧️"],["wind","风","💨"],["snow","雪","❄️"],["cloud","云","☁️"]],
-  学习:[["book","书","📖"],["pen","钢笔","🖊️"],["pencil","铅笔","✏️"],["bag","书包","🎒"],["ruler","尺子","📏"],["desk","桌子","🪑"],["chair","椅子","💺"],["paper","纸","📄"],["school","学校","🏫"],["class","班级","👫"]],
+  学习:[["book","书","📖"],["pen","钢笔","🖊️"],["pencil","铅笔","✏️"],["bag","书包","🎒"],["ruler","尺子","📏"],["desk","书桌","📝"],["chair","椅子","🪑"],["paper","纸","📄"],["school","学校","🏫"],["class","班级","👫"]],
   动作:[["run","跑","🏃"],["jump","跳","⛹️"],["walk","走","🚶"],["eat","吃","🍽️"],["drink","喝","🥤"],["sleep","睡","😴"],["read","读","📖"],["write","写","✍️"],["sing","唱","🎤"],["swim","游泳","🏊"]],
   交通:[["car","汽车","🚗"],["bus","公交车","🚌"],["bike","自行车","🚲"],["train","火车","🚆"],["plane","飞机","✈️"],["boat","船","⛵"],["truck","卡车","🚚"],["taxi","出租车","🚕"]],
   天气:[["hot","热","🥵"],["cold","冷","🥶"],["sunny","晴","🌞"],["rainy","下雨","🌧️"],["windy","刮风","🌬️"],["cloudy","多云","☁️"]],
@@ -744,7 +804,27 @@ function genEnglish(){
       const L=en[0].toUpperCase();
       push(`单词 ${en} 的第一个字母是？`, L, rot(LETTERS.filter(x=>x!==L), en.charCodeAt(0)), null, Math.max(1, lv-1));
       // 看图选英文（与中→英不同的题面）
-      push(`${emo} 看图选出正确的英文单词`, en, rot(otherEn,idx+2), null, lv);
+      const pictureKey = `${emo} 看图选出正确的英文单词`;
+      const clue = {
+        desk:"写作业时，我把书放在书桌上。哪个词表示书桌？",
+        class:"全班同学一起上课。哪个词表示班级？",
+        head:"戴帽子的身体部位叫什么？",
+        jump:"双脚同时离开地面，向上跳！哪个词表示跳？",
+        floor:"房间里，脚下踩着的是地板。哪个词表示地板？",
+        zoo:"我们去看长颈鹿和狮子的地方叫什么？",
+        farm:"种庄稼、养牛羊的农场怎么说？",
+        nurse:"护士正在照顾病人。哪个词表示护士？",
+        big:"大象比老鼠大。哪个词表示大？",
+        small:"老鼠比大象小。哪个词表示小？",
+        short:"两根绳子，一长一短。哪个词表示短的？",
+        slow:"小乌龟爬得很慢。哪个词表示慢的？",
+        fast:"猎豹跑得很快。哪个词表示快的？"
+      }[en];
+      const context = ["家人","时间","课堂指令","情绪","形容词","职业"].includes(cat);
+      const prompt = clue || (context ? `根据提示选英文单词：${zh}` : "看图选出正确的英文单词");
+      const count = DATA.english.questions.length;
+      push(pictureKey, en, rot(otherEn,idx+2), null, lv);
+      if (DATA.english.questions.length > count) DATA.english.questions[count].q = `${emo} ${prompt}`;
     });
   }
 }
@@ -1687,9 +1767,12 @@ function currentMembership(){
   const expires = Date.parse(m.expiresAt||"");
   return isNaN(expires) ? null : m;
 }
+let verifiedMembership=null;
 function activeMembership(){
-  const m = currentMembership();
-  return m && (m.plan === "lifetime" || Date.parse(m.expiresAt) > Date.now()) ? m : null;
+ const v=verifiedMembership;
+ if(!cloudOn()||!v||v.uid!==currentParent.uid||v.token!==currentParent.token||Date.now()>v.checkBy)return null;
+ const m=v.membership;
+ return m&&(m.plan==="lifetime"||Date.parse(m.expiresAt)>Date.now())?m:null;
 }
 const FREE_SUBJECTS = new Set(["math","reading","english","idiom","cantonese"]);
 function hasPremiumAccess(){ return !!activeMembership(); }
@@ -1700,18 +1783,21 @@ function showMembershipRequired(){
   else { alert("这部分属于会员内容，请先注册或登录家长账号，再兑换会员码。"); go("authScreen"); }
 }
 function saveCurrentMembership(membership){
-  if(!membership) return;
+  if(!membership||!cloudOn()) return;
+  verifiedMembership={uid:currentParent.uid,token:currentParent.token,checkBy:Date.now()+1800000,membership};
   const map = loadMembershipMap();
   map[memberOwnerKey()] = membership;
   saveMembershipMap(map);
 }
 async function syncMembershipFromCloud(){
+  verifiedMembership=null;
+  const owner=currentParent?.token;
   if(!cloudOn()) return null;
   try{
     const res = await fetch(api("/api/membership"), {headers:authHeaders(), cache:"no-store"});
     if(!res.ok) return null;
     const data = await res.json().catch(()=>({}));
-    if(data.membership) saveCurrentMembership(data.membership);
+    if(owner===currentParent?.token&&data.active!==false&&data.membership)saveCurrentMembership(data.membership);
     return data.membership || null;
   }catch(e){ return null; }
 }
@@ -1719,11 +1805,13 @@ function redeemMembershipCode(raw){
   throw new Error("兑换码需要连接阿里云服务器验证，请确认网络正常后再兑换。");
 }
 async function redeemMembershipCodeCloudFirst(raw){
+  const owner=currentParent?.token;
   const code = String(raw||"").trim().toUpperCase();
   if(cloudOn()){
     try{
       const res = await fetch(api("/api/membership/redeem"), {method:"POST", headers:authHeaders(), body:JSON.stringify({code})});
       const data = await res.json().catch(()=>({}));
+      if(owner!==currentParent?.token)throw new Error("账号已切换，请重新登录。");
       if(res.ok && data.membership){
         saveCurrentMembership(data.membership);
         return data.membership;
@@ -1779,52 +1867,6 @@ async function redeemCodeUI(){
   }
 }
 
-async function generateRedeemCodesUI(){
-  const msg = document.getElementById("adminMsg");
-  const output = document.getElementById("adminCodesOutput");
-  if(msg) msg.textContent = "正在生成...";
-  try{
-    const res = await fetch(api("/api/admin/redeem-codes"), {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        adminPassword:document.getElementById("adminPassword").value,
-        plan:document.getElementById("adminPlan").value,
-        quantity:document.getElementById("adminQuantity").value,
-        note:document.getElementById("adminNote").value
-      })
-    });
-    const data = await res.json().catch(()=>({}));
-    if(!res.ok) throw new Error(data.error || "生成失败");
-    const lines = (data.codes||[]).map(c=>`${c.code}  ${c.label}  ${c.fee}`);
-    output.value = lines.join("\n");
-    if(msg){
-      msg.style.color = "#1c8f48";
-      msg.textContent = `已生成 ${lines.length} 个兑换码`;
-    }
-  }catch(e){
-    if(msg){
-      msg.style.color = "#d63b3b";
-      msg.textContent = e.message || "生成失败";
-    }
-  }
-}
-
-async function copyAdminCodes(){
-  const output = document.getElementById("adminCodesOutput");
-  if(!output || !output.value.trim()) return;
-  output.select();
-  try{
-    await navigator.clipboard.writeText(output.value);
-    const msg = document.getElementById("adminMsg");
-    if(msg){
-      msg.style.color = "#1c8f48";
-      msg.textContent = "已复制";
-    }
-  }catch(e){
-    document.execCommand("copy");
-  }
-}
 
 async function registerParent(email, password, displayName){
   email=String(email||'').trim().toLowerCase(); displayName=String(displayName||'家长').trim()||'家长';
@@ -1872,6 +1914,7 @@ async function resetCloudPassword(email, password, recoveryCode){
   currentParent=parent; saveParentSession(parent); cloudReady=true; cloudState='synced'; return parent;
 }
 async function logoutParent(){
+  verifiedMembership=null;
   currentParent=null; currentChild=null; activeProfile=null; saveParentSession(null); localStorage.removeItem(PROFILE_KEY);
   SAVE_KEY=profileSaveKey(null); store=load(); go('authScreen');
 }
@@ -2308,10 +2351,7 @@ function recordAnswer(subject, isCorrect){
 function totalWrong(){
   return Object.keys(DATA||{}).reduce((sum, key)=>sum+wrongCount(key), 0);
 }
-function wrongCount(subject){
-  const qs = DATA[subject]?.questions || [];
-  return (store.wrong[subject]||[]).filter(i=>qs[i] && !isMastered(subject, i)).length;
-}
+function wrongCount(subject){return reviewPool(subject).length;}
 function subjectRate(key){
   const h=store.history[key];
   if(!h || !h.attempts) return "";
@@ -2319,7 +2359,7 @@ function subjectRate(key){
 }
 function subjectStats(key){
   const h = store.history[key] || {attempts:0, correct:0};
-  const total = DATA[key]?.questions?.length || 0;
+  const total = DATA[key]?.questions?.filter(inScope).length || 0;
   const learned = masteredCount(key);
   const wrong = wrongCount(key);
   const rate = h.attempts ? Math.round(h.correct/h.attempts*100) : null;
@@ -2346,7 +2386,7 @@ function isMastered(subject, idx){
 function masteredCount(subject){
   const total = DATA[subject]?.questions?.length || 0;
   let n = 0;
-  for(let i=0;i<total;i++) if(isMastered(subject, i)) n++;
+  for(let i=0;i<total;i++) if(inScope(DATA[subject].questions[i])&&isMastered(subject, i)) n++;
   return n;
 }
 function unmasteredItems(subject, lv){
@@ -2355,7 +2395,7 @@ function unmasteredItems(subject, lv){
   if(lv && lv!=='all') items = items.filter(x=>(x.q.lv||1)===lv);
   const win = gradeWindow();                       // 按孩子年级筛掉超纲题
   if(win) items = items.filter(x=>gradeMatch(x.q, win));
-  return items.filter(x=>!isMastered(subject, x.i));
+  return items.filter(x=>inScope(x.q)&&!isMastered(subject, x.i));
 }
 function recordQuestionResult(subject, idx, isCorrect){
   const q = DATA[subject]?.questions?.[idx];
@@ -2413,7 +2453,7 @@ function poolCount(lv){
 }
 function openSetup(){
   setupLv=curSubject==="cantonese" ? "all" : Math.min(getSubjectLevel(curSubject),maxAccessibleLevel()); setupCount=8; setupCustom=8;
-  renderChips(); go('setupScreen');
+  if(setupLv!=="all"&&!poolCount(setupLv))setupLv='all';renderChips(); go('setupScreen');
 }
 function renderChips(){
   // 难度
@@ -2486,20 +2526,102 @@ function go(id){
 }
 
 /* ============== 首页 ============== */
+let schoolWins=0;
+function supplyBook(){
+ const key=islandScope()+'xueba-supplies-v1';
+ const hits=JSON.parse(localStorage.getItem(key)||'{}');
+ return {key,hits,count:Object.keys(hits).length};
+}
+function earnSupply(subject,q){
+ try{
+   const {key,hits,count}=supplyBook();
+   const text=JSON.stringify([subject,q.id||[q.q,q.o?.[q.a]]]);
+   let a=2166136261,b=5381;
+   for(let i=0;i<text.length;i++){a=Math.imul(a^text.charCodeAt(i),16777619);b=Math.imul(b,33)^text.charCodeAt(i)}
+   const token=subject+'-'+(a>>>0).toString(36)+'-'+(b>>>0).toString(36);
+   if(hits[token])return '<div class="supply-msg">复习成功！这题的物资已经领过啦。</div>';
+   hits[token]=subject;
+   localStorage.setItem(key,JSON.stringify(hits));
+   schoolWins++;
+   return '<div class="supply-msg">🍎 点心 +1　🪵 木材 +1 · '+(count===0?'首份补给！':count%3===2?'又攒齐 3 块木材了！':'送到小岛啦！')+'</div>';
+ }catch{return '<div>本机无法保存物资，请检查浏览器存储空间。</div>'}
+}
+function islandWallet(){
+ try{
+   const read=k=>JSON.parse(localStorage.getItem(islandScope()+k)||'null');
+   const p=read('island-pets-v1'),v=read('island-village-v1'),book=supplyBook();
+   const sum=a=>(a||[]).reduce((x,y)=>x+y,0);
+   const total=book.count+(p?.earned?.length||0);
+   const snacks=1+total-sum(p?.fed),wood=total-3*(sum(v?.tiers)||1)+3;
+   const done=new Set(Object.values(book.hits));
+   const names=Object.keys(DATA).filter(k=>done.has(k)).map(k=>DATA[k].emoji).join(' ');
+   const full=sum(v?.tiers)===18;
+   return '<div class="supply-total">🍎 点心 '+snacks+'　🪵 木材 '+wood+'</div>'+
+    '<div class="hub-small">'+(full?'全岛建筑已满级！':wood>=3?'木材够了，去建造或升级吧！':'再答对 '+(3-wood)+' 道新题就能建造。')+'<br>学科印章 '+done.size+' / '+Object.keys(DATA).length+'　'+names+'</div>';
+ }catch{return '暂时无法读取本机物资'}
+}
+function showSupplies(){
+ document.querySelectorAll('.schoolWallet').forEach(el=>el.innerHTML=islandWallet());
+}
+function supplyButtons(){
+ return '<div class="hub-row"><button class="hub-btn sun" onclick="launchIsland(\'pet\')">🐾 喂宠物</button><button class="hub-btn" onclick="launchIsland(\'town\')">🏡 建小岛</button></div>';
+}
+
+function islandScope(){
+ return !activeProfile||activeProfile.id==='guest'?'':'school:'+profileSaveKey(activeProfile)+':';
+}
+function islandStats(){
+ const read=k=>{try{return JSON.parse(localStorage.getItem(islandScope()+k))}catch{return null}};
+ const marks=read('island-school-v1')?.marks||[];
+ const counts=[0,1].map(i=>(String(marks[i]||'').match(/[23]/g)||[]).length);
+ const story=read('island-whale-v1')||[];
+ const friends=story.reduce((s,v)=>s+Math.floor(((v.nest||0)+1)/4),0);
+ return '英语 '+counts[0]+' 词 · 粤语 '+counts[1]+' 词<br>两种语言共孵化 '+friends+' / 6 位伙伴';
+}
+function refreshIsland(){
+ document.getElementById('supplyButtons').innerHTML=supplyButtons();
+ showSupplies();
+ document.querySelectorAll('.islandStats').forEach(el=>el.innerHTML=islandStats());
+ const g=store.grade;
+ document.getElementById('hubGrade').textContent=g>=1&&g<=6?gradeLabel(g)+'练词':'分级练词';
+ document.getElementById('hubGradeName').textContent='年级与出题范围 · '+gradeLabel(g);
+}
+function launchIsland(mode='map',lang=null){
+ const d=document.getElementById('islandWindow'),wait=document.getElementById('islandWait');
+ const f=document.createElement('iframe');
+ f.title='单词小岛';f.allow='autoplay';
+ f.islandConfig={prefix:islandScope(),mode,lang,grade:store?.grade,sound:store?.sound};
+ f.onload=()=>{try{if(f.contentWindow.islandReady)wait.hidden=true}catch{}};
+ wait.hidden=false;
+ f.src='./english/?v=media2';
+ d.append(f);d.showModal();
+}
+function exitIsland(){
+ showSupplies();
+ const d=document.getElementById('islandWindow');
+ d.querySelector('iframe')?.remove();
+ if(d.open)d.close();
+ if(document.getElementById('home').classList.contains('active'))refreshIsland();
+}
+document.getElementById('islandWindow').addEventListener('cancel',e=>{e.preventDefault();exitIsland()});
+window.addEventListener('pageshow',()=>{if(document.getElementById('home').classList.contains('active'))refreshIsland()});
+
 function renderHome(){
+  if(cloudOn()&&verifiedMembership&&Date.now()>verifiedMembership.checkBy-300000)
+    syncMembershipFromCloud().then(()=>{if(verifiedMembership&&document.getElementById("home").classList.contains("active"))renderHome()});
   document.getElementById("totalStars").textContent = store.stars;
   const pb=document.getElementById("profileBtn"); if(pb) pb.textContent = activeProfile? `👤 ${activeProfile.name}` : "未登录";
   const sb=document.getElementById("soundBtn"); if(sb) sb.textContent = store.sound? "🔊":"🔇";
   renderHabitPanel();
   renderDailyPlan();
-  renderGradePanel();
+  renderGradePanel();refreshIsland();voyageHome();
   const grid = document.getElementById("subjectGrid");
   grid.innerHTML = "";
   const order = window.XUEBA_CURRICULUM?.SUBJECT_ORDER || Object.keys(DATA);
   order.filter(k=>DATA[k]).forEach(key=>{
     const s = DATA[key];
     const meta = window.XUEBA_CURRICULUM?.SUBJECT_META?.[key] || {};
-    const progress = window.XUEBA_ADAPTIVE?.courseProgress(key, s.questions, store);
+    const progress = window.XUEBA_ADAPTIVE?.courseProgress(key, s.questions.filter(inScope), store);
     const lvl = getSubjectLevel(key);
     const wrongN = wrongCount(key);
     const rate = subjectRate(key);
@@ -2512,8 +2634,11 @@ function renderHome(){
       <div class="name">${s.name}</div>
       <div class="route-badge">${meta.route || s.route || "课程"}</div>
       <div class="cnt">当前 ${levelText(lvl)} · 核心进度 ${progress?.pct ?? 0}%</div>
-      <div class="cnt">${s.questions.length}题 · 已会${learnedN}${wrongN?` · 错题${wrongN}`:""}${locked?" · 🔒 会员":""}</div>
+      <div class="cnt">${s.questions.filter(inScope).length}题 · 已会${learnedN}${wrongN?` · 错题${wrongN}`:""}${locked?" · 🔒 会员":""}</div>
       ${rate?`<div class="rate">正确率 ${rate}</div>`:"<div class=\"rate\">还没测试</div>"}`;
+    if(!locked&&!s.questions.some(inScope)&&!visibleLearnCards(s.cards).length){
+      div.disabled=true;div.querySelector(".cnt").textContent="当前年级暂无练习";
+    }
     div.onclick = ()=>locked?showMembershipRequired():openSubject(key);
     grid.appendChild(div);
   });
@@ -2527,24 +2652,14 @@ function renderGradePanel(){
   };
   const chips = chip(null,"不限") + GRADES.map(gr=>chip(gr.g, gr.label)).join("");
   const rec = getRecommendedLevel();
-  const limited = store.settings?.limitBySchoolGrade === true;
-  const tip = limited
-    ? (cur==null ? "已开启学校年级限制，请先选择孩子年级。" : `已按「${gradeLabel(cur)}」筛选题目。${rec.rate!=null? rec.text : ""}`)
-    : "学校年级只用于展示和推荐；当前按孩子实际能力出题，可在下方开启年级限制。";
-  document.getElementById("gradePanel").innerHTML =
-    `<div class="habit-title">孩子年级</div>
-     <div class="chips" style="gap:8px">${chips}</div>
-     <div class="habit-tip">${tip}</div>
-     <label style="display:block;margin-top:10px;font-size:14px;color:#65758b"><input type="checkbox" ${limited?'checked':''} onchange="setGradeLimit(this.checked)"> 按学校年级限制题目范围</label>`;
-}
-function setGradeLimit(enabled){
-  store.settings = store.settings || {};
-  store.settings.limitBySchoolGrade = !!enabled;
-  save();
-  renderHome();
+  const limited=schoolLimit()!=null;
+  document.getElementById("gradePanel").innerHTML=`<div class="habit-title">选择练习年级</div>
+   <div class="chips">${chips}</div><p>${limited?"只练本年级及以前的内容。高正确率不会自动跨级。":"全年级练习，默认不含进阶科学。"}</p>
+   <small>按题目难度建议分级，非指定课本目录。奥数、历史等为兴趣拓展。范围适用于主站，单词小岛另选年级。</small>
+   ${cur==null?'<label style="display:block"><input type="checkbox" '+(store.settings?.showExtra?'checked':'')+' onchange="store.settings=store.settings||{};store.settings.showExtra=this.checked;save();renderHome()">加入进阶科学（选学）</label>':""}`;
 }
 function setGrade(g){
-  store.grade = g;
+  store.grade = g;store.settings=store.settings||{};store.settings.showExtra=false;store.settings.limitBySchoolGrade=g!=null;
   if(currentParent && currentChild){
     currentChild.grade = g;
     updateChildProfile(currentParent.uid, currentChild.id, {grade:g});
@@ -2558,66 +2673,83 @@ function renderHabitPanel(){
   const wrongN = totalWrong();
   const goal = 10;
   const tip = today.attempts>=goal
-    ? `今日目标完成啦！建议按：核心课程 60% · 薄弱复习 20% · 奥数能力 10% · 拓展 10%。`
-    : `今天优先做校内核心知识，再补薄弱点和错题；完成后再进入奥数或拓展。`;
+    ? `热身完成啦！休息一下，或带伙伴去探索。`
+    : `再答 ${goal-today.attempts} 题，就能完成热身！`;
   document.getElementById("habitPanel").innerHTML = `
-    <div class="habit-title">今日小任务</div>
+    <div class="habit-title">今日计划 · 10 题</div>
     <div class="habit-stats">
       <div class="habit-stat"><b>${today.attempts}</b><span>今日答题</span></div>
       <div class="habit-stat"><b>${store.streak}</b><span>连续天数</span></div>
       <div class="habit-stat"><b>${wrongN}</b><span>待练错题</span></div>
     </div>
-    <div class="habit-tip">${tip}</div>`;
+    <div class="hub-bar"><i style="width:${Math.min(100,today.attempts*10)}%"></i></div><div class="habit-tip">${tip}</div>`;
 }
 
 let dailyActiveTaskId = null;
-function ensureDailyPlan(){
-  const date=todayKey();
-  if(store.dailyPlan && store.dailyPlan.date===date && Array.isArray(store.dailyPlan.tasks)){
-    if(!hasPremiumAccess()) store.dailyPlan.tasks=store.dailyPlan.tasks.filter(task=>canAccessSubject(task.subject));
-    return store.dailyPlan;
-  }
-  const pool=(subject)=>DATA[subject]?.questions?.length ? subject : "math";
-  const focus = ["math","reading","english"][new Date().getDate()%3];
-  const extension = new Date().getDate()%2 ? pool("geography") : pool("history");
-  const tasks=[
-    {id:"core",title:`${DATA[focus].name}核心课程`,subject:focus,count:8,done:0},
-    {id:"language",title:"阅读与英语",subject:focus==="reading"?"english":"reading",count:5,done:0},
-    {id:"wrong",title:"错题复习",subject:focus,count:5,done:0},
-    {id:"olympiad",title:"奥数思维",subject:"olympiad",count:5,done:0},
-    {id:"extension",title:"地理/历史拓展",subject:extension,count:5,done:0}
-  ].filter(task=>canAccessSubject(task.subject));
-  store.dailyPlan={date,tasks,completed:false,bonusAwarded:false};
-  save({skipCloud:true});
-  return store.dailyPlan;
+let recallRound=[],recallIndex=0,recallWins=0,recallMiss=[];
+function startRecall(){
+ recallRound=learnDeck.slice();shuffle(recallRound);
+ recallIndex=recallWins=0;recallMiss=[];go("recallScreen");renderRecall();
 }
+function renderRecall(){
+ const c=recallRound[recallIndex],box=document.getElementById("recallBox");
+ if(!c){
+   box.innerHTML=`<h2>本轮记住了 ${recallWins} / ${recallRound.length} 张</h2>
+   ${recallMiss.length?'<button class="hub-btn" onclick="repeatRecall()">再试一次没记住的卡</button>':'<p>这一组都记住了！</p>'}
+   <button class="hub-btn soft" onclick="openSetup()">学科综合测验</button>`;return;
+ }
+ const options=c.choices?.slice();if(options)shuffle(options);
+ box.innerHTML=`<div class="fc-sub">刚学小测 · ${recallIndex+1} / ${recallRound.length}</div><div class="fc-q">${learnText(c.front||c.word).replace(/\n/g,'<br>')}</div><div id="recallOpts" class="tryGrid"></div><div id="recallWhy" aria-live="polite"></div>`;
+ const opts=document.getElementById("recallOpts");
+ function action(label,cb){const el=document.createElement("button");el.textContent=label;el.onclick=cb;opts.append(el)}
+ function finish(hit){
+   if(hit)recallWins++;else recallMiss.push(c);
+   opts.replaceChildren();
+   document.getElementById('recallWhy').innerHTML='<b>'+(hit?'⭐ 记住啦':'再看看这张卡')+'</b>'+learnAnswer(c.back||c.mean,false);
+   action('继续 →',()=>{recallIndex++;renderRecall();window.scrollTo(0,0)});
+ }
+ if(options)for(const label of options)action(label,()=>finish(label===c.answer));
+ else action("先说出答案，再核对",()=>{
+   document.getElementById('recallWhy').innerHTML=learnAnswer(c.back||c.mean,false);
+   opts.replaceChildren();action("我说对了",()=>finish(true));action("还没记住",()=>finish(false));
+ });
+}
+function repeatRecall(){recallRound=recallMiss.slice();recallIndex=recallWins=0;recallMiss=[];renderRecall()}
+let currentTopic="";
+function topicPractice(topic){
+ currentTopic=topic;
+ if(!canAccessSubject(curSubject))return showMembershipRequired();
+ const oral=topic==='口算专项';
+ let pool=DATA[curSubject].questions.map((q,i)=>({q,i})).filter(({q})=>oral?q.retired===topic&&allowedLevel(q):inScope(q)&&q.tag?.includes(topic));
+ if(!pool.length)return;
+ dailyActiveTaskId=null;testQueue=variedQueue(curSubject,pool,oral?10:6);testIdx=testCorrect=schoolWins=0;
+ testMode='topic';go('testScreen');renderQuestion();
+}
+function renderTopics(){
+ const topics=curSubject==='math'?['口算专项']:curSubject==='reading'?['拼音','识字','古诗','写作','阅读']:[];
+ const box=document.getElementById('topicBox');box.replaceChildren();
+ for(const name of topics){
+   const n=DATA[curSubject].questions.filter(q=>name==='口算专项'?q.retired===name&&allowedLevel(q):inScope(q)&&q.tag?.includes(name)).length;
+   if(!n)continue;
+   const b=document.createElement('button');b.className='chip';b.textContent=name+' · '+n;b.onclick=()=>topicPractice(name);box.append(b);
+ }
+}
+function dailyCount(){return store.days[todayKey()]?.attempts||0}
 function renderDailyPlan(){
-  const plan=ensureDailyPlan(), tasks=plan.tasks||[];
-  const total=tasks.reduce((n,t)=>n+t.count,0), done=tasks.reduce((n,t)=>n+Math.min(t.done||0,t.count),0);
-  const rows=tasks.map(t=>`<button class="chip${t.done>=t.count?' sel':''}" style="margin:4px 5px 0 0" onclick="startDailyTask('${t.id}')">${t.done>=t.count?'✓':'▶'} ${t.title} ${Math.min(t.done||0,t.count)}/${t.count}</button>`).join("");
-  document.getElementById("dailyPlanPanel").innerHTML=`<div class="habit-title">今日学习计划</div><div class="habit-tip">先完成核心课程，再复习错题，最后做拓展。今日进度：${done}/${total}</div><div>${rows}</div><button class="nextbtn show" style="margin-top:10px;background:linear-gradient(135deg,#7b8cff,#a06bff)" onclick="startTodayLearning()">开始今日学习</button>`;
+ const remain=Math.max(0,10-dailyCount());
+ document.getElementById('dailyPlanPanel').innerHTML=remain?`<button class="hub-btn" onclick="startTodayLearning()">继续今日计划 · 还差 ${remain} 题</button><p class="hub-small">先复习到期错题，再练新知识。各科答题都计入今天的 10 题。</p>`:'<p class="habit-title">今日计划已完成，休息一下吧！</p>';
 }
 function startTodayLearning(){
-  const t=ensureDailyPlan().tasks.find(x=>(x.done||0)<x.count)||ensureDailyPlan().tasks[0];
-  startDailyTask(t.id);
-}
-function startDailyTask(id){
-  const plan=ensureDailyPlan(), task=plan.tasks.find(x=>x.id===id); if(!task) return;
-  if(!canAccessSubject(task.subject)){showMembershipRequired();return;}
-  dailyActiveTaskId=id; curSubject=task.subject;
-  if(id==="wrong") startTest("wrong",{count:task.count});
-  else startTest("all",{lv:"all",count:task.count});
+ const remain=Math.max(0,10-dailyCount());
+ if(!remain){document.getElementById('dailyPlanPanel').scrollIntoView();return}
+ smartTrip(Math.min(5,remain));
 }
 function updateDailyPlanProgress(){
-  if(!dailyActiveTaskId) return;
-  const plan=ensureDailyPlan(), task=plan.tasks.find(x=>x.id===dailyActiveTaskId); if(!task) return;
-  task.done=Math.min(task.count,(task.done||0)+1);
-  if(plan.tasks.every(t=>(t.done||0)>=t.count)){
-    plan.completed=true;
-    if(!plan.bonusAwarded){plan.bonusAwarded=true;store.stars+=10;}
-  }
-  save();
-  if(document.getElementById("dailyPlanPanel")) renderDailyPlan();
+ const date=todayKey();
+ if(store.dailyPlan?.date!==date)store.dailyPlan={date};
+ if(dailyCount()>=10&&!store.dailyPlan.bonusAwarded){
+   store.dailyPlan.bonusAwarded=true;store.dailyPlan.completed=true;store.stars+=10;
+ }
 }
 
 function openParentGate(){
@@ -2634,7 +2766,7 @@ function parentBack(){
 }
 function getQuestionBankReport(){
   return Object.keys(DATA||{}).map(key=>{
-    const qs=DATA[key]?.questions||[], tags=new Set(qs.map(q=>q.tag||q.unit).filter(Boolean));
+    const qs=DATA[key].questions.filter(inScope), tags=new Set(qs.map(q=>q.tag||q.unit).filter(Boolean));
     const unique=new Set(qs.map(q=>String(q.q||"").trim())).size;
     const progress=window.XUEBA_ADAPTIVE?.courseProgress(key,qs,store);
     const next=(progress?.rows||[]).find(row=>row.core&&row.level<3)?.tag || (progress?.rows||[]).find(row=>row.level<3)?.tag || "已完成当前重点";
@@ -2670,7 +2802,7 @@ function renderParent(){
   const weakDetail = report.recentWrong.length
     ? report.recentWrong.slice(0,5).map(x=>`${x.subject}「${x.q.replace(/<[^>]+>/g,"").slice(0,22)}」错${x.wrongs}次`).join("；")
     : "暂时还没有具体薄弱题点。";
-  const gradeText = report.grade==null? "未设置（显示全部难度）" : gradeLabel(report.grade);
+  const gradeText = report.grade==null? "未设置（全年级）" : gradeLabel(report.grade);
   const member = activeMembership();
   const savedMember = currentMembership();
   const memberText = member
@@ -2779,10 +2911,13 @@ function importProgress(event){
 }
 
 function openSubject(key){
-  curSubject = key;
+  if(!canAccessSubject(key)){showMembershipRequired();return;}
+  dailyActiveTaskId=null;
+  document.getElementById("subjectIsland").hidden=!["english","cantonese"].includes(key);
+  curSubject = key;renderTopics();
   const s = DATA[key];
   const meta = window.XUEBA_CURRICULUM?.SUBJECT_META?.[key] || {};
-  const progress = window.XUEBA_ADAPTIVE?.courseProgress(key, s.questions, store);
+  const progress = window.XUEBA_ADAPTIVE?.courseProgress(key, s.questions.filter(inScope), store);
   const nextTags = (progress?.rows||[]).filter(r=>r.core && r.level<3).slice(0,3).map(r=>r.tag).join("、") || "可以进入应用练习或拓展";
   document.getElementById("modeSubjName").textContent = s.emoji+" "+s.name;
   document.getElementById("modeSubjDesc").textContent = `${meta.route || s.route || "课程"} · ${s.desc} · 当前 ${levelText(getSubjectLevel(key))} · 核心进度 ${progress?.pct||0}% · 下一步：${nextTags}`;
@@ -2796,18 +2931,11 @@ const LEARN_BATCH_SIZE=6;
 let learnCards=[], learnDeck=[], learnReviewCards=[];
 let learnReviewPhase=false, learnRevealed=false, learnCursorKey="", learnStart=0, learnAvailable=0;
 function visibleLearnCards(cards){
-  const grade = store.grade;
-  cards=(cards||[]).filter(c=>hasPremiumAccess()||(Number(c.lv)||1)<=maxAccessibleLevel());
-  if(grade==null) return cards;
-  const filtered = cards.filter(c=>{
-    const lv = Number(c.lv)||1;
-    if(grade<=1) return lv<=1;      // 低年级先看基础概念和生活观察
-    if(grade<=3) return lv<=2;      // 中低年级开放常用方法卡
-    return true;                    // 高年级开放全部拓展卡
-  });
-  return filtered.length ? filtered : cards;
+ const g=schoolLimit();
+ return (cards||[]).filter(c=>(hasPremiumAccess()||(c.lv||1)<=maxAccessibleLevel())&&(g==null?c.minSchool!==7||store.settings?.showExtra===true:c.minSchool<=g));
 }
 function startLearn(){
+  if(!canAccessSubject(curSubject)){showMembershipRequired();return;}
   if(curSubject==="english"){ renderEnCats(); go("enCatScreen"); return; }
   beginLearnSession(DATA[curSubject].cards, "all");
 }
@@ -2824,9 +2952,9 @@ function renderEnCats(){
   }
 }
 function learnEn(cat){
-  beginLearnSession((cat==="all")? DATA.english.cards : DATA.english.cards.filter(c=>c.say===cat), cat);
+  beginLearnSession((cat==="all")? DATA.english.cards : DATA.english.cards.filter(c=>c.say===cat||c.alsoIn===cat), cat);
 }
-function learnBack(){ go(curSubject==="english"? "enCatScreen":"modeScreen"); }
+function learnBack(){window.speechSynthesis?.cancel(); go(curSubject==="english"? "enCatScreen":"modeScreen"); }
 
 function beginLearnSession(cards, scope){
   const available=visibleLearnCards(cards);
@@ -2851,6 +2979,7 @@ function learnAnswer(text, reading){
   }).join("");
 }
 function renderLearn(){
+  window.speechSynthesis?.cancel();
   const c = learnCards[learnIdx];
   const next=document.getElementById("learnNext"), review=document.getElementById("learnReview");
   if(!c){
@@ -2864,16 +2993,17 @@ function renderLearn(){
   const total=learnReviewPhase ? learnReviewCards.length : learnDeck.length;
   document.getElementById("learnCount").textContent=learnReviewPhase ? `🔁 再练 ${count} / ${total} 张` : `第 ${count} / ${total} 张 · 想一想再揭晓`;
   document.getElementById("learnBar").style.width=((Math.min(learnIdx+1,learnDeck.length)/learnDeck.length)*100)+"%";
-  const speakBtn=curSubject==="cantonese"
+  const speakBtn=!store.sound?"<small>声音已关闭</small>":!("speechSynthesis" in window)?"<small>浏览器不支持朗读</small>":curSubject==="cantonese"
     ? (hkVoice ? `<button class="speakbtn" onclick="speakCard()">🔊 听粤语</button>` : `<div class="fc-detail">🔇 此设备暂无粤语语音，${learnRevealed ? "可看粤拼跟家人一起读。" : "先猜意思，揭晓后再看粤拼。"}</div>`)
     : `<button class="speakbtn" onclick="speakCard()">🔊 ${learnRevealed ? "再听一遍" : "听一听"}</button>`;
   let html;
   if(c.front!==undefined){
     const lvTag=c.lv ? levelText(c.lv) : "";
     html = `
-      <div class="fc-sub">${learnText(c.tag||"知识点")} ${learnText(lvTag)}</div>
-      <div class="fc-prompt">${learnRevealed ? "答对了吗？试着讲给家人听" : "先在心里想一想"}</div>
+      <div class="fc-sub">${learnText(c.tag||"知识点")}</div>
+      <div class="fc-prompt">${c.choices ? (learnRevealed?"一起看答案":"点选答案 · 练习不扣分") : c.cantonese ? "听粤语，说说它的意思" : /[？?]/.test(c.front)?"试着说出你的答案": "你了解它吗？点下方看讲解"}</div>
       <div class="fc-q">${learnText(c.front).replace(/\n/g,"<br>")}</div>
+      ${c.choices ? (learnRevealed ? '<div id="practiceNote" role="status"></div>' : '<div class="tryGrid">'+c.choices.map((x,i)=>'<button onclick="pickPractice('+i+')">'+learnText(x)+'</button>').join("")+'</div>') : ""}
       ${learnRevealed ? learnAnswer(c.back,curSubject==="reading") : ""}
       ${speakBtn}`;
   } else {
@@ -2886,7 +3016,7 @@ function renderLearn(){
       ${speakBtn}`;
   }
   document.getElementById("learnCard").innerHTML = html;
-  next.textContent=learnRevealed ? (learnIdx===learnCards.length-1 ? (!learnReviewPhase&&learnReviewCards.length ? "我会了，复习一下 →" : "我会了，去测一测 →") : "我会了，下一张 →") : "想好了，看答案";
+  next.textContent=learnRevealed ? (learnIdx===learnCards.length-1 ? (!learnReviewPhase&&learnReviewCards.length ? "我会了，复习一下 →" : "我会了，去测一测 →") : "我会了，下一张 →") : c.choices?"不会做，看看讲解":c.front&&!/[?？]/.test(c.front)?"打开讲解":"想好了，看答案";
   review.style.display=learnRevealed&&!learnReviewPhase ? "block" : "none";
 }
 document.getElementById("learnNext").onclick = ()=>{
@@ -2906,7 +3036,7 @@ function advanceLearnCard(){
     learnReviewPhase=true; learnIdx=learnDeck.length; learnRevealed=false; renderLearn(); return;
   }
   try{localStorage.setItem(learnCursorKey,String((learnStart+learnDeck.length)%learnAvailable));}catch(e){}
-  openSetup();
+  startRecall();
 }
 
 // 朗读：中文用 zh-CN，英文单词用 en-US
@@ -2938,10 +3068,11 @@ if('speechSynthesis' in window){
   pickVoices();
   speechSynthesis.onvoiceschanged = pickVoices;   // 语音异步加载完成后再挑一次
 }
-function speak(txt, lang){
+function speak(txt, lang, append=false){
   if(!store.sound) return;                 // 声音总开关关闭时不朗读
   if(!('speechSynthesis' in window)) return;
   if(!usVoice && !zhVoice && !hkVoice) pickVoices();
+  if(lang==="zh-CN")txt=txt.replace(/[+＋]/g,"加").replace(/−/g,"减").replace(/÷/g,"除以").replace(/×/g,"乘以").replace(/=/g,"等于");
   const u = new SpeechSynthesisUtterance(txt);
   if(lang==="zh-HK"){
     if(!hkVoice) return;                     // 没有粤语语音时不能用普通话冒充
@@ -2956,7 +3087,8 @@ function speak(txt, lang){
     u.rate = .9;
   }
   u.pitch = 1;
-  speechSynthesis.cancel(); speechSynthesis.speak(u);
+  if(!append)speechSynthesis.cancel();
+  speechSynthesis.speak(u);
 }
 // 朗读当前学习卡片
 function speakCard(){
@@ -2964,8 +3096,11 @@ function speakCard(){
   if(curSubject==="cantonese"){
     speak(c.cantonese,"zh-HK");
   } else if(c.front!==undefined){
-    if(curSubject==="reading"&&learnRevealed) speak(c.back, "zh-CN");
-    else speak(c.front+(learnRevealed ? "。"+c.back : ""), "zh-CN");
+    const text=learnRevealed ? c.back : c.front;
+    if(curSubject==="english"){
+      const parts=text.split(/([a-zA-Z]+(?:['’ -][a-zA-Z]+)*)/).filter(part=>/[a-zA-Z0-9一-龥]/.test(part));
+      parts.forEach((part,i)=>speak(part,/^[A-Za-z]/.test(part)?"en-US":"zh-CN",i>0));
+    }else speak(text,"zh-CN");
   } else if(curSubject==="english" && /^[a-zA-Z]/.test(c.word)){
     speak(c.word, "en-US");          // 英语单词
   } else {
@@ -2981,45 +3116,37 @@ function speakQuestion(){
     return;
   }
   const txt = (curSubject==="reading" && q.text)? q.text : q.q;
-  speak(txt, "zh-CN");
+  if(curSubject==="english"){
+    const parts=txt.split(/([a-zA-Z]+(?:['’ -][a-zA-Z]+)*)/).filter(p=>/[a-zA-Z0-9一-龥]/.test(p));
+    parts.forEach((part,i)=>speak(part,/^[a-z]/i.test(part)?"en-US":"zh-CN",i>0));
+  }else speak(txt, "zh-CN");
 }
 
 /* ============== 测试 ============== */
 function startTest(mode, cfg){
+  if(mode==="topic"){topicPractice(currentTopic);return;}
+  if(mode==="trip")return smartTrip();
+  if(!cfg?.daily)dailyActiveTaskId=null;
   if(!canAccessSubject(curSubject)){showMembershipRequired();return;}
   testMode = mode;
   const s = DATA[curSubject];
   if(mode==="wrong"){
-    const idxs = (store.wrong[curSubject]||[]).filter(i=>s.questions[i] && !isMastered(curSubject, i));
+    const idxs = reviewPool(curSubject);
     if(idxs.length===0){ go("testScreen"); showEmpty("太棒了！这一科没有需要重练的错题了。"); return; }
     testQueue = idxs.map(i=>({i, q:s.questions[i]}));
-    shuffle(testQueue);
+    shuffle(testQueue);if(cfg?.count)testQueue=testQueue.slice(0,cfg.count);
   } else {
     cfg = cfg || lastCfg || {lv:'all', count:SESSION_N};
     let pool = unmasteredItems(curSubject, cfg.lv);
-    if(pool.length===0){ go("testScreen"); showEmpty("这一组题都已学会啦！可以换个难度或换一科挑战。"); return; }
+    if(pool.length===0){ go("testScreen"); showEmpty("当前年级和难度暂无待练题，请换个难度或学科。"); return; }
     testQueue = pickPracticeQueue(curSubject, pool, cfg.count||SESSION_N);
   }
-  testIdx=0; testCorrect=0;
+  testIdx=0; testCorrect=0; schoolWins=0;
   go("testScreen");
   renderQuestion();
 }
 
-function pickPracticeQueue(subject, pool, count){
-  if(window.XUEBA_ADAPTIVE) return window.XUEBA_ADAPTIVE.pickPracticeQueue(store, subject, pool, count);
-  const wrongSet = new Set(store.wrong[subject]||[]);
-  const easyWrong = [], normal = [];
-  pool.forEach(item=>{
-    const st = store.qstats?.[subject]?.[String(item.i)];
-    if(wrongSet.has(item.i) || (st && st.wrongs>0)) easyWrong.push(item);
-    else normal.push(item);
-  });
-  shuffle(easyWrong);
-  shuffle(normal);
-  const ordered = easyWrong.concat(normal);
-  return ordered.slice(0, Math.min(count, ordered.length));
-}
-
+function pickPracticeQueue(subject,pool,count){return variedQueue(subject,pool,count)}
 function showEmpty(msg){
   clearAutoNextTimers();
   document.getElementById("testBar").style.width="100%";
@@ -3045,7 +3172,7 @@ function renderQuestion(){
   const item = testQueue[testIdx];
   const q = item.q;
   document.getElementById("testBar").style.width = (testIdx/testQueue.length*100)+"%";
-  const meta = `${q.level||"基础"}${(q.tags&&q.tags[0])? " · "+q.tags[0] : ""}`;
+  const meta = `${testMode==="trip"?"🐳 "+voyageStops[voyageState().stage][0]+" · ":""}${q.gradeMin===7?"进阶选学 · ":""}${q.level||"基础"}${(q.tags&&q.tags[0])? " · "+q.tags[0] : ""}`;
   document.getElementById("qType").textContent =
     `第 ${testIdx+1} / ${testQueue.length} 题 · ${meta}` + (testMode==="wrong"?" · 错题重练":"");
   document.getElementById("qText").textContent = q.q;
@@ -3081,7 +3208,6 @@ function choose(btn, correct, qIndex){
   recordAnswerMeta(q, correct);                 // 最近正确率 + 知识点统计
   const qStat = recordQuestionResult(curSubject, qIndex, correct);
   const answerRecord = {
-    id:(crypto.randomUUID?crypto.randomUUID():`answer_${Date.now()}_${Math.random().toString(36).slice(2)}`),
     id:`${Date.now()}_${curSubject}_${qIndex}`,
     questionId:q.id || `${curSubject}_${qIndex}`,
     questionText:q.q,
@@ -3117,7 +3243,7 @@ function choose(btn, correct, qIndex){
     const head = qStat.mastered
       ? `🏆 ${masteredLabel}。以后日常测试会少考同类题。`
       : pick(["🎉 答对啦！","⭐ 太棒了！","👍 完全正确！","🌟 做得很好！"]) + ` ${masteredLabel}`;
-    fb.innerHTML = head + explainHtml;
+    fb.innerHTML = head + earnSupply(curSubject,q) + explainHtml;
   } else {
     btn.classList.add("wrong");
     sfx("no");
@@ -3164,7 +3290,7 @@ function choose(btn, correct, qIndex){
   document.getElementById("qNext").textContent =
     (testIdx===testQueue.length-1)? "看成绩 →":"下一题 →";
   fb.scrollIntoView({block:"nearest", behavior:"smooth"});
-  scheduleAutoNext();
+  if(correct)scheduleAutoNext();
 }
 
 function correctText(qIndex){
@@ -3221,6 +3347,11 @@ function showResult(){
   go("resultScreen");
   const total = testQueue.length;
   const score = Math.round(testCorrect/total*100);
+  const rec=window.XUEBA_ADAPTIVE?.recommendedLevel(store,curSubject);
+  if(rec&&total>=4&&testMode!=="wrong"&&testMode!=="topic"){
+    const next=Math.min(rec.level,maxAccessibleLevel());
+    if(next!==getSubjectLevel(curSubject)&&unmasteredItems(curSubject,next).length){setSubjectLevel(curSubject,next);save();}
+  }
   let emoji, msg;
   if(score===100){ emoji="🏆"; msg="满分！你是小学霸！"; }
   else if(score>=80){ emoji="🌟"; msg="很棒！继续加油！"; }
@@ -3235,9 +3366,11 @@ function showResult(){
   document.getElementById("resultCard").innerHTML = `
     <div class="emoji">${emoji}</div>
     <h2>${msg}</h2>
+    ${testMode==="trip"?'<div class="advice">🐳 '+voyageState().pet+' · '+(schoolWins>0&&voyageState().n%3<schoolWins?"解锁新航段！":"继续探索")+'<br>'+voyageStops[voyageState().stage][1]+'</div>':""}
     <div class="score">${testCorrect} / ${total}</div>
     <p>答对 ${testCorrect} 题，得到 ${testCorrect} 颗⭐</p>
     <div class="advice">${advice}</div>
+    <section class="hub-box"><h2>${schoolWins?'本轮送出 '+schoolWins+' 份补给':'我的小岛物资'}</h2><div class="schoolWallet">${islandWallet()}</div>${supplyButtons()}</section>
     <button class="nextbtn show" onclick="startTest(testMode)" style="background:linear-gradient(135deg,#a06bff,#8254ff);margin-bottom:12px;">🔁 再做一次</button>
     <button class="nextbtn show" onclick="startTest('wrong')" style="background:linear-gradient(135deg,#4a90e2,#56ccf2);margin-bottom:12px;">📕 练错题本</button>
     <button class="nextbtn show" onclick="go('home')" style="background:#cfd9e2;color:#33414f;">🏠 回首页</button>
@@ -3363,7 +3496,7 @@ function normalizeQuestionBank(){
       q.tags      = (!existingTags.length || existingTags[0]==="综合练习" || existingTags[0]==="知识点") ? inferTags(subject, q.q) : existingTags;
       q.tag       = (!q.tag || q.tag==="综合练习" || q.tag==="知识点") ? q.tags[0] : q.tag;
       q.explain   = EXPLAIN_OVERRIDES[q.q] || q.explain || buildExplain(subject, q);
-      q.type      = "single-choice";
+      q.type = q.type || "single-choice";
       q.source    = "自建题库";
       q.__norm    = true;
     });
@@ -3375,7 +3508,7 @@ function getQuestionsByGrade(grade, subject, level){
   const subs = subject ? [subject] : Object.keys(DATA);
   subs.forEach(s=>{
     (DATA[s].questions||[]).forEach((q,i)=>{
-      if(grade!=null && !(q.gradeMin<=grade && grade<=q.gradeMax)) return;
+      if(q.retired||q.sameAs!=null||q.gradeMin>(grade??6))return;
       if(level && level!=='all' && q.level!==level) return;
       out.push({subject:s, i, q});
     });
@@ -3422,16 +3555,7 @@ function getRecommendedLevel(subject){
   return            {dir:"stay", rate, level:"提高", text:`最近 ${n} 题正确率 ${rate}%，保持当前难度继续练习。`};
 }
 // 当前选题的有效年级窗口（按推荐结果略微放宽/收紧）
-function gradeWindow(){
-  if(store.settings?.limitBySchoolGrade !== true) return null;
-  const g = store.grade;
-  if(g==null) return null;                 // 不限年级
-  const rec = getRecommendedLevel(curSubject);
-  let lo = Math.max(0, g-1), hi = g;
-  if(rec.dir==="up")   hi = g+1;           // 表现好：放开高一档基础题
-  if(rec.dir==="down") { hi = g; lo = Math.max(0, g-1); }
-  return [lo, hi];
-}
+function gradeWindow(){const g=schoolLimit();return g==null?null:[0,g]}
 function gradeMatch(q, win){
   if(!win) return true;
   return q.gradeMin<=win[1] && q.gradeMax>=win[0];
@@ -3484,12 +3608,2433 @@ runStartupStep("base-question-bank",()=>buildAll());
 runStartupStep("curriculum-enhancements",()=>{if(window.applyCurriculumEnhancements)window.applyCurriculumEnhancements(DATA);});
 runStartupStep("append-v2-question-bank",()=>{if(window.XUEBA_QUESTION_BANK)window.XUEBA_QUESTION_BANK.append(DATA);});
 runStartupStep("normalize-question-bank",()=>normalizeQuestionBank());
+runStartupStep("math-review",()=>{
+  for(const subject of [DATA.math,DATA.olympiad]){
+    for(const q of subject.questions){
+      q.o.forEach((v,i)=>{
+        if(i===q.a||!/^3-\d+$/.test(v))return;
+        let alt=Number(q.o[q.a])+2;
+        while(q.o.includes(String(alt)))alt++;
+        q.o[i]=String(alt);
+        if(q.optionExplanations)q.optionExplanations[i]="再算一遍，检查每一步。";
+      });
+      q.q=q.q.replace(/用火柴棒摆(\d+)个首尾相连、共用边的正方形，需要多少根？/,"用火柴棒横着摆一排，共$1个一样大的正方形。每边用一根，相邻两格共用一边，需要几根？")
+             .replace("一根绳子剪一刀","一根绳子拉直后从中间剪一刀")
+             .replace("袋里红球和蓝球各很多","袋里只有红球和蓝球，两种球各有十个，不放回地摸球");
+    }
+  }
+  const examples={
+  "知识点：多位数乘一位数": [
+    "123×3 等于多少？",
+    "分开算，300＋60＋9＝369。"
+  ],
+  "知识点：除数是一位数的除法": [
+    "84÷4 等于多少？",
+    "80÷4＝20，4÷4＝1，合起来是21。"
+  ],
+  "知识点：亿以内数的读写": [
+    "5080000 怎么读？",
+    "先按四位一级分成508和0000，读作五百零八万。"
+  ],
+  "知识点：三位数乘两位数的笔算": [
+    "125×12 等于多少？",
+    "125×10＋125×2＝1250＋250＝1500。"
+  ],
+  "知识点：试商和验算": [
+    "96÷24 等于多少？怎么验算？",
+    "商是4，用24×4＝96验算。"
+  ],
+  "知识点：括号和运算顺序": [
+    "24÷(2＋4) 先算哪一步？",
+    "先算括号里的2＋4＝6，再算24÷6＝4。"
+  ],
+  "知识点：乘法分配律": [
+    "99×8 怎么巧算？",
+    "把99写成100减1，算800－8＝792。"
+  ],
+  "知识点：锐角直角钝角和平角": [
+    "120°是什么角？",
+    "大于90°且小于180°，是钝角。"
+  ],
+  "知识点：判断平行和垂直": [
+    "两条直线相交成直角，是什么关系？",
+    "互相垂直，因为夹角是90°。"
+  ],
+  "知识点：用总数除以份数求平均数": [
+    "80分和90分，平均几分？",
+    "先求和再除以2，170÷2＝85分。"
+  ],
+  "知识点：小数乘除法启蒙": [
+    "一支笔1.5元，4支多少钱？",
+    "15角×4＝60角，也就是6元。"
+  ],
+  "知识点：因数和倍数启蒙": [
+    "12是3的倍数吗？",
+    "是。12÷3＝4，没有余数。"
+  ],
+  "知识点：1年级数与计算": [
+    "8＋4等于多少？",
+    "先用2凑成10，再加2，得到12。"
+  ],
+  "知识点：1年级图形与几何": [
+    "正方形有几条一样长的边？",
+    "四条边一样长。"
+  ],
+  "知识点：1年级统计与概率": [
+    "红花4朵，黄花2朵，哪种多？",
+    "红花多，因为4大于2。"
+  ],
+  "知识点：1年级综合实践": [
+    "有4元，买笔花2元，还剩多少？",
+    "用原来的钱减去花掉的钱，剩2元。"
+  ],
+  "知识点：1年级分数与小数": [
+    "一个苹果平均分给两人，每人多少？",
+    "每人一半，两半合起来是一个。"
+  ],
+  "知识点：1年级解决问题": [
+    "树上有4只鸟，又飞来2只，共几只？",
+    "把两群合起来，4＋2＝6只。"
+  ],
+  "知识点：2年级数与计算": [
+    "4个2相加是多少？",
+    "用乘法，4×2＝8。"
+  ],
+  "知识点：2年级图形与几何": [
+    "两个分开的三角形一共有几个顶点？",
+    "每个三角形有3个顶点，合计6个。"
+  ],
+  "知识点：2年级统计与概率": [
+    "4票和2票相差几票？",
+    "用多的减去少的，4－2＝2票。"
+  ],
+  "知识点：2年级综合实践": [
+    "4点整过2小时是几点？",
+    "时针向前走两大格，是6点。"
+  ],
+  "知识点：2年级分数与小数": [
+    "两张饼平均分给4人，每人得多少？",
+    "每张切成两半，每人得到半张。"
+  ],
+  "知识点：2年级解决问题": [
+    "8颗糖平均分给2人，每人几颗？",
+    "8÷2＝4颗。"
+  ],
+  "知识点：3年级数与计算": [
+    "40×2等于多少？",
+    "4个十乘2等于8个十，也就是80。"
+  ],
+  "知识点：3年级图形与几何": [
+    "边长4厘米的正方形，周长多少？",
+    "四条边相加，4×4＝16厘米。"
+  ],
+  "知识点：3年级统计与概率": [
+    "周一借书4本，周二借书2本，共几本？",
+    "两天合计4＋2＝6本。"
+  ],
+  "知识点：3年级综合实践": [
+    "4米等于多少厘米？",
+    "1米等于100厘米，所以是400厘米。"
+  ],
+  "知识点：3年级分数与小数": [
+    "蛋糕平均切成4块，一块占几分之几？",
+    "分母是4，取一块就是1/4。"
+  ],
+  "知识点：3年级解决问题": [
+    "每袋4颗糖，两袋吃掉2颗，剩几颗？",
+    "先算4×2＝8，再减2，剩6颗。"
+  ],
+  "知识点：4年级数与计算": [
+    "4×102怎样巧算？",
+    "拆成4×100＋4×2，结果是408。"
+  ],
+  "知识点：4年级图形与几何": [
+    "长4厘米、宽2厘米，长方形面积是多少？",
+    "长乘宽，4×2＝8平方厘米。"
+  ],
+  "知识点：4年级统计与概率": [
+    "4和6的平均数是多少？",
+    "两数相差2，中间的5就是平均数。"
+  ],
+  "知识点：4年级综合实践": [
+    "一排4棵树，相邻两棵相距2米，首尾多远？",
+    "4棵树之间有3个间隔，共6米。"
+  ],
+  "知识点：4年级分数与小数": [
+    "0.4元等于几角？",
+    "1元等于10角，所以是4角。"
+  ],
+  "知识点：4年级解决问题": [
+    "每分钟走40米，2分钟走多少米？",
+    "速度乘时间，40×2＝80米。"
+  ],
+  "知识点：5年级数与计算": [
+    "8的最小正因数是多少？",
+    "1能整除每个正整数，所以最小正因数是1。"
+  ],
+  "知识点：5年级图形与几何": [
+    "三角形底4厘米，高2厘米，面积是多少？",
+    "底乘高除以2，得4平方厘米。"
+  ],
+  "知识点：5年级统计与概率": [
+    "抛一枚均匀硬币，正面和反面哪面更可能朝上？",
+    "两面机会相同，各是二分之一。"
+  ],
+  "知识点：5年级综合实践": [
+    "一瓶水0.4升，两瓶多少升？",
+    "两瓶共800毫升，即0.8升。"
+  ],
+  "知识点：5年级分数与小数": [
+    "1/4＋1/4等于多少？",
+    "分母不变，分子相加得到2/4，再约分得1/2。"
+  ],
+  "知识点：5年级解决问题": [
+    "每盒4支笔，共8支，需要几盒？",
+    "总数除以每盒支数，8÷4＝2盒。"
+  ],
+  "知识点：6年级数与计算": [
+    "4的二分之一是多少？",
+    "4乘二分之一，也就是4÷2＝2。"
+  ],
+  "知识点：6年级图形与几何": [
+    "半径4厘米的圆，直径多少？",
+    "直径是半径的2倍，等于8厘米。"
+  ],
+  "知识点：6年级统计与概率": [
+    "20人中有4人戴眼镜，占百分之几？",
+    "4÷20＝20％。"
+  ],
+  "知识点：6年级综合实践": [
+    "地图上1厘米代表2千米，4厘米代表多远？",
+    "4个2千米是8千米。"
+  ],
+  "知识点：6年级分数与小数": [
+    "40％写成小数是多少？",
+    "除以100，得到0.4。"
+  ],
+  "知识点：6年级解决问题": [
+    "一本书80页，已读一半，还剩多少页？",
+    "另一半是80÷2＝40页。"
+  ],
+  "知识点：1年级数与计算核心知识": [
+    "8＋6等于多少？",
+    "先用2凑成10，再加4，得到14。"
+  ],
+  "知识点：1年级图形与几何核心知识": [
+    "长方形有几个直角？",
+    "四个角都是直角。"
+  ],
+  "知识点：1年级统计与概率核心知识": [
+    "红花6朵，黄花2朵，哪种多？",
+    "红花多，因为6大于2。"
+  ],
+  "知识点：1年级解决问题核心知识": [
+    "树上有6只鸟，又飞来2只，共几只？",
+    "把两群合起来，6＋2＝8只。"
+  ],
+  "知识点：1年级分数与小数核心知识": [
+    "一半和一个哪个大？",
+    "同一个苹果的一半比整个苹果小。"
+  ],
+  "知识点：1年级综合实践核心知识": [
+    "有6元，买笔花2元，还剩多少？",
+    "用原来的钱减去花掉的钱，剩4元。"
+  ],
+  "知识点：2年级数与计算核心知识": [
+    "6个2相加是多少？",
+    "用乘法，6×2＝12。"
+  ],
+  "知识点：2年级图形与几何核心知识": [
+    "正方形和长方形都有几个直角？",
+    "都有4个直角。正方形的四条边还一样长。"
+  ],
+  "知识点：2年级统计与概率核心知识": [
+    "6票和2票相差几票？",
+    "用多的减去少的，6－2＝4票。"
+  ],
+  "知识点：2年级解决问题核心知识": [
+    "12颗糖平均分给2人，每人几颗？",
+    "12÷2＝6颗。"
+  ],
+  "知识点：2年级分数与小数核心知识": [
+    "一块饼平均分给4人，怎么切？",
+    "先平均分成两半，每半再平均分成两份。"
+  ],
+  "知识点：2年级综合实践核心知识": [
+    "6点整过2小时是几点？",
+    "时针向前走两大格，是8点。"
+  ],
+  "知识点：3年级数与计算核心知识": [
+    "60×2等于多少？",
+    "6个十乘2等于12个十，也就是120。"
+  ],
+  "知识点：3年级图形与几何核心知识": [
+    "边长6厘米的正方形，周长多少？",
+    "四条边相加，6×4＝24厘米。"
+  ],
+  "知识点：3年级统计与概率核心知识": [
+    "周一借书6本，周二借书2本，共几本？",
+    "两天合计6＋2＝8本。"
+  ],
+  "知识点：3年级解决问题核心知识": [
+    "每袋6颗糖，两袋吃掉2颗，剩几颗？",
+    "先算6×2＝12，再减2，剩10颗。"
+  ],
+  "知识点：3年级分数与小数核心知识": [
+    "蛋糕平均切成6块，一块占几分之几？",
+    "分母是6，取一块就是1/6。"
+  ],
+  "知识点：3年级综合实践核心知识": [
+    "6米等于多少厘米？",
+    "1米等于100厘米，所以是600厘米。"
+  ],
+  "知识点：4年级数与计算核心知识": [
+    "6×102怎样巧算？",
+    "拆成6×100＋6×2，结果是612。"
+  ],
+  "知识点：4年级图形与几何核心知识": [
+    "长6厘米、宽2厘米，长方形面积是多少？",
+    "长乘宽，6×2＝12平方厘米。"
+  ],
+  "知识点：4年级统计与概率核心知识": [
+    "6和8的平均数是多少？",
+    "两数相差2，中间的7就是平均数。"
+  ],
+  "知识点：4年级解决问题核心知识": [
+    "每分钟走60米，2分钟走多少米？",
+    "速度乘时间，60×2＝120米。"
+  ],
+  "知识点：4年级分数与小数核心知识": [
+    "0.6元等于几角？",
+    "1元等于10角，所以是6角。"
+  ],
+  "知识点：4年级综合实践核心知识": [
+    "一排6棵树，相邻两棵相距2米，首尾多远？",
+    "6棵树之间有5个间隔，共10米。"
+  ],
+  "知识点：5年级数与计算核心知识": [
+    "12的最大正因数是多少？",
+    "12÷12＝1，最大的正因数是它本身。"
+  ],
+  "知识点：5年级图形与几何核心知识": [
+    "三角形底6厘米，高2厘米，面积是多少？",
+    "底乘高除以2，得6平方厘米。"
+  ],
+  "知识点：5年级统计与概率核心知识": [
+    "两次抛硬币，能保证一次正面吗？",
+    "不能，两次都有可能是反面。"
+  ],
+  "知识点：5年级解决问题核心知识": [
+    "每盒6支笔，共12支，需要几盒？",
+    "总数除以每盒支数，12÷6＝2盒。"
+  ],
+  "知识点：5年级分数与小数核心知识": [
+    "1/6＋1/6等于多少？",
+    "分母不变，分子相加得到2/6，再约分得1/3。"
+  ],
+  "知识点：5年级综合实践核心知识": [
+    "一瓶水0.6升，两瓶多少升？",
+    "两瓶共1200毫升，即1.2升。"
+  ],
+  "知识点：6年级数与计算核心知识": [
+    "6的二分之一是多少？",
+    "6乘二分之一，也就是6÷2＝3。"
+  ],
+  "知识点：6年级图形与几何核心知识": [
+    "半径6厘米的圆，直径多少？",
+    "直径是半径的2倍，等于12厘米。"
+  ],
+  "知识点：6年级统计与概率核心知识": [
+    "20人中有6人戴眼镜，占百分之几？",
+    "6÷20＝30％。"
+  ],
+  "知识点：6年级解决问题核心知识": [
+    "一本书120页，已读一半，还剩多少页？",
+    "另一半是120÷2＝60页。"
+  ],
+  "知识点：6年级分数与小数核心知识": [
+    "60％写成小数是多少？",
+    "除以100，得到0.6。"
+  ],
+  "知识点：6年级综合实践核心知识": [
+    "地图上1厘米代表2千米，6厘米代表多远？",
+    "6个2千米是12千米。"
+  ],
+  "知识点：找规律、巧算、排队和植树": [
+    "一排树有8个间隔，两端都种，共几棵？",
+    "起点有1棵，每过一个间隔多1棵，共1＋8＝9棵。"
+  ]
+};
+  for(const subject of [DATA.math,DATA.olympiad]){
+    for(const c of subject.cards){
+      const sourceYear=Number(c.front?.match(/^([1-6])年级/)?.[1]);
+      if(sourceYear)c.sourceYear=sourceYear;
+      if(c.word==="剪绳问题")c.mean="绳子拉直，每次只剪断一处。剪1刀变2段，剪2刀变3段，每次多一段。";
+      const line=examples[c.back?.split("\n")[0]];
+      if(Array.isArray(line))[c.front,c.back]=line;
+    }
+  }
+});
+// Invoke after curriculum loading. Keep question ids and answer positions stable.
+function applyScienceFixes(data) {
+  let count=0;
+  function fix(k,old,q,a,why,other) {
+    const d=data[k];
+    for(const x of d.questions.filter(x=>x.q===old)){
+      const o=other ? [...other] : x.o.slice();
+      if(other)o.splice(x.a,0,a); else o[x.a]=a;
+      Object.assign(x,{q,o,explain:why});
+      count++;
+    }
+    for(const c of d.cards)if(c.front?.replace(/\s/g,'')===old){
+      c.front=q;c.back='答案：'+a+'\n想一想：'+why;
+    }
+  }
+  const biology=(...args)=>fix('biology',...args);
+  const physics=(...args)=>fix('physics',...args);
+  const chemistry=(...args)=>fix('chemistry',...args);
+  for(const [names,where,a,bad,why] of [
+    ['鱼 鲸鱼 海豚 鸭','在水里划水前进','游泳',['走','跑','飞'],'在水中靠身体或脚掌划水前进，就是游泳。'],
+    ['青蛙 兔子 袋鼠','用后腿蹬地，身体腾空再落下','跳',['走','游泳','爬'],'后腿发力，身体离开地面再落下，这是跳跃。'],
+    ['鸟 蜜蜂 蝴蝶 蝙蝠 鸽子','扇动翅膀在空中前进','飞',['走','游泳','爬'],'翅膀扇动，帮助身体在空中飞行。'],
+    ['马 老虎 狐狸','在地面上快速追赶伙伴，四脚交替迈开且有时同时离地','跑',['走','游泳','飞'],'奔跑时可以出现四脚同时离地的时刻。'],
+    ['猫 狗 鸡 牛 羊 大象 熊猫 企鹅 长颈鹿','在地面上一小步一小步慢慢散步','走',['游泳','飞','跳'],'慢慢散步时，脚轮流向前迈。'],
+    ['蛇 蚂蚁 乌龟 蜘蛛 蜗牛','贴近地面缓缓前进','爬',['飞','游泳','跳'],'贴近地面缓慢移动，常叫作爬行。'],
+    ['松鼠 猴子','抓住树干往上攀','爬',['飞','游泳','跑'],'抓住树干往上攀，就是爬树。'],
+    ['螃蟹','在沙滩上用几对步足向身体侧面移动','横着爬',['飞','游泳','跳'],'身体向侧面移动，叫横着爬。']
+  ]) for(const name of names.split(' '))biology(name+'怎么移动？',name+where+'，这是在做什么？',a,why,bad);
+  for(const [animal,action,why] of [['蜜蜂','采蜜','蜜蜂从花中采集花蜜。'],['蝴蝶','吸花蜜','许多蝴蝶用长长的口器吸花蜜。']])
+    biology(animal+'一般住在哪里？',animal+action+'时，最可能飞到哪里？','花丛',why,['冰面','水底','沙堆']);
+  for(const [n,part,a,b] of [
+    ['鸟','像外衣一样覆盖身体的是什么','有羽毛','鳞片'],['狗','哪项能帮助身体保暖','有毛','有硬壳'],
+    ['鸡','哪项能帮助身体保暖','有羽毛','有鳞片覆盖全身'],['鸭','哪项能帮助身体保暖','有羽毛','有硬壳'],
+    ['鸽子','哪项能帮助身体保暖','有羽毛','有硬壳覆盖头部'],['袋鼠','哪项能让妈妈把幼崽装在里面','有育儿袋','有翅膀'],
+    ['长颈鹿','哪项方便它够到高处的树叶','脖子很长','有羽毛'],['松鼠','哪项能描述它像小伞一样的尾巴','尾巴蓬松','尾巴光滑无毛']
+  ])biology(n+'身上有什么特征？',n+'的身体特征中，'+part+'？',a,n+(n==='袋鼠'?'妈妈':'')+a+'。',[b,'有鱼鳍','有八条腿']);
+  biology('蜘蛛用什么呼吸？','不同种类的蜘蛛可能用哪些器官呼吸？','书肺或气管，有些两者都有','不同蜘蛛的呼吸器官有差异，不能都归为只用气管。',['鱼鳃','羽毛','触角']);
+  biology('关于大树，下面哪个对？','许多树木的树干横截面上，一圈圈的生长痕迹叫什么？','年轮','在季节变化明显的地方，树木生长快慢不同，常形成一圈圈年轮。',['花瓣','叶脉','根毛']);
+  biology('关于向日葵，下面哪个对？','向日葵还没开花时，花蕾白天通常朝哪边转？','朝着太阳','幼嫩的花蕾会跟着太阳转动，成熟花盘通常朝东。',['一直向北','一直向南','一直向下']);
+  biology('关于仙人掌，下面哪个对？','许多仙人掌的茎肥厚多汁，适合在哪种干旱环境生长？','沙漠','肥厚的茎可以储存水分。',['池塘里','海底','沼泽中']);
+  physics('什么时候会有影子？','光照在墙上，怎样才能让墙上出现手影？','把手放在光源和墙之间','手挡住了部分光，墙上就出现了较暗的手影。',['关掉所有光源','把手放到墙后面','只对着墙拍手']);
+  physics('声音是怎么来的？','敲鼓时，是什么使鼓发出声音？','鼓面振动','鼓面来回振动，引起周围空气振动，声音就传了出去。');
+  physics('有光被挡住时','不透明的物体挡住照向白墙的部分光时，墙上会怎样？','会有影子','光被挡住的地方比周围暗，形成影子。',['整面墙都变亮','墙会发光','墙会透明']);
+  physics('晚上没有光','如果房间里一点光也没有，我们能看到什么？','看不见东西','看到物体需要有光从物体进入眼睛。');
+  physics('热气球能升上天，是因为里面的空气被加热后变得？','热气球内的空气受热膨胀，同样体积的空气和冷空气相比怎样？','更轻','同样体积下，热空气的质量更小。');
+  chemistry('水变冷会变成什么？','把一小杯清水放在零下十八度的冷冻室里一整天，会得到什么？','冰','温度足够低，水会从液态变成固态的冰。');
+  chemistry('水遇冷会怎样？','冬天，池塘表面的水持续降温到冰点以下，通常会怎样？','结成冰','水需要冷到一定程度才会结冰。');
+  chemistry('把糖放进水里会怎样？','把一小勺白糖放进一大杯温水里，充分搅拌后会怎样？','糖溶解在水里','糖仍在水里，只是分散开了，看不见糖粒了。');
+  chemistry('冰化成水这个过程叫什么？','冰从固态变成液态水，科学上把这个过程叫什么？','熔化','物质从固态变为液态叫熔化。');
+  fix('geography','美国的首都是哪里？','美国的首都是哪里？','华盛顿特区','华盛顿特区是美国首都，与美国西北部的华盛顿州不同。');
+  biology('向日葵的花盘白天会怎样？','幼小的向日葵还没开花，花蕾白天通常会怎样？','朝着太阳转','幼嫩的花蕾会随太阳转动，成熟的花盘通常朝东。',['一直向北','始终垂向地面','一直朝着月亮']);
+  for(const c of data.biology.cards)if(c.tag==='动物档案'){
+    c.back=c.back.replace('蜜蜂：用气管，飞，住在花丛','蜜蜂：用气管呼吸，会飞，在花丛中采蜜')
+      .replace('蝴蝶：用气管，飞，住在花丛','蝴蝶：用气管呼吸，会飞，常到花丛中吸花蜜')
+      .replace('蜘蛛：用气管，爬，住在墙角，八条腿，会结网','蜘蛛：用书肺或气管呼吸，有的两者都有。蜘蛛有八条腿，有些织网捕食')
+      .replace('有育儿袋','雌性有育儿袋');
+  }
+  for(const c of data.geography.cards)if(c.back)c.back=c.back.replace('美国 的首都是 华盛顿。','美国的首都是华盛顿特区。');
+  return count;
+}
+runStartupStep("science-review",()=>applyScienceFixes(DATA));
+// 建议首次练习年级，按本题实际运算要求判断，不限制高年级复习。
+function mathGrade(q) {
+  const s=String(q.q||q.front||"").replace(/\s+/g,"");
+  const tag=q.tag||"";
+  const nums=(s.match(/\d+/g)||[]).map(Number);
+  const largest=Math.max(0,...nums);
+  if (/鸡兔|假设法/.test(tag)||/鸡和兔/.test(s)) return /鸡有\d+只，兔有/.test(s)?2:4;
+  if (/抽屉原理/.test(tag)) return 5;
+  if (/周期|火柴棒|巧算|凑整|逆推$/.test(tag)) return 3;
+  if (/排队|植树|两端都种|年龄问题|盈亏|逻辑推理|等差规律/.test(tag)) return 2;
+  if (/小数乘法|因数和倍数/.test(tag)||/\d+\.\d+×|既是.*倍数/.test(s)) return 5;
+  if (/亿以内|三位数乘两位数|两位数除法|试商|括号|分配律|平均数|锐角|垂直|面积推理|速度时间路程|和倍问题|逆推应用/.test(tag)||/读作|°|平均分是多少|平均分是几|先加.*再乘/.test(s)) return 4;
+  if (/价格数量总价|分数意义/.test(tag)||/面积|周长|四分之一|长方体|每小时|每天读|每盒有\d+支笔|写作业|1,4,9,16/.test(s)) return 3;
+  if (/找规律/.test(s)) return largest<=10&&q.subject!=="olympiad"?1:2;
+  if (/^\d+[+\-−×÷]\d+/.test(s)) {
+    if(s.includes("÷")) return nums[1]>=10?4:nums[0]>81?3:2;
+    if(s.includes("×")) return Math.min(nums[0],nums[1])>=10?4:largest>=10?3:2;
+    return largest>=100?3:largest>20?2:1;
+  }
+  if (/小猫，每只|一周有|每盘|每本多少元|平均分给|平均分成|每排|每段|平均每人|里面有几个|倍是|装一袋|买6支|第10个/.test(s)||largest>20) return 2;
+  return 1;
+}
+
+function languageReview(DATA){
+  const log=[];
+  function revise(q,changes,reason){
+    const old=q.q;
+    Object.assign(q,changes);
+    log.push({id:q.id,old,reason});
+  }
+  // 原中译英与基础词卡重复，改为带中文线索的短句，保留题号与目标词。
+  const scenes={
+    apple:["I eat an ___.","我吃一个苹果。","egg orange ice-cream"],
+    book:["I read a ___.","我读一本书。","story letter poem"],
+    school:["I go to ___.","我去上学。","bed work sleep"],
+    family:["This is my ___.","这是我的家人。","friend class team"],
+    sunny:["It is ___ today.","今天阳光明媚。","rainy windy cloudy"],
+    run:["I can ___ fast.","我能跑得很快。","swim read write"],
+    happy:["I feel ___.","我很开心。","sad tired cold"],
+    water:["I drink ___.","我喝水。","milk juice tea"],
+    friend:["This is my ___.","这是我的朋友。","sister brother teacher"],
+    teacher:["This is my ___.","这是我的老师。","mother father friend"],
+    cat:["I see a ___.","我看见一只猫。","dog pig duck"],
+    dog:["I see a ___.","我看见一只狗。","cat rabbit bird"],
+    red:["My bag is ___.","我的书包是红色的。","blue yellow green"],
+    big:["The box is ___.","这个箱子很大。","small red new"],
+    eat:["I ___ rice.","我吃米饭。","cook like buy"]
+  };
+  for(const q of DATA.english.questions){
+    const word=q.o[q.a],s=scenes[word];
+    if(/^v2-english-translate-/.test(q.id)&&s&&q.q.endsWith("用英语怎么说？")){
+      const [line,zh,other]=s;
+      const o=other.split(" ");o.splice(q.a,0,word);
+      revise(q,{q:zh+" 选词填空："+line,o,explain:line.replace("___",word)+" "+zh},"用双语语境区分重复翻译题，干扰项改为同类词");
+    }
+  }
+  // 同一成语的第3和第9题原本逐字复用整组选项和答案。
+  const examples={
+    专心致志:"小安盯着棋盘思考下一步，连窗外的鸟叫都没听到。",
+    坚持不懈:"小雨跳绳总是绊脚，仍然每天练，终于能连跳一百下。",
+    井然有序:"图书馆的书按类别和编号排得整整齐齐。",
+    恍然大悟:"听完老师的提示，我突然明白了自己错在哪里。",
+    津津有味:"弟弟吃着刚出锅的饺子，一口接一口，直说好吃。",
+    五湖四海:"夏令营的伙伴来自祖国各地。",
+    画龙点睛:"海报添上最后一句标语，保护大海的主题一下就突出了。",
+    自相矛盾:"他说自己从来没坐过飞机，又说昨天刚坐飞机回来。",
+    亡羊补牢:"丢了一只鸡后，爷爷马上修好了鸡舍的破洞。",
+    拔苗助长:"妹妹刚学会拼音，爸爸就逼她一天背完一本书，结果她害怕读书了。"
+  };
+  const terms=Object.keys(examples);
+  for(const q of DATA.idiom.questions){
+    const answer=q.o[q.a];
+    if(/^v2-idiom-\d+-9$/.test(q.id)&&examples[q.tag]&&answer!==examples[q.tag]&&q.q.startsWith("再举一个")){
+      const i=terms.indexOf(q.tag),o=[1,2,3].map(n=>examples[terms[(i+n)%terms.length]]);
+      o.splice(q.a,0,examples[q.tag]);
+      revise(q,{o,explain:q.explain.replace(answer,examples[q.tag])},"第二次应用换成全新情境");
+    }
+    const full=q.q.startsWith("补全成语：")?q.q.slice(5).replace("（ ）",answer):q.q+" "+answer;
+    if(/厚积薄发|融会贯通|不耻下问|循序渐进|孜孜不倦|精益求精/.test(full)&&q.gradeMin<4)
+      revise(q,{gradeMin:4,gradeMax:6},"抽象学习方法移至中高年级拓展，非教材定级");
+    if(/^补全成语：/.test(q.q)&&/专心听讲|专心读书|勇敢顽强|认真负责|诚实守信|礼貌待人|团结协作|独立思考|反复推敲|查漏补缺|团结友爱|尊老爱幼/.test(full))
+      revise(q,{q:q.q.replace("补全成语","补全四字词语"),explain:"把“"+answer+"”填进去，读作“"+full+"”。"},"普通四字词语不笼统标为成语");
+  }
+  return log;
+}
+
+// Suggested entry grades for this game, independent of any particular textbook.
+function scienceGrade(q) {
+  const s=q.subject, t=[q.q,...(q.o||[])].join(' '),u=q.unit||'';
+  if(s==='history'){
+    if(/时间概念|古今对比/.test(u))return 1;
+    if(/时间线/.test(u))return 3;
+    if(/世界文明|世界历史|近代|历史影响/.test(u))return 6;
+    return /朝代|开创|制度|统一|之治|改革|发明/.test(t)?5:4;
+  }
+  if(s==='geography'){
+    if(/中国的首都|哪个星球|海水是什么味道/.test(q.q))return 1;
+    if(/首都|大洲|洲际|海拔|高原|盆地|经线|纬线|行政区|季风|降水量/.test(t))return 5;
+    if(/省会|发源|地形|河流|沙漠|山脉|海洋|流星/.test(t))return 4;
+    return /方向|季节|太阳/.test(q.q)?2:3;
+  }
+  if(s==='comprehensive')return /变量|公平|对照|误差|推理|因果/.test(t)?5:/证据|记录|测量|判断|比较/.test(t)?3:2;
+  if(s==='biology'){
+    if(/书肺|气管呼吸|呼吸器官|光合作用|食物链|细胞|繁殖|遗传|生态系统/.test(t))return 5;
+    if(/消化|心脏|血液|吸收|器官|传粉|发芽|呼吸|组织|年轮|脂肪|产卵|恒牙/.test(t))return 4;
+    if(/证据|说明|分类|比较|保护环境|昆虫|植物/.test(q.q))return 3;
+    return /几条腿|飞|游泳|什么味道|吃什么|刷牙/.test(q.q)?1:2;
+  }
+  if(s==='chemistry'||s==='physics'){
+    if(/硫化|氯化钠|酸碱指示剂|石灰水|升华|表面张力|哪种元素|铬|动能|惯性|助燃|吸附作用|气流快|水银|酒精灯|纯氧|酸雨/.test(t))return 7;
+    if(/折射|色散|密度|气压|气体膨胀|电磁铁|力臂|力矩|杠杆|滑轮|斜面|透镜|光年|氧化|化学变化|物理变化|碱性|酸性|沸点|凝固点|光谱/.test(t))return 6;
+    if(/反射|浮力|重力|摩擦|弹力|传播|真空|静电|二氧化碳|氧气|氮气|燃烧|铁锈|生锈|过滤|绝缘/.test(t))return 5;
+    if(/振动|音调|响度|电路|导电|电池|热量|蒸发|凝结|凝固|熔化|观察记录|研究/.test(t))return 4;
+    if(/溶解|混合|分离|液体|固体|气体|磁极|温度/.test(t))return 3;
+    return /什么味道|往下掉|听声音|看东西/.test(q.q)?1:2;
+  }
+  return 1;
+}
+function scienceReview(DATA){
+  function edit(k,i,text,answer,why,bad){
+    const d=DATA[k], q=d.questions.find(x=>x.id===k+'-'+i);
+    if(!q||q.q===text)return;
+    const old=q.q, o=bad?bad.slice():q.o.slice();
+    if(bad)o.splice(q.a,0,answer);else o[q.a]=answer;
+    q.o=o;q.q=text;q.explain=why;
+    for(const c of d.cards)if(c.front===old){
+      c.front=text;c.back='答案：'+answer+'\n想一想：'+why;
+      if(c.choices||c.answer){c.choices=o.slice();c.answer=answer;}
+    }
+  }
+  const bio=(...args)=>edit('biology',...args),chem=(...args)=>edit('chemistry',...args),phy=(...args)=>edit('physics',...args);
+  bio(186,'骆驼的驼峰里主要储存什么？','脂肪','驼峰中的脂肪能储存能量，驼峰不是水袋。');
+  bio(202,'吸入的空气经过鼻腔和气管后，主要在哪里进行气体交换？','肺','空气先经过呼吸道，进入肺后在肺泡里进行气体交换。');
+  bio(203,'食物中的大多数营养物质主要在哪里被吸收？','小肠','小肠内壁有许多绒毛，能帮助吸收营养物质。',['口腔','食道','胃']);
+  bio(205,'如果四颗智齿都长齐，且其他恒牙也齐全，共有多少颗恒牙？','32颗','上下两排各有16颗。有人没有长齐智齿，牙齿总数会不同。');
+  phy(56,'光在同一种均匀透明的物质中通常怎样传播？','沿直线传播','光在均匀透明的物质里通常沿直线传播。');
+  phy(61,'通常把彩虹的颜色分成几种来描述？','七种','常用红橙黄绿蓝靛紫来描述彩虹，颜色之间其实是连续变化的。');
+  phy(77,'放大镜常用的中间厚、边缘薄的镜片叫什么？','凸透镜','凸透镜中间厚、边缘薄，可以放大近处的物体。');
+  phy(7,'一块干燥的软木放进清水里通常会怎样？','浮起来','软木的密度比水小。');
+  phy(16,'一个充满空气、扎紧口的气球放到水面会怎样？','浮起来','充气气球整体的平均密度比水小。');
+  chem(3,'水沸腾时，液态水会变成哪种气体？','水蒸气','水沸腾时，一部分液态水变成气态的水蒸气。');
+  chem(30,'湿毛巾晾干时，里面的水大多怎样了？','变成水蒸气','水可以在常温下蒸发到空气中。');
+  chem(69,'铅笔芯里的石墨和钻石都是由哪种元素组成的？','碳','石墨和钻石都由碳元素组成，铅笔芯还含有黏土等材料。');
+  chem(117,'面对一瓶没有标签的液体，小学生应该怎么做？','先远离并告诉老师','没有标签就不能确定里面是什么，请老师处理。',['凑近闻','尝一口','倒在手上']);
+  chem(119,'厨房里突然起火，小朋友首先应该怎么做？','远离火源，到安全处呼救','先保护自己，马上向大人求助。',['自己靠近火源','躲在厨房里','留下来拍视频']);
+  chem(123,'怎样做能减少一次性塑料袋带来的垃圾？','重复使用购物袋，减少一次性袋子的使用','购物时自带可重复使用的袋子，可减少一次性塑料垃圾。');
+  chem(124,'用完的充电电池应该送到哪里？','指定的废电池回收点','不同种类电池的分类要求可能不同，应按当地回收指引处理。',['草地上','河里','厨余垃圾桶']);
+  edit('geography',156,'夜空中的流星通常是由什么进入地球大气层引起的？','流星体','流星体高速进入大气层会产生发光现象，落到地面的残余物才叫陨石。',['云朵','太阳','月球']);
+}
+
+function minSchool(q){
+ const k=q.subject, words=[q.q,q.tag,q.o?.[q.a]].join(' ');
+ if(k==='cantonese')return 0;
+ if(k==='math'||k==='olympiad'){
+   const g=/直角|植树问题|剪绳问题|排队问题/.test(words)?2:/半径|直径|百分之|％|百分数|圆周率|圆的面积|比例尺/.test(words)?6:/小数|因数|倍数|分数加减|抛硬币|可能性/.test(words)?5:/乘法|除法|平均分给|×|÷|余数/.test(words)?2:1;
+   return Math.max(g,mathGrade(q),k==='olympiad'?2:1);
+ }
+ if(['reading','english','idiom'].includes(k))return Math.max(1,q.gradeMin||1,/厚积薄发|融会贯通|不耻下问|循序渐进|孜孜不倦|精益求精/.test(words)?4:1);
+ return scienceGrade(q);
+}
+const tidy=s=>String(s||"").normalize("NFKC").replace(/[\s。？?！!，,：:、’‘“”]/gu,'');
+function seniorMath(){
+ const tasks=[
+ [5,"小数乘法","每本练习本 2.5 元，买 3 本需要多少钱？","7.5 元","5.5 元|6 元|75 元","把 2.5 元换成 25 角，25 × 3 = 75 角，也就是 7.5 元。"],
+ [5,"体积","长方体木块长 5 厘米、宽 3 厘米、高 2 厘米，体积是多少？","30 立方厘米","10 立方厘米|15 立方厘米|62 立方厘米","每层放 5 × 3 个小方块，共两层，15 × 2 = 30。"],
+ [5,"分数加减","小鲸上午游完全程的 1/2，下午又游了全程的 1/4，一共游了全程的几分之几？","3/4","2/6|1/4|2/4","先把一半换成 2/4，再加 1/4，得到 3/4。"],
+ [5,"因数","把 18 颗珠子和 12 个贝壳平均分给几人，每种都不剩，最多能分给几人？","6 人","3 人|9 人|12 人","18 和 12 的公因数有 1、2、3、6，最大的是 6。"],
+ [5,"小数除法","4.8 米绳子平均剪成 6 段，每段多长？","0.8 米","0.08 米|1.2 米|8 米","4.8 米是 48 分米。48 ÷ 6 = 8 分米，等于 0.8 米。"],
+ [5,"方程","盒子里原有 x 张贴纸，送出 8 张后还剩 17 张。哪个方程符合题意？","x − 8 = 17","x + 8 = 17|8 − x = 17|17 − x = 8","原有的数量减掉送出的数量，才是剩下的数量。"],
+ [6,"百分数","25 个贝壳中有 5 个白色贝壳。白色占百分之几？","20%","5%|25%|80%","5 ÷ 25 = 0.2 = 20%。"],
+ [6,"圆的面积","圆形花坛的半径是 3 米。圆周率取 3.14，花坛面积是多少？","28.26 平方米","9.42 平方米|18.84 平方米|36 平方米","圆的面积等于圆周率乘半径的平方，3.14 × 3 × 3 = 28.26。"],
+ [6,"比例尺","地图比例尺是 1∶10000，图上 2 厘米表示实际多远？","200 米","20 米|2000 米|2 米","2 × 10000 = 20000 厘米，换成米要除以 100。"],
+ [6,"比","红花和黄花的数量比为 2∶3，一共有 30 朵花。红花有几朵？","12 朵","10 朵|15 朵|18 朵","共 5 份，每份 6 朵。红花占 2 份，6 × 2 = 12。"],
+ [6,"分数除法","3 升果汁，每杯装 3/4 升，正好能装几杯？","4 杯","2 杯|3 杯|6 杯","每升分成 4 个四分之一升，共 12 份。每杯装 3 份，12 ÷ 3 = 4。"],
+ [6,"圆柱","圆柱形水箱的底面积是 12 平方分米，水深 5 分米。水的体积是多少？","60 立方分米","17 立方分米|30 立方分米|120 立方分米","水的体积等于底面积乘水深，12 × 5 = 60。"]
+ ];
+ tasks.forEach(([g,tag,q,answer,others,explain],i)=>{
+ const item={id:"harbor-math-"+i,subject:"math",q,o:[answer,...others.split("|")],a:0,tag,tags:[tag],unit:tag,gradeMin:g,gradeMax:6,lv:2,level:"L2 理解",courseType:"core",explain,type:"single-choice",source:"自编练习"};
+ DATA.math.questions.push(item);
+ DATA.math.cards.push({front:q,back:"答案："+answer+"\n"+explain,choices:shuffleQuestionOptions(item).o,answer,lv:2,tag,sourceYear:g});
+ });
+}
+
+function reviewSchool(){
+ seniorMath();
+ for(const key of ["math"]){const questions=DATA[key].questions;
+    if(key==="math")for(const q of questions){
+      if(q.id==="v2-math-mul-1")q.q="每箱有246支笔，32箱共有多少支笔？";
+      if(q.id==="v2-math-div-1")q.q="864本书平均放到24个书架上，每个书架放几本？";
+    }
+}
+ languageReview(DATA);scienceReview(DATA);
+ for(const [k,d] of Object.entries(DATA)){
+   const seen=new Map();
+   d.questions.forEach((q,i)=>{
+     if(k==="chemistry"&&q.q==="话梅是什么味道？"){
+       const old=q.q;q.q="没有加糖的酸梅汁通常以哪种味道为主？";q.explain="青梅中含有有机酸，酸味突出。";
+       for(const c of d.cards)if(c.front===old){c.front=q.q;c.back="答案：酸的。\n"+q.explain}
+     }
+     if(k==="math"&&/平均分是/.test(q.q)&&/1(?:05|10|15|20)分/.test(q.q))q.q="两次练习的满分都是120分。"+q.q;
+     const key=JSON.stringify([tidy(q.text),tidy(q.q)]);
+     if(seen.has(key))q.sameAs=seen.get(key);else seen.set(key,i);
+     q.originalMin=q.gradeMin;
+     q.gradeMin=Math.max(minSchool(q),q.gradeMin||0);q.gradeMax=6;
+   });
+ }
+}
+function gradeCards(){
+ for(const [k,d] of Object.entries(DATA)){
+   const seen=new Set(),map=new Map(d.questions.filter(q=>!q.retired&&q.sameAs==null).map(q=>[tidy(q.q),q]));
+   d.cards=d.cards.filter(c=>{
+     const key=tidy(c.front||c.word)+(["orange","star"].includes(c.word)?"|"+c.say:"");
+     if(k==="english"&&["swim","run"].includes(c.word))c.alsoIn="玩具运动";
+     if(seen.has(key)||/前置知识：|单元核心知识/.test(c.back)||c.tag==="课程路线")return false;
+     seen.add(key);
+     const q=map.get(key);
+     c.minSchool=Math.max(c.sourceYear||0,k==="idiom"&&!c.sourceQ?2:0,c.fromGrade??q?.gradeMin??minSchool({subject:k,q:c.front||c.word,tag:c.tag,o:[c.back||c.mean],a:0,gradeMin:c.lv||1}));
+     return true;
+   });
+ }
+}
+function schoolLimit(){return store.grade!=null?Number(store.grade):null}
+function allowedLevel(q){
+ const g=schoolLimit();
+ return q.sameAs==null&&(g==null?q.gradeMin<=6||store.settings?.showExtra===true:q.gradeMin<=g)&&(hasPremiumAccess()||q.lv<=maxAccessibleLevel());
+}
+function inScope(q){return !q.retired&&allowedLevel(q)}
+function reviewPool(k){
+ const d=DATA[k].questions;
+ return [...new Set((store.wrong[k]||[]).map(i=>d[i]?.sameAs??Number(i)))].filter(i=>d[i]&&inScope(d[i])&&!isMastered(k,i));
+}
+function variedQueue(s,pool,n){
+ const weak=new Set(getWeakTags(3).filter(t=>t.rate<70).map(t=>t.tag));
+ const now=Date.now(),rank=x=>{
+   const st=store.qstats?.[s]?.[x.i],age=now-Date.parse(st?.updatedAt||'');
+   if(st?.wrongs&&st.rightStreak===0&&age>600000)return 0;
+   if(age<600000)return 5;
+   if(st&&age>86400000*[1,1,3,7,14][Math.min(st.rightStreak||0,4)])return 1;
+   return x.q.tags?.some(t=>weak.has(t))?2:!st?.updatedAt?3:4;
+ };
+ const buckets=[[],[],[],[],[],[]];
+ pool.forEach(x=>buckets[rank(x)].push(x));
+ const out=[],later=[],seen=new Set();
+ for(const b of buckets){
+   if(!b.length)continue;
+   shuffle(b);
+   const seq=window.XUEBA_ADAPTIVE?.pickPracticeQueue(store,s,b,Math.min(n*3,b.length))||b;
+   const ids=new Set(seq.map(x=>x.i));
+   const randomized=[...seq,...b.filter(y=>!ids.has(y.i))];
+   if(b===buckets[3]){shuffle(randomized);const level=Math.min(getSubjectLevel(s),maxAccessibleLevel());randomized.sort((a,b)=>(schoolLimit()!=null?b.q.gradeMin-a.q.gradeMin:0)||Math.abs(a.q.lv-level)-Math.abs(b.q.lv-level));}
+   for(const x of randomized){
+     const q=x.q,theme=q.text||q.q.replace(/[0-9０-９]+/g,'#');
+     const key=q.focus|| (s==='english'?((q.q.includes("选词填空")?null:q.q.match(/[a-z]+/i)?.[0])||q.o[q.a]).toLowerCase():s==="comprehensive"?q.q.split("（").pop():s==="idiom"&&q.tag?.length===4&&!/成语|词语/.test(q.tag)?q.tag:theme);
+     if(seen.has(key))later.push(x);else{out.push(x);seen.add(key)}
+     if(out.length>=n)return out;
+   }
+ }
+ return out.concat(later).slice(0,n);
+}
+
+const voyageStops=[
+ ["雾海来信","小鲸迷路了！点亮航灯，帮它找到海岸。","🐋"],
+ ["月光浅滩","小鲸带来一张藏宝图。一起找齐碎片！","🗺️"],
+ ["珊瑚宝洞","打开宝箱，带小鲸去看星空！","🪸"]
+];
+function voyageState(){
+ let n=0;try{n=supplyBook().count}catch{}
+ const h=new Date().getHours(),stage=Math.floor(n/3)%3;
+ return {n,stage,night:h<7||h>=18,cycle:1+Math.floor(n/9),pet:n>=18?"星海领航鲸":n>=9?"追光鲸":n>=3?"小蓝鲸":"鲸宝宝"};
+}
+function voyageHome(){
+ const {n,stage,night,cycle,pet}=voyageState(),[title,line,icon]=voyageStops[stage];
+ const a=document.getElementById('voyage');
+ a.innerHTML=`<div class="seascape ${night?'night':''} ${stage===0?'mist':''}">
+ <div class="surf"></div><button class="whalepal" style="max-width:27%;line-height:1;font-size:clamp(42px,${n>=18?19:n>=9?17:n>=3?15:13}vw,78px)" aria-label="和${pet}互动" onclick="whaleTap(this)"><span>🐳</span><small aria-hidden="true" style="position:absolute;right:0;top:-13px;font-size:20px">${n>=18?"👑":n>=9?"✨":""}</small></button>
+ <div class="voytext"><small>航程 ${cycle} · 第 ${stage+1} 站　${'★'.repeat(n%3)+'☆'.repeat(3-n%3)}</small>
+ <h2>${title} ${icon}</h2><div id="whaleLine" aria-live="polite">${line}</div></div></div>
+ <div class="voyfoot"><strong>${pet}</strong> · 首次答对 ${3-n%3} 题，${stage===2?'开启下一段航程':'到达下一站'}</div>
+ <div class="hub-row"><button class="hub-btn" onclick="smartTrip()">启航练 5 题</button><button class="hub-btn soft" onclick="fieldTrip(0)">🔭 看实景</button></div>`;
+}
+function whaleTap(b){b=b.firstElementChild;
+ const {stage,pet,n}=voyageState();
+ b.textContent=b.textContent==="🐳"?"🐋":"🐳";
+ document.getElementById('whaleLine').textContent=[pet+' 喷了一朵水花！再摸摸我吧。','藏宝图上有一弯月亮，去看实景吧！','我会守着宝箱，陪你一起解题！'][stage];
+ if(b.textContent.endsWith("🐳"))document.getElementById('whaleLine').textContent=voyageStops[stage][1];
+}
+function smartTrip(count=5){
+ const options=Object.keys(DATA).filter(canAccessSubject).map(k=>{
+   const pool=unmasteredItems(k,'all').filter(x=>x.q.gradeMin<=6);
+   const due=pool.filter(x=>{const st=store.qstats?.[k]?.[x.i];return st?.wrongs&&!st.rightStreak&&Date.now()-Date.parse(st.updatedAt)>600000}).length;
+   const fresh=pool.filter(x=>!store.qstats?.[k]?.[x.i]?.updatedAt).length;
+   return {k,pool,score:Math.min(5,due)*10+Math.min(5,fresh)+Math.random()};
+ }).filter(x=>x.pool.length).sort((a,b)=>b.score-a.score);
+ if(!options.length){document.getElementById('whaleLine').textContent="本组已完成，换个年级或去看实景吧！";return}
+ const {k,pool}=options.find(x=>x.pool.length>=5)||options[0];dailyActiveTaskId=null;openSubject(k);
+ testQueue=variedQueue(k,pool,count);testMode='trip';testIdx=testCorrect=schoolWins=0;go("testScreen");renderQuestion();
+}
+const fieldData=[
+ ["The_Earth_seen_from_Apollo_17","地球","NASA / Apollo 17 crew","地球上大片蓝色区域主要是什么？",["海洋","森林","沙漠"],0,"这里是海洋。再找一找，白色的云带在哪里？"],
+ ["FullMoon2010","月球","Gregory H. Revera","月面上颜色较深的大块平原叫月海。它们和地球上的海洋一样吗？",["一样，装满海水","不一样，主要是岩石"],1,"月海是古代熔岩冷却形成的平原。再看看月球表面的小圆坑。"]
+];
+function fieldTrip(i){
+ const [file,name,credit,q,o]=fieldData[i];
+ const box=document.getElementById("field");
+ box.innerHTML=`<div class="topbar" style="display:flex;justify-content:space-between;align-items:center"><button class="profile-chip" onclick="go('home')">← 回港</button><b>太空观察站 · ${i+1} / 2</b></div>
+ <article class="card flashcard"><h2>${name}</h2><img style="width:100%;max-width:425px;border-radius:22px" src="field/${file}.webp" alt="${name}实拍照片">
+ <p><small>摄影 <a href="https://commons.wikimedia.org/wiki/File:${file}.jpg" rel="noopener" target="_blank">${credit}</a> · 已缩放转码 ${i?'<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>':''}</small></p>
+ <p class="fc-q">${q}</p><div class="tryGrid">${o.map((v,j)=>`<button onclick="fieldAnswer(${i},${j})">${v}</button>`).join("")}</div>
+ <div id="observe" role="status"></div></article>`;go("field");
+}
+function fieldAnswer(i,j){
+ const [,,,q,o,a,why]=fieldData[i];
+ document.getElementById('observe').innerHTML=`<p class="fc-detail">${a===j?'⭐ 观察得好！':'再看一眼，答案是「'+o[a]+'」。'}${why}</p><button class="hub-btn" onclick="${i?"go('home')":"fieldTrip(1)"}">${i?'完成观察，回港':'下一站 · 月球'}</button>`;
+}
+
+runStartupStep("scope",reviewSchool);
+function qualityScience(DATA){
+ const geo={
+  5:['我国常说春、夏、秋、冬，一共有几个季节？','4个','春夏秋冬各算一个季节。不同地区的冷暖、干湿变化并不完全一样。'],
+  114:['地球上许多地方为什么会有四季变化？','地轴倾斜，地球绕太阳公转','地轴倾斜的方向在一年中基本不变。地球绕太阳运行时，同一地点的太阳照射角度和白昼长度会变化。',['只有地球自转','月球绕地球转','太阳每年变冷又变热']],
+  117:['以赤道为界，中国在南半球还是北半球？','北半球','中国位于赤道以北。南北半球以赤道为界。'],
+  119:['按面积比较，世界上最大的高原是哪一个？','巴西高原','巴西高原位于南美洲，面积超过500万平方千米。青藏高原以平均海拔最高著称。',['青藏高原','云贵高原','黄土高原']],
+  123:['指南针水平放稳，附近没有磁铁干扰，磁针两端通常大致指向哪里？','南北方向','地球有磁场，磁针的N端大致指北，S端大致指南。磁北与地理正北之间可能有偏差。',['东西方向','两端都指北','两端都指南']],
+  125:['常见分层设色地形图上，绿色多表示哪种地势较低的地形？','平原','不同颜色常用来区分海拔高低。具体每种颜色表示多少米，要先看图例。'],
+  126:['在北京，哪一个节气的白昼最长？','夏至','夏至前后，北京日出早、日落晚，白昼达到一年中最长。南半球情况相反。'],
+  127:['在北京，哪一个节气的白昼最短？','冬至','冬至前后，北半球中纬度地区日出晚、日落早，白昼最短。'],
+  129:['帝企鹅主要在哪个地区繁殖？','南极','帝企鹅在南极地区的海冰上繁殖。也有其他企鹅生活在比较温暖的地方。'],
+  131:['考拉和袋鼠是哪一个国家的代表性动物？','澳大利亚','澳大利亚有许多有袋类动物。考拉和袋鼠的幼崽会在妈妈的育儿袋里继续发育。'],
+  144:['从地球用天文望远镜看，哪颗行星的光环最显眼？','土星','木星等行星也有环，土星的环特别宽而明亮，主要由冰粒组成。'],
+  145:['赤道附近的低地通常较热，和阳光照射角度有什么关系？','阳光照射角度较接近直射','阳光照得较直，同样多的光照在较小的面积上，每平方米获得的能量较多。',['阳光总是斜着擦过地面','这里没有夜晚','太阳只在这里发光']],
+  167:['我国黑龙江省最北端、以北极村闻名的城市是哪座？','漠河','漠河纬度高，冬季漫长寒冷。北极村位于漠河市。']
+ };
+ const history=[
+ '商代人把占卜等记录刻在龟甲、兽骨上，今天可以借此研究商代生活。',
+ '牧野之战后，周武王灭商，建立西周。','有教无类强调不同出身的人都有接受教育的机会。',
+ '奖励耕织和军功等措施增强了秦国的经济和军事实力。','公元前221年，秦先后兼并六国，建立统一王朝。',
+ '郡县长官由中央任免，中央能直接管理地方。','张骞带回了西域的见闻，为此后往来开辟道路。',
+ '《史记》通过人物传记等形式记述从传说中的黄帝到汉武帝时期的历史。',
+ '孙刘联军在赤壁击败曹操，为后来魏、蜀、吴三国鼎立奠定基础。',
+ '589年，隋灭陈，结束了南北长期分裂的局面。','考生通过考试争取做官机会，选拔人才的范围扩大了。',
+ '唐太宗年号贞观，他重视听取意见、任用人才，当时社会逐渐安定。',
+ '玄奘前往天竺求学，回国后翻译佛经，把沿途见闻带回中国。',
+ '毕昇把单字做成可重复使用的活字，印不同文章时能重新排列。',
+ '铁木真统一蒙古各部后被尊称为成吉思汗。',
+ '郑和船队多次远航，最远到达非洲东海岸等地，促进了各地往来。',
+ '李时珍查阅旧书、实地考察，把多种药物整理成《本草纲目》。',
+ '城墙、关隘和烽火台共同组成防御体系，烽火台还能传递警报。',
+ '1839年，林则徐在广东虎门主持销毁收缴的鸦片。',
+ '辛亥革命推翻清王朝的统治，中国延续两千多年的君主专制制度结束。',
+ '京张铁路连接北京与张家口，詹天佑在山区采用了人字形线路。',
+ '杂交水稻研究利用不同亲本的优势，为提高水稻产量作出贡献。',
+ '吉萨金字塔位于埃及，是古埃及法老的陵墓。',
+ '文艺复兴时期，欧洲艺术家和学者重新关注古希腊罗马文化以及人的价值。',
+ '蒸汽机的改进推动机器广泛应用，工厂生产逐渐发展起来。'
+ ];
+ const examples={
+ biology:['拔草时根带着泥土，说明它能把植物固定在土里。','叶片里的叶绿素能帮助植物利用光能制造养分。','种子萌发通常需要适量水分、空气和适宜温度。','企鹅不会飞却有羽毛，仍然属于鸟类。','鲸生活在水里，却用乳汁喂幼鲸，所以属于哺乳动物。','门牙切断食物，臼齿把食物磨碎。','睡眠时身体仍在工作，大脑也会整理白天学过的内容。','草被兔子吃，兔子又被狐狸吃，三者组成一条简单的食物链。','可以定期测量同一株幼苗的高度，用数字记录它的生长。','自带购物袋能减少一次性塑料制品的使用。'],
+ chemistry:['把积木从方盒移到圆盒，积木仍保持原来的形状。','把水从杯子倒进碗里，水的形状会随容器改变。','给气球充气，气球鼓起来，说明气体占据空间。','糖粒看不见了，但糖仍分散在水里。','湿衣服在常温下也能晾干，说明蒸发不需要把水烧开。','水结成冰就是凝固，冰变成水则是熔化。','滤纸能拦住沙粒，溶解在水里的盐却会随水通过。','空气中氮气最多，氧气含量排第二。','没有标签的液体从外观上很难辨认，应请老师处理。','盐水里既有水又有盐，属于混合物。'],
+ physics:['推购物车时，手对车施加力，能让车改变运动状态。','鞋底的花纹能帮助我们走路时减少打滑。','光在均匀空气中通常直线传播，所以纸板能挡住光线。','敲鼓后鼓面来回振动，周围空气也随之振动。','热汤里的金属勺逐渐变热，热量从热汤传到较凉的勺子。','开关断开，通路中断，小灯泡就会熄灭。','磁铁能吸起铁钉，却不能吸起普通木片，也不能吸起所有金属。','手挡住部分光，墙上照不到光的地方就形成手影。','镜子把来自脸上的光反射到眼睛里，我们才能看到镜像。','苹果和羽毛都受到地球吸引，在空气中落下快慢不同还与空气阻力有关。']
+ };
+ for(const k of ['geography','biology','chemistry','physics','history','comprehensive']){
+  const d=DATA[k], seen=new Set(), map=new Map();
+  for(const q of d.questions){
+   const old=q.q,id=q.id||'',n=Number(id.split('-')[1]);
+   let change=k==='geography'?geo[n]:null;
+   if(id==='physics-52')change=['指南针里的小磁针能帮助辨别方向，主要是受什么影响？','地球的磁场','小磁针在地磁场中会转动，静止后两端大致指向南北。',['气温','空气湿度','阳光亮度']];
+   if(id==='physics-93') change=['白色的太阳光经过三棱镜后，能观察到什么？','一条颜色连续变化的光带','三棱镜对不同颜色的光偏折程度不同。我们常分成七色来描述，实际颜色之间没有明显的分界。',['只有红光','只有绿光','一条黑线']];
+   if(id==='physics-94') change=['太阳光经过空中的小水滴形成彩虹，发生了什么？','不同颜色的光向不同方向散开','光进入水滴时发生折射，在水滴内反射，再从水滴射出。不同颜色的光偏转角度不同。'];
+   if(id==='chemistry-89') change=['植物和许多藻类通过什么过程释放氧气？','光合作用','它们利用光能制造有机物，同时释放氧气。海洋中的许多微小藻类也会这样做。',['蒸发','结冰','融化']];
+   if(id==='chemistry-112') change=['使用肥皂洗手时，为什么油污更容易被水冲走？','肥皂能帮油污分散到水里','肥皂分子的一端容易接近水，另一端容易接近油，能帮助把油污从手上带走。',['香味把油吹走了','油被染成透明色','油变成了水']];
+   if(id==='geography-139')change=['从太阳向外数，地球是第几颗行星？','第三颗','水星离太阳最近，接着是金星、地球和火星。'];
+   if(id==='geography-98')change=['在我国大多数地方，太阳通常从哪边升起？','东边','地球自西向东自转，看起来太阳就从东方升起。日出位置会随季节略有变化。'];
+   if(id==='geography-99')change=['在我国大多数地方，太阳通常从哪边落下？','西边','地球自西向东自转，所以太阳看起来从东往西移动。'];
+   if(id==='physics-73'||id==='geography-106'||id==='physics-37'||id==='physics-41')q.retired='已有同知识点、同解法的问题';
+   if(k==='biology'&&/一般住在哪里/.test(old)&&![9,109,114].includes(n))q.retired='动物可能在多个备选环境活动，缺少物种和情境限定';
+   if(change){
+    const [text,answer,why,other]=change;
+    q.q=text;q.explain=why;
+    if(other){q.o=other.slice();q.o.splice(q.a,0,answer)}else q.o[q.a]=answer;
+   }
+   const m=id.match(/^v2-(history|science|physics|chemistry|biology)-(\d+)-(\d+)$/);
+   if(m){
+    const j=Number(m[2])-1, slot=Number(m[3]);
+    if(k==='history'){
+     q.explain=history[j];
+     if(slot!==1)q.retired='同一历史考点重复改写';
+    }else if(k==='comprehensive'){
+     if(slot!==1||[2,4].includes(j))q.retired='重复情境或实验条件不完整';
+     if(slot===1){
+      const why=d.questions.find(x=>x.id===id.slice(0,-1)+'2');
+      if(why)q.explain=why.o[why.a]+'。';
+      q.q=q.q.replace(/^根据情境，哪项判断正确？（(.+)）$/,'$1。哪一项最合理？');
+     }
+    }else{
+     q.explain=examples[k][j];
+     if(![1,7].includes(slot))q.retired='同一科学概念仅变换问法，保留概念题和研究题';
+    }
+   }
+   if(k==='geography'){
+    if(seen.has(q.q)||/^(北京|天津|重庆|上海)的(省会或)?行政中心/.test(q.q))q.retired='重复题或题干直接给出答案';
+    seen.add(q.q);
+    if(/属于中国地理中的/.test(q.explain))q.explain=q.q.split('，')[0].slice(2)+'的特点是'+q.o[q.a]+'。在地图上先找它的位置，再看地形或水系符号。';
+   }
+   if(/^正确答案是「[^」]+」。?$/.test(q.explain)){
+    const a=q.o[q.a],name=q.q.split(/怎么|一般|身上|有几|用什么/)[0];
+    if(/有几条腿/.test(q.q))q.explain=name+'的腿数是“'+a+'”。数腿时只算用来行走的附肢，翅膀和触角不算腿。';
+    else if(/磁铁能吸住/.test(q.q))q.explain='先看材料。普通磁铁能吸引铁，不能吸引木头、纸或普通塑料。这里选“'+a+'”。';
+    else if(/放进水里会怎样/.test(q.q))q.explain='比较物体整体的平均密度和水的密度。比水小就会上浮，比水大就会下沉。这里选“'+a+'”。';
+    else if(/放进水里会溶解吗/.test(q.q))q.explain='观察颗粒能否均匀分散在水中形成溶液。沉底或漂浮的颗粒仍然存在，没有溶解。这里选“'+a+'”。';
+    else if(/首都|省会|行政中心/.test(q.q))q.explain='地图上先定位题中的国家或省级行政区，再根据图例找行政中心的符号，对应的是'+a+'。';
+    else if(/用什么呼吸/.test(q.q)&&a==='用肺')q.explain=name+'要把空气吸进肺里，氧气从肺进入血液。即使是用肺呼吸的水生动物，也需要到水面换气。';
+    else if(/用什么呼吸/.test(q.q)&&a==='用气管')q.explain=name+'是昆虫，空气通过体表的小孔进入体内的气管，再送到身体各处。';
+    else if(/哪一类省级行政区/.test(q.q))q.explain='北京、上海、天津、重庆都是直辖市，和省一样属于省级行政区。';
+    else if(/大洲/.test(q.q)&&a.endsWith('洲'))q.explain='在世界地图上找到'+q.q.split('在')[0]+'，它属于'+a+'。'+({'欧洲':'法国和德国也在这一洲。','亚洲':'中国、日本、印度都在这一洲。','非洲':'撒哈拉沙漠在这一洲的北部。','北美洲':'美国和加拿大在这一洲相邻。','南美洲':'亚马孙河流经这一洲。','大洋洲':'澳大利亚大陆是这一洲最大的陆地。'}[a]||'');
+    else if(/重力|苹果放手/.test(q.q))q.explain='地球对附近的物体有吸引作用。松手后，苹果失去手的支撑，在重力作用下向下落。';
+    else if(/磁极/.test(q.q))q.explain='一根条形磁铁有南极和北极。两根磁铁同名磁极靠近会互相排斥，异名磁极靠近会互相吸引。';
+    else if(/彩虹|色散/.test(q.q))q.explain='白光由许多不同颜色的光组成。通过水滴或三棱镜时，不同颜色的光偏折程度不同，形成彩色光带。';
+    else if(/蒸发|水蒸气遇冷|露水|凝固|水结成冰/.test(q.q))q.explain='水从液体变成气体可通过蒸发完成，水蒸气变成水滴叫凝结，水变成冰叫凝固。';
+    else if(/生锈|铁锈/.test(q.q))q.explain='普通铁在潮湿的空气中会和氧气、水发生反应，形成红褐色的铁锈。';
+    else if(/二氧化碳/.test(a)&&/汽水|碳酸饮料/.test(q.q))q.explain='汽水中溶解着二氧化碳，开盖时压力降低，气体就从液体里跑出来，形成小气泡。';
+    else if(/白醋|柠檬/.test(q.q)&&a==='酸的')q.explain='白醋里有醋酸，柠檬里有柠檬酸，这些成分能带来酸味。';
+    else q.explain='答案：'+a;
+   }
+   if(!map.has(old)||!q.retired)map.set(old,q);
+  }
+  d.cards=d.cards.filter(c=>{
+   const q=map.get(c.front);
+   if(!q)return true;
+   if(q.retired)return false;
+   const a=q.o[q.a];
+   c.front=q.q;
+   if(c.choices){c.answer=a;c.choices=q.o.slice()}
+   if(!q.explain.startsWith('答案：'))c.back='答案：'+a+'\n'+q.explain;
+   return true;
+  });
+ }
+}
+
+function qualityLanguages(DATA){
+  function options(q,wrong){
+    const answer=q.o[q.a],opts=wrong.slice();
+    opts.splice(q.a,0,answer);
+    if(opts.length!==4||new Set(opts).size!==4)throw Error("选项错误 "+q.id);
+    q.o=opts;
+  }
+  const meanings={
+    apple:"香蕉 梨子 葡萄",book:"尺子 书包 铅笔",school:"公园 商店 医院",family:"朋友 同学 老师",sunny:"多云的 下雨的 有风的",run:"跳 走 游泳",happy:"伤心的 生气的 累的",water:"牛奶 果汁 茶",friend:"父亲 兄弟 老师",teacher:"医生 农民 厨师",cat:"狗 兔子 老虎",dog:"猪 熊 鸭子",red:"蓝色的 黄色的 绿色的",big:"小的 长的 短的",small:"大的 高的 长的",eat:"喝 闻 看",drink:"吃 唱 跑",house:"花园 街道 书桌",mother:"爸爸 姐姐 奶奶",one:"二 三 四"
+  };
+  const opposites={sad:"glad hungry tired",small:"round tall heavy",cold:"warm dry wet",slow:"quick long high",new:"thin thick heavy",closed:"wide tall clean",down:"left right near",short:"high thin strong",night:"morning noon afternoon",difficult:"simple useful clear"};
+  const words=new Map(DATA.english.cards.filter(c=>c.emoji).map(c=>[c.word,c.mean.split("\n")[0].replace(/^\S+\s+/,"")]));
+  const used=new Set();
+  for(const q of DATA.english.questions){
+    const a=q.o[q.a],m=q.q.match(/^单词 ([a-z]+) 的第一个字母是/);
+    if(m){
+      const w=m[1],letter=w[0],zh=words.get(w);
+      if(!zh||used.has(letter)){
+        q.retired="同一首字母已练习，避免照抄题面";
+        continue;
+      }
+      used.add(letter);
+      q.q="看中文补全单词："+zh+" → _"+w.slice(1);
+      const letters="abcdefghijklmnopqrstuvwxyz";
+      options(q,[2,5,9].map(n=>letters[(letters.indexOf(letter)+n)%26].toUpperCase()));
+      q.explain="填入 "+letter+"，完整单词是 "+w+"（"+zh+"）。";
+      q.gradeMin=2;
+    }
+    const meaning=q.q.match(/^What does “([a-z]+)” mean/);
+    if(meaning&&meanings[meaning[1]])options(q,meanings[meaning[1]].split(" "));
+    if(q.q.startsWith("What is the opposite")&&opposites[a]){
+      options(q,opposites[a].split(" "));q.gradeMin=4;
+    }
+    if(q.id.startsWith("v2-english-reading-"))q.gradeMin=4;
+    if(q.id.startsWith("v2-english-fill-"))q.gradeMin=4;
+    if(q.q.includes("___")&&/\b(does|has|likes|plays|goes|gets|reads)\b/i.test(q.o.join(" ")))q.gradeMin=4;
+  }
+  const definitions=new Map(DATA.idiom.cards.filter(c=>c.word&&c.mean.startsWith("意思：")).map(c=>[c.word,c.mean.split("\n")[0].slice(3)]));
+  for(const q of DATA.idiom.questions){
+    const a=q.o[q.a],term=q.q.split("：").pop().replace("（ ）",a);
+    if(term.includes("亡命之徒")||a==="亡命之徒"||a==="不要命的坏人"){
+      q.retired="解释过于简化且不适合作为儿童日常例句";continue;
+    }
+    q.o=q.o.map(x=>x==="亡命之徒"?"聚精会神":x==="不要命的坏人"?"集中精神做一件事":x);
+    if(/^补全/.test(q.q)){
+      if(q.q.includes("：（ ）")){q.retired="同一词语不再首尾重复挖字";continue;}
+      const def=definitions.get(term);
+      if(!def||q.gradeMin>=4){q.retired="用词义和生活情境练习替代机械填字";continue;}
+      q.q="根据意思补全词语："+term.slice(0,-1)+"（ ）\n提示："+def;
+      q.explain="完整词语是“"+term+"”，意思是"+def+"。";
+      q.gradeMin=3;
+    }
+  }
+  const card=DATA.idiom.cards.find(c=>c.word==="亡命之徒");
+  if(card)Object.assign(card,{word:"水滴石穿",mean:"意思：水不断滴落，能把石头滴穿。比喻坚持不懈就能做成看似很难的事。\n例子：每天练字，日积月累，字越写越好。"});
+  const details=[
+    "每月观察一次|只在中午观察|只在星期天观察","上课前|午休时|早读时","齿轮断了|钟面碎了|指针掉了","学校水池|城里的湖|山上小溪","第二盆积水太多|两盆都没有发芽|两盆都长出了叶子",
+    "学校和医院|公园和书店|车站和商场","两个瓶子|四个瓶子|五个瓶子","从面粉到面包|从麦苗到馒头|从果园到市场","新建了机场|铺设了铁路|开通了地铁","车站大厅|电影院门口|公园长廊",
+    "狐狸吃光了葡萄|狐狸尝过一颗葡萄|狐狸摘下一串葡萄","先铺细草再找粗枝|只用树叶铺窝|用泥土代替粗枝","雪后的树林|夜里的星空|结冰的湖面","爸爸的电话|老师的邮件|同桌的日记","把秤倾斜放置|给苹果削皮|换一袋苹果",
+    "沙漠沙丘|雪山山顶|城市街道","操场|食堂|实验室","按身高排队|按年龄排队|按姓名排队","海底|井底|山洞","隧道里|车站内|码头边"
+  ];
+  for(const q of DATA.reading.questions){
+    const m=q.id.match(/^v2-reading-(\d+)-(\d+)$/);
+    if(q.id==="reading-108")options(q,["把两种材料都放进厨余桶","混进普通垃圾一起丢弃","只回收塑料瓶，废纸无法回收"]);
+    if(!m)continue;
+    const i=Number(m[1])-1,n=Number(m[2]),a=q.o[q.a];
+    if(n===2){
+      const precise={12:"雨停后出现彩虹",15:"泥地上的脚印",18:"连续几晚观察月亮"};
+      if(precise[i]){q.o[q.a]=precise[i];q.explain="原文依据："+q.text;}
+      options(q,details[i].split("|"));
+    }
+    if(n===3){
+      if(i===13){
+        q.o[q.a]="先读祖父的信，再了解过去的联系方法，最后决定写回信";
+        q.explain="原文只说小明决定回信，没有说已经写好。";
+      }
+      const parts=q.o[q.a].replace(/^先/,"").split(/，(?:再|最后|后来)?/);
+      if(parts.length===3&&i!==10){
+        const seq=(x,y,z)=>"先"+parts[x]+"，再"+parts[y]+"，最后"+parts[z];
+        q.o[q.a]=seq(0,1,2);
+        options(q,[seq(1,0,2),seq(2,0,1),seq(0,2,1)]);
+        q.explain="按原文的先后顺序："+q.o[q.a]+"。";
+      }
+    }
+  }
+}
+
+function qualityMath(DATA){
+ const examples={
+  3:"把小明也算上，前面4人＋自己1人＋后面3人＝8人。",
+  4:"把5拆成1和4，先算9＋1＝10，再算10＋4＝14。",
+  5:"送出3个就少3个，8－3＝5个。",
+  6:"把加上的3去掉，10－3＝7。验算7＋3＝10。",
+  7:"每3个一组，前9个正好3组。第10个是新一组的第一个☆。",
+  8:"从5元里拿走2元，剩5－2＝3元。",
+  9:"每只小猫有2只耳朵，3只共有2＋2＋2＝6只。",
+  10:"剪断一处，多出一段。原来1段，现在1＋1＝2段。",
+  11:"每组先画○再画△，下一组从○开始。"
+ };
+ const stories=[
+ "先送出5支，12－5＝7支。再买3支，7＋3＝10支。",
+ "把两种珠子合起来，8＋6＝14颗。",
+ "吃掉4个后，15－4＝11个。",
+ "从9人里减去前面4人和小红自己，9－4－1＝4人。",
+ "两周就是两个7天，7＋7＝14天。",
+ "长针指12表示整点，短针指3，所以是3点。",
+ "总页数减去读过的页数，20－8＝12页。",
+ "每盘4块，3盘共有4×3＝12块。",
+ "平均分给6人，24÷6＝4个。6人共拿4×6＝24个。",
+ "18支均分成3份，每份18÷3＝6支。",
+ "每排5张，4排共有5×4＝20张。",
+ "算36厘米里有几个6厘米，36÷6＝6段。",
+ "长和宽各有两条，周长是（8＋3）×2＝22厘米。",
+ "每排铺7个1平方厘米的方格，铺4排就是7×4＝28平方厘米。",
+ "总数除以人数，45÷5＝9只。",
+ "每小时60千米，两小时走60×2＝120千米。",
+ "5天有5个12页，12×5＝60页。",
+ "9×8＝72，所以72里有8个9。",
+ "把27平均分成3份，一份是27÷3＝9。",
+ "从和里减去一个加数，50－18＝32。",
+ "把上午和下午卖出的数量相加，28＋35＝63瓶。",
+ "3本价钱一样，15÷3＝5元。",
+ "四分之一是平均分成4份后取1份，48÷4＝12米。",
+ "全班人数减去男生人数，40－18＝22人。",
+ "从90减到37，减少了90－37＝53。验算90－53＝37。",
+ "正方形面积等于边长乘边长，9×9＝81平方米。",
+ "每4颗装一袋，36÷4＝9袋。",
+ "开始和结束都在8点这一小时内，40－10＝30分钟。",
+ "每支2元，6支要2×6＝12元。",
+ "每次都是前一个数的2倍，下一个是24×2＝48。",
+ "前四项是1×1、2×2、3×3、4×4，下一项是5×5＝25。",
+ "上和下、前和后、左和右各有两个面，2×3＝6个面。"];
+ const seen=new Map();
+ for(const q of DATA.math.questions){
+  const s=q.q.replace(/\s/g,""),id=Number(q.id.replace(/^math-/,""));
+  const nums=(s.match(/\d+/g)||[]).map(Number),[a,b]=nums,c=q.o[q.a];
+  let why=examples[id]||stories[id-622],group="";
+  if(!why&&/^\d+[+×÷-]\d+(=|的余数)/.test(s)&&!s.includes("巧算")){
+    const op=s.match(/[+×÷-]/)[0],r=Number(c);
+    group=q.tag+":"+q.gradeMin;
+    if(s.includes("余数")){
+      group="余数";
+      why=a+"÷"+b+"可以分成"+Math.floor(a/b)+"组，"+a+"－"+b+"×"+Math.floor(a/b)+"＝"+r+"。余数比"+b+"小。";
+    }else if(op==="+"){
+      const gap=10-a%10;
+      const ten=Math.floor(b/10)*10;
+      why=b>=10?"把"+b+"分成"+ten+"和"+(b-ten)+"，先算"+a+"＋"+ten+"＝"+(a+ten)+"，再加"+(b-ten)+"得"+r+"。":
+      b>gap?"从"+b+"拿出"+gap+"凑整十，"+a+"＋"+gap+"＝"+(a+gap)+"，再加"+(b-gap)+"得"+r+"。":"从"+a+"往后数"+b+"步，落在"+r+"。反过来，"+r+"－"+b+"＝"+a+"。";
+    }else if(op==="-"){
+      why="从"+a+"去掉"+b+"，还剩"+r+"。把拿走的加回来验算，"+r+"＋"+b+"＝"+a+"。";
+    }else if(op==="×"){
+      const x=b>=10?Math.floor(b/10)*10:b-1;
+      why=b===1?"只有一组"+a+"，所以乘1仍是"+a+"。":"把"+b+"拆成"+x+"和"+(b-x)+"，"+a+"×"+x+"＋"+a+"×"+(b-x)+"＝"+a*x+"＋"+a*(b-x)+"＝"+r+"。";
+    }else why="把"+a+"平均分成"+b+"份，每份"+r+"。验算："+b+"×"+r+"＝"+a+"。";
+  }else if(!why&&q.tag==="比大小"){
+    group="比大小";why="数一数，"+Math.min(a,b)+"再往后数"+Math.abs(a-b)+"步到"+c+"，所以"+c+"更大。";
+  }else if(!why&&q.tag==="找规律"){
+    const last=nums[nums.length-1];why="相邻两数相差"+(b-a)+"，继续加同样的数，"+last+"＋"+(b-a)+"＝"+c+"。";
+  }else if(!why&&s.includes("正方形边长")){
+    why=s.includes("面积")?"每边"+a+"厘米，铺满正方形需要"+a+"×"+a+"＝"+c+"个1平方厘米的方格。":"四条边一样长，周长是"+a+"×4＝"+c+"厘米。";
+  }else if(q.tag==="平均数"&&s.startsWith("两次")){
+    q.q=q.q.replace("两次数学练习","两次数学练习（每次满分120分）");
+    why="先合计两次分数，"+a+"＋"+b+"＝"+(a+b)+"。再平分成两份，"+(a+b)+"÷2＝"+c+"分。";
+  }
+  if(group){
+    const n=seen.get(group)||0;seen.set(group,n+1);
+    if(n%9!==0&&n!==2)q.retired="口算专项";
+  }
+  if(why){
+    q.explain=why;
+    if(q.optionExplanations)q.optionExplanations[q.a]=why;
+  }
+ }
+ const lessons=[
+ [5,"小数乘法","海星贴纸每张0.85元，买12张，付15元，找回多少元？","4.8","10.2|5.2|6.5","12张共0.85×12＝10.2元。找回15－10.2＝4.8元。"],
+ [5,"进一法","18.5升果汁分装到容量为1.2升的瓶子里，至少需要几瓶？","16","15|17|18","15瓶装18升，还剩0.5升也要一个瓶子，所以至少16瓶。"],
+ [5,"去尾法","用7.5米彩带做蝴蝶结，每个用0.8米，最多能做几个完整的蝴蝶结？","9","8|10|11","9个用7.2米，剩下0.3米不够再做一个。"],
+ [5,"公倍数","两盏灯刚同时闪过，之后分别每6秒、每8秒闪一次。再过几秒第一次同时闪？","24","14|16|48","6的倍数有6、12、18、24，8的倍数有8、16、24。最先重合在24秒。"],
+ [5,"公因数","长36厘米、宽24厘米的纸要剪成同样大的正方形，沿边平行剪且不剩纸。最大边长几厘米？","12","6|8|24","边长要同时整除36和24，两数的最大公因数是12。可剪3排、每排2个。"],
+ [5,"异分母减法","一块地的1/3种花，1/4种菜，其他地方铺草坪。草坪占整块地的几分之几？","5/12","7/12|1/12|2/7","把整块地看作12份，花占4份，菜占3份，剩下12－4－3＝5份。"],
+ [5,"方程","3盒同样多的积木再加8块，共56块。每盒有多少块？","16","18|24|48","设每盒有x块，3x＋8＝56。先减8得48，再除以3得16。"],
+ [5,"方程","弟弟有一些贝壳，姐姐比弟弟的2倍多3枚。两人共有39枚，姐姐有几枚？","27","12|24|26","先去掉多的3枚，36枚均分成3份。弟弟有12枚，姐姐有12×2＋3＝27枚。"],
+ [5,"表面积","一个无盖长方体盒子长8厘米、宽5厘米、高3厘米。忽略接缝，做盒子要几平方厘米纸板？","118","158|120|79","底面8×5＝40，四个侧面共（8＋5）×2×3＝78，合计118平方厘米。"],
+ [5,"排水法","一个直壁水箱底面积是60平方厘米，石块完全浸没后水面升高2厘米，没有溢水。石块体积是多少立方厘米？","120","30|62|240","石块体积等于排开水的体积，底面积乘升高的高度，60×2＝120。"],
+ [5,"体积单位","长方体鱼缸内部长50厘米、宽20厘米，水深30厘米。缸里有几升水？","30","3|300|30000","50×20×30＝30000立方厘米。每1000立方厘米是1升，所以有30升。"],
+ [5,"梯形面积","梯形菜圃的两条平行边长6米和10米，高4米。面积是多少平方米？","32","64|40|24","两个相同的梯形可拼成平行四边形，一个面积是（6＋10）×4÷2＝32。"],
+ [5,"三角形面积","三角形旗帜的面积是48平方分米，底长12分米，对应的高是几分米？","8","4|6|12","底乘高等于面积的2倍，所以高是48×2÷12＝8分米。"],
+ [5,"可能性","袋里有5颗红球和3颗蓝球，球除了颜色都相同。再放几颗蓝球，两种颜色随机摸到的机会一样？","2","1|3|5","两种颜色的球要一样多，蓝球还差5－3＝2颗。"],
+ [5,"分数比较","两人读同一本书，小米读了3/5，小安读了2/3。谁读得多？","小安","小米|一样多|无法比较","通分成十五分之几。3/5＝9/15，2/3＝10/15，小安多读了全书的1/15。"],
+ [5,"植树问题","环形跑道长180米，沿跑道每隔9米插一面旗，插满一圈需要几面？","20","19|21|18","闭合的一圈里，起点和终点重合。旗数等于间隔数，180÷9＝20。"],
+ [6,"折扣","标价150元的书包先打八折，再用10元优惠券，实际付多少元？","110","112|120|130","八折付原价的80%，先算150×80%＝120元，再减10元。"],
+ [6,"百分数","图书角原有80本书，新添20本。书的数量比原来增加了百分之几？","25%","20%|40%|125%","增加量要与原来的80本比较，20÷80＝25%。"],
+ [6,"百分数","一件外套降价20%后卖96元，原价是多少元？","120","115.2|76.8|116","现价是原价的80%，原价＝96÷0.8＝120元。"],
+ [6,"百分数","100元的球鞋先涨价10%，再降价10%，最后售价多少元？","99","100|98|101","涨价后是110元。第二次以110元为基数，减去11元后是99元。"],
+ [6,"按比分配","果汁与水按体积比1∶4调成750毫升饮料，需多少毫升水？","600","150|187.5|500","总共5份，每份750÷5＝150毫升。水有4份，150×4＝600毫升。"],
+ [6,"比例尺","实际相距6千米的两个车站，在比例尺1∶200000的地图上相距几厘米？","3","30|12|0.3","先把6千米换成600000厘米，再除以200000，得到3厘米。"],
+ [6,"反比例","同一份工作，4台效率相同的机器要15小时完成。改用6台这样的机器，需要几小时？","10","9|12|22.5","总工作量相当于一台做4×15＝60小时。6台一起做，60÷6＝10小时。"],
+ [6,"正比例","打印机速度不变，3分钟打印84页，打印196页要几分钟？","7","6|8|9","每分钟打印84÷3＝28页，196÷28＝7分钟。"],
+ [6,"圆的周长","圆形跑道直径40米，跑两圈是多少米？圆周率取3.14。","251.2","125.6|502.4|80","一圈是直径乘圆周率，即40×3.14＝125.6米。两圈是251.2米。"],
+ [6,"圆环面积","圆环外半径5厘米，内半径3厘米，面积是多少平方厘米？圆周率取3.14。","50.24","12.56|78.5|28.26","外圆面积减内圆面积，3.14×（25－9）＝50.24平方厘米。"],
+ [6,"圆柱侧面积","用一张纸正好包住直径10厘米、高12厘米的圆柱罐侧面。纸的面积是多少平方厘米？圆周率取3.14。","376.8","188.4|753.6|120","侧面展开成长方形，长为底面周长31.4厘米，宽12厘米，面积31.4×12＝376.8。"],
+ [6,"圆锥体积","圆锥形沙堆底面积15平方米，高3米。体积是多少立方米？","15","45|5|30","同底等高的圆柱体积为15×3＝45立方米。圆锥只有它的三分之一。"],
+ [6,"工程问题","甲单独做一项任务要6天，乙单独做要3天。效率不变，两人合作要几天？","2","3|4.5|9","每天合做全任务的1/6＋1/3＝1/2，做完需要1÷1/2＝2天。"],
+ [6,"分数除法","一本书读了全书的3/8，还剩75页，全书多少页？","120","125|200|100","没读的部分是全书的5/8。每份75÷5＝15页，全书有8份，共120页。"],
+ [6,"扇形统计图","学校有240名学生。扇形图显示，步行上学占45%，骑车占20%，其余全乘车。乘车的有几人？","84","108|156|48","乘车占100%－45%－20%＝35%，240×35%＝84人。"],
+ [6,"抽屉原理","一个盒子里有红、黄、蓝三色袜子各10只。不放回地摸，至少摸几只一定有两只同色？","4","2|3|6","最分散时前三只各一种颜色，第4只一定与前面某只同色。"]
+ ];
+ for(const [grade,tag,s,c,wrong,why] of lessons){
+   if(!DATA.math.questions.some(q=>q.q===s))addLesson("math",grade,tag,s,c,wrong.split("|"),why);
+ }
+}
+
+function addChinese(){
+  const rows=[
+    [1,"拼音","“妈妈”的第一个“妈”怎么读？","mā","má mǎ mà","“妈”读第一声，声音平平的。第二个“妈”常读轻声。"],
+    [1,"识字","下面哪个字表示太阳？","日","目 月 田","“日”表示太阳。“目”是眼睛，“月”可以指月亮。"],
+    [1,"古诗","李白写“床前明月光，疑是地上霜”。照在地上的是什么？","月光","灯光 雪花 白霜","“疑是”是好像的意思。诗人把明亮的月光看成了霜。"],
+    [1,"写作","想写一句完整的话，哪一句说清了谁在做什么？","小猫在睡觉。","可爱的小猫。 在树下。 一只小猫。","“小猫”告诉我们是谁，“在睡觉”说清了它在做什么。"],
+    [2,"拼音","“小鱼在水里游。”这里的“鱼”读什么？","yú","yǔ yù yū","“鱼”读第二声。“雨”读第三声，注意声调不同。"],
+    [2,"识字","雨停了，天空放（ ）。选哪个字？","晴","睛 请 清","“晴”有日字旁，和天气有关。“睛”有目字旁，常用在“眼睛”里。"],
+    [2,"古诗","孟浩然写“夜来风雨声，花落知多少”。诗人夜里听到了什么？","风雨声","读书声 钟声 脚步声","“夜来风雨声”直接写出夜里听见的声音。"],
+    [2,"写作","小狗的尾巴怎样动？哪一句写出了动作？","尾巴左右摇摆。","尾巴是白色的。 尾巴毛茸茸的。 尾巴很短。","“摇摆”写动作，另外三句分别写颜色、触感和长短。"],
+    [3,"拼音","“小松鼠长大了。”这里“长”的读音是？","zhǎng","cháng zhàng chǎng","表示生长时读 zhǎng，表示长度时读 cháng，如“长短”。"],
+    [3,"识字","请给“花（ ）落在草地上”选一个合适的字。","瓣","辩 辨 辫","花的一片片叫花瓣。辩论用“辩”，分辨用“辨”，辫子用“辫”。"],
+    [3,"古诗","杜牧写“停车坐爱枫林晚”。这里“坐”是什么意思？","因为","坐下 座位 乘车","诗人停下车，是因为喜爱傍晚的枫林。"],
+    [3,"写作","哪一句把弯月比作另一件东西？","弯月像一只小船。","弯月挂在树梢。 云遮住了弯月。 我看见了弯月。","弯月和小船外形相似，作者用小船写出月亮弯弯的样子。"],
+    [4,"拼音","“奶奶把种子种进土里。”两个“种”依次怎么读？","zhǒng、zhòng","zhòng、zhǒng zhǒng、zhǒng zhòng、zhòng","“种子”指能长出植物的种子，读第三声。表示栽种的动作时读第四声。"],
+    [4,"识字","“沿着小路继续前（ ）。”选哪个字？","进","近 尽 劲","“前进”表示向前走。“近”表示距离短。"],
+    [4,"古诗","王维写“空山不见人，但闻人语响”。哪一项符合诗意？","看不见人，却听见说话声","只见人影，没有声音 山里只有流水声 看见人们迎面走来","“不见”写眼睛没有看到，“但闻”是只听见。"],
+    [4,"写作","写“我紧张极了”，哪一处动作最能表现这种心情？","我攥紧衣角，手心全是汗。","我靠着椅背打了个哈欠。 我笑着向朋友挥手。 我慢悠悠地哼着小曲。","攥紧衣角和手心出汗这两个细节，让人感受到紧张。"],
+    [5,"拼音","“他把一行字写在银行的信封上。”两个“行”怎么读？","都读háng","都读xíng 前háng后xíng 前xíng后háng","“一行字”指横排或直排的字，“银行”是机构名，两处都读 háng。"],
+    [5,"识字","“他再三叮（ ）我带好雨伞。”应填哪个字？","嘱","瞩 属 署","“叮嘱”指反复提醒，和说话有关。“瞩”与看有关，如“瞩目”。"],
+    [5,"古诗","王安石写“春风又绿江南岸”。“绿”在这里写出了什么变化？","春风使江南岸变绿","江水变得浑浊 天空慢慢变暗 树叶由绿变黄","“绿”写春风吹过后草木变绿的过程，表现了春天的生机。"],
+    [5,"写作","要说明这座桥的长度，哪句话使用了列数字的方法？","桥从东到西长八十米。","桥像一道弯弯的彩虹。 桥比旧桥更长。 桥上有八盏灯。","“八十米”直接给出长度。“八盏”也用了数字，但说的是灯的数量。"],
+    [6,"拼音","“他勉强站起身，语气却很强硬。”两个“强”依次读什么？","qiǎng、qiáng","qiáng、qiǎng jiàng、qiáng qiǎng、jiàng","“勉强”读 miǎn qiǎng，“强硬”读 qiáng yìng。“倔强”的“强”才读 jiàng。"],
+    [6,"识字","“大家各（ ）己见，讨论十分热烈。”应填哪个字？","抒","舒 书 输","“抒”是表达的意思。“各抒己见”指每个人都说出自己的意见。"],
+    [6,"古诗","陆游写“王师北定中原日，家祭无忘告乃翁”。诗人希望家人将来告诉他什么？","中原收复的消息","故乡丰收的消息 家人远行的日期 新屋建成的日期","“北定中原”点明诗人盼望收复中原。“乃翁”指你们的父亲。"],
+    [6,"写作","文章开头写“那盏灯陪我度过了寒冬”。哪个结尾最能照应开头？","春天来了，那盏灯还在桌上，照着我写下最后一行。","春天来了，我去山上放风筝。 新学期的课表贴在门后。 同学们一起讨论假期计划。","结尾再写那盏灯，时间从寒冬推进到春天，使开头和结尾互相呼应。"]
+  ];
+  for(const [grade,tag,q,a,wrong,why] of rows)addLesson('reading',grade,tag,q,a,wrong.split(' '),why);
+  const story="图书角的借阅本上，科普书连续两周无人借阅。小禾原以为大家只爱故事书。午休时，她看见几个同学踮着脚，伸手去够最高层的科普书，没够着就走了。她和管理员商量，把科普书移到中层，其他借阅规则不变。一周后，借阅本上多了七条科普书借阅记录。小禾在观察日记里写道：“下一周，我想再看看。”";
+  const report="校园要给操场边的小树浇水。甲组提出每天浇，乙组建议先检查土壤。两组同学给同样大小的花盆装入等量的同种土壤，各浇入一杯水，一盆放在阳光下，另一盆放在树荫里。两天后，阳光下的土表已经干了，树荫里的土表仍然湿润。记录员在结论旁画了个问号：“这两盆土能代表整个校园吗？”";
+  for(const [text,items] of [[story,[
+    ["小禾最初怎样解释科普书无人借阅？","同学们只爱故事书","同学们够不到书 借阅手续太难 科普书已经借完","“原以为”指最初的判断，踮脚够书是后来观察到的。"],
+    ["哪一处细节让小禾开始怀疑原来的想法？","同学们踮脚够书却没有够着","管理员给书换了封面 借阅本被换成了新的 同学们归还了故事书","同学们主动伸手够书，说明至少有人想看科普书。"],
+    ["七条借阅记录能够直接说明什么？","调换位置后有七次科普书借阅","正好七个同学借书 每个人都爱科普书 故事书从此无人借阅","记录统计的是借阅次数。同一个人可能借过多次，不能直接推断人数。"],
+    ["小禾为什么还想再观察一周？","想看看借阅变化能否持续","已确定所有同学的偏好 想取消所有借阅规则 要把科普书藏起来","一周的数据只能说明短期变化，再观察能判断这种变化是否持续。"]
+  ]],[report,[
+    ["两组同学有意改变的是哪个条件？","花盆摆放的位置","花盆的大小 土壤的种类 首次浇水的量","一盆放在阳光下，一盆放在树荫里，其余三个条件都保持相同。"],
+    ["哪一项是两天后直接观察到的现象？","树荫里的土表仍湿润","所有小树都缺水 阳光下的树已经枯萎 每天必须浇两次水","文中观察的是两盆土的表面，未直接调查所有小树。"],
+    ["记录员画问号，主要担心什么？","两盆土的结果未必适用于整个校园","花盆的颜色不同 同学们忘记浇水 两组使用了不同的土","问句中的“代表整个校园”说明他在考虑观察范围是否足够。"],
+    ["为回答记录员的问题，下一步最合适做什么？","选取校园多处地点，连续记录土壤湿度","只给原来的花盆换颜色 只查看当天的日历 直接把两盆土混合","增加观察地点和天数，才能比较不同地点和时间的土壤情况。"]
+  ]]])for(const [q,a,wrong,why] of items)addLesson('reading',6,'阅读',q,a,wrong.split(' '),why,text);
+}
+
+function addEarly(){
+ const items={
+ geography:[
+ ["方向","早晨站在操场上，太阳大约从哪边升起？","东边","西边|南边|北边","太阳大约从东边升起，从西边落下。"],
+ ["校园位置","从教室门口向前走，先到花坛，再到操场。原路走回教室时，先经过哪里？","花坛","校门|食堂|图书馆","倒着走一遍，操场、花坛、教室。花坛在中间。"],
+ ["地图符号","校园地图上，小树表示树林，小书表示图书馆，小球表示球场。想借书该找哪个图案？","小书","小树|小球|小鱼","先看图案的意思。借书要去图书馆，地图上用小书表示。"],
+ ["天气观察","小雨看到窗外雪花飘落，屋顶也变白了。这是什么天气？","雪天","晴天|雾天|沙尘天","雪花从空中落到屋顶，积起来就像白毯子。"],
+ ["认识地形","小船停在一小块陆地旁，陆地四面都是水。这块陆地叫什么？","小岛","河流|山谷|湖水","岛是四周被水围住的陆地。小船可以绕着它走一圈。"],
+ ["认识地球","小乐摸着地球仪转了一圈。地球仪的整体形状最像哪样东西？","皮球","书本|积木方块|铅笔","地球接近球形，地球仪也做成了圆圆的球。"]
+ ],
+ idiom:[
+ ["专心做事","小宁画画时很专心，连窗外的小鸟也没让她分心。哪个成语形容她最合适？","一心一意","三心二意|东张西望|手忙脚乱","一心一意就是把心思放在一件事上。"],
+ ["动作","小猫在睡觉，小乐走路很轻，怕吵醒它。他是怎样走的？","轻手轻脚","大摇大摆|连蹦带跳|大步流星","轻手轻脚是说动作很轻，尽量不发出声音。"],
+ ["表情","小米收到生日卡，开心得嘴角弯弯，眼睛也笑弯了。哪个词最贴切？","眉开眼笑","愁眉苦脸|泪流满面|怒气冲冲","眉头舒展开，眼里带着笑，就是眉开眼笑。"],
+ ["合作","大家一起出力，把沉重的道具搬上舞台。哪个成语夸大家合作得好？","齐心协力","各自为战|袖手旁观|争先恐后","齐心协力就是大家想着同一个目标，一起出力。"],
+ ["观察颜色","花园里有红花、黄花、蓝花、紫花。哪个成语说的是颜色很多？","五颜六色","一动不动|七上八下|人来人往","五颜六色说的是颜色丰富，不用刚好数出五种或六种。"],
+ ["成语故事","小兔已经画好了蛇，又给蛇添了四只脚。哪个成语讲的就是这种多余的事？","画蛇添足","守株待兔|井底之蛙|狐假虎威","蛇没有脚。给画好的蛇加脚，多做了一步，反而画错了。"]
+ ],
+ comprehensive:[
+ ["分类","把苹果、梨、香蕉和铅笔分一分，哪一样不属于水果？","铅笔","苹果|梨|香蕉","前三种都是水果，铅笔是写字用的文具。"],
+ ["时间顺序","今天是星期一，明天是星期几？","星期二","星期日|星期三|星期五","星期一的下一天是星期二，前一天才是星期日。"],
+ ["生活工具","美术课要画一条直直的线，哪样工具最能帮你？","直尺","橡皮|胶水|调色盘","沿着直尺的直边画，线就不容易弯。"],
+ ["礼貌用语","同桌帮你捡起掉在地上的笔，你想向他道谢，应该说什么？","谢谢你","对不起|再见|不客气","别人帮忙时可以说谢谢你。对方可以回答不客气。"],
+ ["节约用水","洗完手后，水龙头还在流水。怎样做最节约水？","关紧水龙头","开大水流|让它一直流|转身离开","用完水就关好水龙头，水才不会白白流走。"],
+ ["认识标志","班级书架分成故事、科学、绘画和音乐四格。《学画小猫》教你一步步画画，应该放在哪一格？","绘画","故事|科学|音乐","书里教的是画画，按内容放在绘画格最容易找到。"]
+ ],
+ olympiad:[
+ ["颜色规律","红、蓝、蓝，红、蓝、蓝，红、蓝、（ ）。照这样排，空里是什么颜色？","蓝","红|黄|绿","每组都是一个红、两个蓝。最后一组还缺第二个蓝。"],
+ ["站队","小熊站在一队的正中间，前面有2只熊，后面也有2只熊。这一队共有几只熊？","5只","2只|4只|6只","前面2只，自己1只，后面2只，合起来2＋1＋2＝5只。"],
+ ["倒着想","小鸭送给朋友2颗糖，自己还剩4颗。送之前它有几颗糖？","6颗","2颗|4颗|8颗","把送出去的2颗放回来，4＋2＝6颗。再送出2颗，正好剩4颗。"],
+ ["比高矮","小鹿比小羊高，小羊比小兔高。它们站在同一块平地上，谁最高？","小鹿","小羊|小兔|一样高","从高到矮排一排，小鹿、小羊、小兔。排在最前面的是小鹿。"],
+ ["推理","红、黄、蓝三个杯子里，只有一个藏着星星。红杯和蓝杯都是空的。星星在哪里？","黄杯里","红杯里|蓝杯里|三个杯子都空","排除两个空杯，只剩黄杯。题目说一定有一颗星星，所以星星在黄杯里。"],
+ ["配对","小兔有3双袜子，拿走了其中1只。还剩几只袜子？","5只","2只|3只|4只","一双有2只，3双是2＋2＋2＝6只。拿走1只还剩5只。"]
+ ]
+ };
+ for(const [subject,rows] of Object.entries(items)){
+   for(const [tag,question,answer,others,why] of rows)
+     addLesson(subject,1,tag,question,answer,others.split("|"),why);
+ }
+}
+
+function addLesson(subject,grade,tag,q,answer,wrong,explain,text){
+ const d=DATA[subject],id="course-"+subject+"-"+(d.lessonsAdded=(d.lessonsAdded||0)+1);
+ const item={subject,id,gradeMin:grade,gradeMax:6,tag,tags:[tag],unit:tag,courseType:'core',practiceType:text?'evidence':'application',type:'single-choice',lv:grade<3?1:2,level:grade<3?'L1 认识':'L2 理解',q,o:[answer,...wrong],a:0,explain,text};
+ if(item.o.length!==4||new Set(item.o).size!==4)throw Error(q);
+ d.questions.push(item);
+ d.cards.push({tag,front:[text,q].filter(Boolean).join("\n\n"),back:'答案：'+answer+'\n'+explain,choices:shuffleQuestionOptions(item).o,answer,lv:item.lv,sourceYear:grade,sourceQ:id});
+}
+function languageLab(){
+ const lessons=[
+ [5,"一般现在时","My sister ___ the piano every day.","plays","play|playing|played","every day 表示经常发生，主语 my sister 是第三人称单数，play 要加 s。"],
+ [5,"问路","Which question asks for directions?","How can I get to the park?","How old is the park?|When do you go to the park?|Who is in the park?","How can I get to ...? 用来问路。When 问时间，Who 问人。"],
+ [5,"可数名词","There ___ three oranges in the bag.","are","is|am|be","three oranges 是复数，所以用 there are。"],
+ [5,"介词","We have lunch ___ twelve o'clock.","at","in|on|from","表示具体钟点时用 at，例如 at twelve o'clock。"],
+ [5,"物主代词","This is my pencil. It is ___.","mine","me|my|I","mine 相当于 my pencil，后面不需要再跟名词。"],
+ [5,"现在进行时","Look! The birds ___ over the lake.","are flying","is flying|fly yesterday|flies","Look 提醒我们动作正在发生。birds 是复数，搭配 are flying。"],
+ [6,"一般过去时","Yesterday I ___ a kite with my father.","flew","fly|flies|flying","Yesterday 表示昨天，fly 的过去式是 flew。"],
+ [6,"比较级","Ben is 145 cm tall. May is 150 cm tall. Who is taller and by how much?","May, by 5 cm","Ben, by 5 cm|May, by 15 cm|Ben, by 15 cm","比较身高用 taller。150 减 145 等于 5，所以 May 高 5 厘米。"],
+ [6,"出行计划","Next Sunday we are going to ___ a museum.","visit","visited|visiting|visits","be going to 后接动词原形，表示计划做某事。"],
+ [6,"特殊疑问句","___ did you go last weekend? — To the beach.","Where","Who|When|Why","To the beach 回答去了什么地方，提问用 Where。"],
+ [6,"时间顺序","First we planted seeds. Then we watered them. What did we do first?","We planted seeds.","We watered them.|We picked fruit.|We cut flowers.","First 表示第一步，Then 表示接下来。先播种，再浇水。"],
+ [6,"理解推断","The ground is wet. Leo closes his umbrella as the sun comes out. What probably just happened?","It rained.","It snowed all day.|It was dry all morning.|There was a sandstorm.","地面湿了，太阳出来时 Leo 收起雨伞。两个线索合起来，最可能是刚下过雨。"]
+ ];
+ for(const [g,tag,q,a,w,e] of lessons)addLesson('english',g,tag,q,a,w.split('|'),e);
+}
+function refineFocus(k,d){
+ const used=new Set();
+ for(const q of d.questions){
+   if(q.retired||q.sameAs!=null)continue;
+   const word=q.focus;
+   if(k==="idiom"&&word&&!q.id.startsWith("course-")){
+     if(/高瞻远瞩|不言而喻|豁然开朗|别出心裁|心旷神怡|胸有成竹|恍然大悟|大公无私|理直气壮|脍炙人口|惟妙惟肖|精雕细刻|不屈不挠|意味深长|赏心悦目|夜以继日|川流不息|栩栩如生|津津有味/.test(word))q.gradeMin=Math.max(5,q.gradeMin);
+     if(q.gradeMin===4&&/掩耳盗铃|拔苗助长|狐假虎威|坐井观天|刻舟求剑|对牛弹琴|自相矛盾|叶公好龙|一清二楚|马马虎虎|一干二净|五花八门|四面八方|大惊小怪|目不转睛|欢天喜地|鸟语花香|万里无云|天南地北|千家万户|一望无际|风和日丽|五彩缤纷|大摇大摆|快快乐乐|井井有条|团结友爱|笑容满面|争先恐后|手忙脚乱|喜出望外|千方百计|小心翼翼/.test(word))q.gradeMin=3;
+     const kind=/例子|情境|形容|正确使用/.test(q.q)?'应用':/提醒|注意/.test(q.q)?'辨析':'释义';
+     const key=word+kind;
+     if(used.has(key)||q.q.startsWith("意思是“")&&d.questions.some(x=>!x.retired&&x.focus===word&&x.q.includes("是什么意思")))q.retired='同一词语同种任务仅留一题';
+     else used.add(key);
+   }
+   if(k==="english"&&word){
+     if(q.q.includes('用英语怎么说')&&d.questions.some(x=>!x.retired&&x.focus===word&&x.q.includes('看图选出')))q.retired='保留看图识词，减少相同翻译方向';
+     if(/是什么意|What does/.test(q.q)&&!['star','orange'].includes(word)){
+       if(used.has(word))q.retired='同词同义，保留一次辨义';else used.add(word);
+     }
+   }
+ }
+}
+
+function qualityPass(){
+ const before=new Map();
+ for(const d of Object.values(DATA))for(const q of d.questions)before.set(q,{q:q.q,o:JSON.stringify(q.o)});
+ qualityLanguages(DATA);qualityMath(DATA);qualityScience(DATA);
+ addChinese();addEarly();languageLab();sharpen();physicalNotes(DATA);biologyNotes(DATA);geoNotes(DATA);
+ DATA.reading.name="语文";
+ const en=DATA.english.cards.filter(c=>c.word&&c.emoji),idioms=DATA.idiom.cards.filter(c=>c.word);
+ for(const [k,d] of Object.entries(DATA)){
+   const oldFront=new Map(),groups=new Map();
+   for(const q of d.questions){
+     const prev=before.get(q),a=q.o[q.a];
+     if(prev){
+       if(!oldFront.has(prev.q)||!q.retired)oldFront.set(prev.q,q);oldFront.set(q.q,q);
+       if(prev.o!==JSON.stringify(q.o))delete q.optionExplanations;
+     }
+     if(q.retired||q.sameAs!=null)continue;
+     const group=JSON.stringify(q.o.slice().sort());
+     if(!groups.has(group))groups.set(group,[]);
+     groups.get(group).push(q);
+     const raw=/^正确答案是|^答案：/.test(q.explain);
+     if(k==='english'){
+       const c=en.find(c=>(c.word===a&&(!q.q.includes('用英语')||q.q.includes(c.mean.split('\n')[0].split(' ').pop())))||(q.q.includes(c.word)&&c.mean.includes(a)));
+       if(c){
+         q.focus=c.word;
+         if(raw)q.explain=c.word+' · '+c.mean.split('\n').slice(0,2).join('。');
+       }
+       if(/职业|形状|课堂指令/.test(c?.say))q.gradeMin=Math.max(3,q.gradeMin);
+     }else if(k==='reading'&&raw&&q.text){
+       let lines=q.text.split(/[。！？]/).filter(Boolean);
+       const match=lines.find(x=>x.includes(a));
+       q.explain=match?'原文写着“'+match+'”。题目中的线索就在这句话里。':'把这段话连起来读：“'+q.text+'” 根据文中人物的行动和结果，可判断是“'+a+'”。';
+     }else if(k==='idiom'){
+       const c=idioms.find(c=>q.q.includes(c.word)||a===c.word);
+       if(c){
+         q.focus=c.word;
+         if(raw)q.explain=c.word+'：'+c.mean.split('\n')[0].replace('意思：','')+'。';
+         if(q.gradeMin===2&&!/一心一意|专心致志|井底之蛙|一举两得|七上八下|五颜六色|一模一样|自言自语|开开心心|一动不动|四面八方|东张西望|三心二意|大吃一惊|五光十色|画蛇添足|守株待兔|亡羊补牢/.test(c.word))q.gradeMin=4;
+       }
+     }else if(k==='cantonese'&&raw){
+       const c=d.cards.find(c=>a===c.cantonese||q.q.includes(c.cantonese));
+       if(c)q.explain=c.cantonese+'（'+c.jyutping+'）'+c.back.split('\n').filter(x=>!x.startsWith('粤拼')).join('。');
+     }
+     if(!q.practiceType)q.practiceType=q.text?'evidence':/填空|补全|___/.test(q.q)?'completion':/情境|看图|如果|应该/.test(q.q)?'application':'recall';
+   }
+   for(const list of groups.values()){
+     if(list.length<2)continue;
+     const answers=new Set();
+     for(const q of list){
+       const a=q.o[q.a];
+       if(answers.has(a)&&!q.text&&!q.id.startsWith('course-')&&!['math','olympiad'].includes(k))q.retired='同选项同答案重复练习';
+       answers.add(a);
+     }
+   }
+   refineFocus(k,d);
+   const gradeByTerm=new Map();
+   for(const q of d.questions)if(q.focus&&!q.retired)gradeByTerm.set(q.focus,Math.min(gradeByTerm.get(q.focus)||7,q.gradeMin));
+   d.cards=d.cards.filter(c=>{
+     if(c.word&&gradeByTerm.has(c.word))c.sourceYear=gradeByTerm.get(c.word);
+     if(c.front?.includes("亡命之徒"))return false;
+     const q=c.sourceQ?d.questions.find(x=>x.id===c.sourceQ):oldFront.get(c.front);
+     if(!q)return true;
+     if(q.retired||q.sameAs!=null)return false;
+     c.front=[q.text,q.q].filter(Boolean).join('\n\n');
+     if(c.back?.startsWith('答案：')&&!q.explain.startsWith('答案：'))c.back='答案：'+q.o[q.a]+'\n'+q.explain;
+     c.sourceYear=Math.max(c.sourceYear||0,q.gradeMin);
+     if(c.choices){c.choices=shuffleQuestionOptions(q).o;c.answer=q.o[q.a];c.back='答案：'+c.answer+'\n'+q.explain}
+     return true;
+   });
+ }
+}
+
+function sharpen(){
+ const variants=[
+ '小雨只在播种当天记录了一次|小雨把种好的豆苗送给同学|小雨比较了三种不同的豆子',
+ '乐乐和同桌约好轮流带雨伞|同桌借给乐乐一把新伞|乐乐第二天才把伞借给同桌',
+ '阿明没看说明书就拆掉钟面|阿明把旧钟送到钟表店|阿明决定买一只新钟',
+ '大家只画了小河的风景|大家把河边的树移走了|大家只立了牌子，没有清理垃圾',
+ '小宁把没有发芽的种子扔掉|小宁认定是种子坏了，停止观察|小宁比较了两种花的颜色',
+ '小芳给博物馆画了一幅新地图|小芳凭记忆寻找回家的路|小芳用地图找最近的邮局',
+ '小强比较了不同材质的空瓶子|小强往每个瓶中加同样多的水|小强记录了倒水时水流的响声',
+ '介绍了不同品种大米的价格|比较了几种煮米饭的方法|介绍用熟米饭做点心的过程',
+ '公路修好后邮局不再送信|老人改为自己进城取信|邮递员不再走访山里的老人',
+ '同学们给今天的教室重新装修|同学们学习用相机拍集体照|同学们按照片大小给教室分类',
+ '狐狸吃到葡萄才发现很酸|狐狸把摘到的葡萄送给朋友|狐狸搬来梯子摘到了葡萄',
+ '小鸟只用柔软的细草筑窝|小鸟决定住进别人搭好的窝|小鸟放弃修补旧窝飞走了',
+ '小宇用颜料在纸上画彩虹|妈妈解释了打雷时的声音|小宇和妈妈在夜里观察星星',
+ '祖父给小明寄来一本新书|小明只看了信封就把信收起来|小明给同学写了邀请信',
+ '小林换了一袋苹果去称重|小林把秤斜放着再测一次|小林没有归零就直接读数',
+ '巡护员只看一个脚印就下结论|巡护员追上动物后才开始记录|巡护员清除了路上的所有脚印',
+ '安安把旧书全部换成了新书|安安剪下旧书插图做手工|安安把破损的书放回原处没管',
+ '队长让队员分头插队买票|大家换到另一个入口才进场|大家争抢位置，最后放弃买票',
+ '小米只观察了一晚月亮的颜色|小米记录每天中午太阳的位置|小米比较了几张不同的月亮画',
+ '工程师只根据桥的颜色来判断|工程师没有测量就拆掉了桥|工程师只记录车流量来设计路灯'
+ ];
+ for(const q of DATA.reading.questions){
+   const m=q.id.match(/^v2-reading-(\d+)-(\d+)$/);
+   if(m&&m[2]==='1'){const o=variants[Number(m[1])-1].split('|');o.splice(q.a,0,q.o[q.a]);q.o=o;delete q.optionExplanations}
+   if(m&&m[2]==='4')q.retired='原启示题的备选项跨文章，改练原文证据';
+   if(q.q==='一个人搬得动吗？'){q.q='小蚂蚁独自搬饼干时遇到了什么困难？';q.o=['饼干太大，搬不动','找不到回家的路','饼干掉进水里','饼干碎成了小块'];q.a=0;q.explain='文中先说饼干很大，小蚂蚁自己搬不动，所以它去找伙伴帮忙。'}
+   if(q.q==='公园里的草是什么颜色？')q.explain='“红红的花，绿绿的草”中，“绿绿的”修饰的是草。';
+   if(q.explain.includes('根据文中人物的行动和结果'))q.explain=q.explain.replace('根据文中人物的行动和结果','结合原文信息');
+ }
+ for(const q of DATA.english.questions){
+   if(q.q==='见面打招呼说什么？')q.explain='Hello 是见面时的问候。例句：Hello, Amy! 你好，艾米！';
+   if(q.focus&&q.q.includes('用英语怎么说')&&DATA.english.questions.some(x=>x!==q&&!x.retired&&x.focus===q.focus&&x.q.includes('看图选出')))q.retired='同一词同方向重复认读，保留看图题';
+ }
+ for(const q of DATA.idiom.questions){
+   if(q.q.includes('根据意思补全词语'))q.retired='不再用无关单字作干扰项';
+   if(q.gradeMin===4&&/孜孜不倦|精益求精|不耻下问|融会贯通|厚积薄发|循序渐进/.test(q.focus||q.q))q.gradeMin=5;
+   if(q.focus&&q.q.startsWith('意思是“')&&DATA.idiom.questions.some(x=>x!==q&&!x.retired&&x.focus===q.focus&&x.q.includes('是什么意思')))q.retired='同义互问改为单向理解';
+ }
+ 
+ for(const [k,d] of Object.entries(DATA)){
+   const seen=new Set();
+   for(const q of d.questions){
+     if(q.retired||q.sameAs!=null)continue;
+     const key=JSON.stringify([tidy(q.text),tidy(q.q.replace(/^读短文回答：/,''))]);
+     if(seen.has(key))q.retired='相同材料和问题仅换提示';else seen.add(key);
+   }
+ }
+}
+
+function physicalNotes(DATA){
+const notes={
+ "physics-4": [
+  "瓶盖拧紧后，瓶里的空气占了很大空间，整个瓶子比同体积的水轻。",
+  "拧紧瓶盖、没装水的空塑料瓶轻轻放在水面，通常会怎样？",
+  false
+ ],
+ "physics-5": [
+  "圆轮滚动时车轴高度稳定，滚动通常也比直接拖着车身滑动省力。",
+  null,
+  false
+ ],
+ "physics-6": [
+  "耳朵里的鼓膜会跟着声音振动，把声音的信息传给我们。",
+  null,
+  false
+ ],
+ "physics-38": [
+  "向前推的力足够大，小车就从静止变为向前运动。",
+  "从后面向前推一辆静止的小车，力气足以让它动起来，小车会怎样？",
+  false
+ ],
+ "physics-39": [
+  "刹车会产生阻碍运动的力，车速就会降低。",
+  null,
+  false
+ ],
+ "physics-40": [
+  "两手往两边拉，橡皮筋受力改变形状，两端离得更远。",
+  null,
+  false
+ ],
+ "physics-42": [
+  "物体发出或反射的光进入眼睛，我们才能看见它。",
+  null,
+  false
+ ],
+ "physics-43": [
+  "鼓面受到敲击后振动，带动周围的空气一起振动。",
+  null,
+  false
+ ],
+ "physics-44": [
+  "地球吸引着身边的物体，松手后小球就会朝地面落下。",
+  null,
+  false
+ ],
+ "physics-45": [
+  "水对浸入其中的物体有向上的托力，浮在水面静止时，托力与重力一样大。",
+  null,
+  false
+ ],
+ "physics-46": [
+  "橡皮筋被拉长后会产生恢复原来形状的力，这种力叫弹力。",
+  null,
+  false
+ ],
+ "physics-47": [
+  "手掌相互滑动时有摩擦，一部分运动的能量转成内能，手就暖了。",
+  null,
+  false
+ ],
+ "physics-53": [
+  "声源振动带动周围物质振动。空气、水和固体都能传声。",
+  null,
+  false
+ ],
+ "physics-54": [
+  "真空里没有可以传递振动的物质，声音就传不过去。",
+  "两个物体之间只有真空，声音能直接穿过真空传过去吗？",
+  false
+ ],
+ "physics-55": [
+  "同一道闪电的光和雷声传到远处，光用的时间短得多。",
+  null,
+  false
+ ],
+ "physics-57": [
+  "物体挡住了沿直线传播的光，背后照不到光的地方就比较暗。",
+  null,
+  false
+ ],
+ "physics-59": [
+  "光从水里斜着进入空气时改变了方向，让水下那一段看起来错了位。",
+  null,
+  false
+ ],
+ "physics-62": [
+  "完整的通路让电流能经过灯泡再回到电源。断开一处，电流就过不去了。",
+  null,
+  false
+ ],
+ "physics-63": [
+  "铜里有能自由移动的电子，电线里面常用铜做导线。",
+  null,
+  false
+ ],
+ "physics-64": [
+  "普通干燥橡胶不容易让电流通过，所以常用在电线的外层。",
+  null,
+  false
+ ],
+ "physics-65": [
+  "电池的两端有不同的标记，＋表示正极，－表示负极。",
+  null,
+  false
+ ],
+ "physics-66": [
+  "它们都有一根能绕着固定支点转动的杆。跷跷板的支点就在中间。",
+  null,
+  false
+ ],
+ "physics-67": [
+  "绕山走的路更长，但升到同样的高度，坡度更缓，向上走更省力。",
+  null,
+  false
+ ],
+ "physics-68": [
+  "旗杆顶部的轮子能改变拉力的方向，向下拉绳，旗子就向上升。",
+  null,
+  false
+ ],
+ "physics-69": [
+  "滚动的球能撞动小积木，这种因运动而具有的能量叫动能。",
+  null,
+  false
+ ],
+ "physics-70": [
+  "集热器吸收阳光，温度升高，再把热量传给水。",
+  null,
+  false
+ ],
+ "physics-71": [
+  "温度表示物体的冷热程度，可以用摄氏度来记录。",
+  null,
+  false
+ ],
+ "physics-72": [
+  "我们看到的月光，是阳光照到月球表面后又反射过来的光。",
+  null,
+  false
+ ],
+ "physics-74": [
+  "声音传到山壁又折回耳边，路程更远，所以我们晚一点再听见它。",
+  null,
+  false
+ ],
+ "physics-75": [
+  "摩擦使气球带上电荷，它就能吸引很轻的纸屑。",
+  null,
+  false
+ ],
+ "physics-76": [
+  "衣物摩擦后积累了电荷，分开时发生短暂放电，就会有响声和小火花。",
+  null,
+  false
+ ],
+ "physics-78": [
+  "不倒翁底部圆而重，倾斜时重心升高，重力让它摇回原位。",
+  null,
+  false
+ ],
+ "physics-79": [
+  "快速转动的陀螺有保持转轴方向的趋势，不容易一下子歪倒。",
+  null,
+  false
+ ],
+ "physics-80": [
+  "盐水密度大，排开相同体积的水时，盐水给的浮力更大。",
+  "与淡水相比，同一物体完全浸在死海盐水里，受到的浮力更大还是更小？",
+  false
+ ],
+ "physics-82": [
+  "车先慢下来，身体还想保持原来的运动状态，所以相对车身向前倾。",
+  null,
+  false
+ ],
+ "physics-83": [
+  "远处传来的闪电和雷声中，光传播同样距离花的时间更短。",
+  null,
+  true
+ ],
+ "physics-84": [
+  "许多蝙蝠发出很高的声音，再根据回声判断障碍物的方向和远近。",
+  "许多蝙蝠夜里能靠回声定位，它们发出和接收的是哪种声波？",
+  false
+ ],
+ "physics-85": [
+  "常温下声音在水中每秒约传1500米，在空气中每秒约传340米。",
+  null,
+  false
+ ],
+ "physics-86": [
+  "太空接近真空，缺少传声的物质。宇航员可以借助无线电交谈。",
+  null,
+  false
+ ],
+ "physics-87": [
+  "地球周围有磁场，可以让自由转动的小磁针大致指向南北。",
+  "远离附近的磁铁，指南针的小磁针大致指向南北，因为地球像个大什么？",
+  false
+ ],
+ "physics-88": [
+  "高处的光被两面倾斜的镜子先后反射，最后进入低处的眼睛。",
+  null,
+  false
+ ],
+ "physics-89": [
+  "气压越高，水通常要到更高的温度才沸腾，食物也就能煮得更快。",
+  null,
+  false
+ ],
+ "physics-90": [
+  "真空夹层里几乎没有空气，能减少热传导和空气流动带走的热量。",
+  null,
+  false
+ ],
+ "physics-91": [
+  "骑行时可以通过转动车把调整平衡，车轮转动也会影响车身稳定。",
+  null,
+  true
+ ],
+ "physics-92": [
+  "看书时，照到纸上的光反射进眼睛，我们才看得清文字。",
+  null,
+  false
+ ],
+ "physics-95": [
+  "太阳接近地平线时光线斜着照，同一根直杆的影子会拉得很长。",
+  "傍晚平地上的树影很长，这时太阳在天空中的位置怎样？",
+  false
+ ],
+ "physics-96": [
+  "这三样工具都有能绕支点转动的部分。杠杆能否省力，还要看施力的位置。",
+  "跷跷板、剪刀和撬棍都能绕支点转动，利用了哪种简单机械？",
+  false
+ ],
+ "physics-97": [
+  "风是流动的空气。空气推动叶片，把一部分运动的能量传给叶片。",
+  null,
+  false
+ ],
+ "physics-98": [
+  "光伏电池吸收阳光，能把一部分光能转成电能。",
+  null,
+  false
+ ],
+ "physics-99": [
+  "列车悬浮后不靠车轮压着轨道前进，接触摩擦很小，但仍有空气阻力。",
+  "磁悬浮列车悬浮运行时，车身和轨道不接触，减少了哪种阻力？",
+  false
+ ],
+ "physics-100": [
+  "两手摩擦时，部分动能转化为内能，皮肤温度上升。",
+  null,
+  false
+ ],
+ "physics-101": [
+  "机翼让周围的空气改变运动方向，空气也给机翼向上的作用力。",
+  "飞机正常平飞时，空气对机翼产生的向上的力叫什么？",
+  false
+ ],
+ "physics-103": [
+  "向外鼓的凸面镜能把更大范围的景物映进去，但像看起来更小。",
+  null,
+  false
+ ],
+ "physics-104": [
+  "白光包含多种颜色的光。它们通过三棱镜时偏折程度不同，就分开了。",
+  null,
+  false
+ ],
+ "physics-105": [
+  "响度说的是听起来有多响，音调说的是声音有多高或多低。",
+  null,
+  false
+ ],
+ "physics-106": [
+  "鼓面快速来回运动，带动空气振动，我们就听到了鼓声。",
+  null,
+  false
+ ],
+ "physics-107": [
+  "石头装到船下沉至同一条水线时，总重量就和大象一样，可以分批称。",
+  null,
+  false
+ ],
+ "physics-108": [
+  "电流经过线圈产生磁场，断开电流后磁性通常会明显减弱。",
+  null,
+  false
+ ],
+ "physics-109": [
+  "灯泡把电能转成光能，也有一部分转成内能，使灯泡升温。",
+  null,
+  false
+ ],
+ "physics-110": [
+  "车速突然降低时，人仍有向前运动的趋势。安全带给身体一个减速的力。",
+  null,
+  false
+ ],
+ "physics-111": [
+  "石头是支点，棍子绕支点转动。在较长的一端施力，可以省力。",
+  null,
+  false
+ ],
+ "physics-112": [
+  "绳子跨过能转动的轮子，向下拉绳子就能把另一端的水桶提起来。",
+  null,
+  false
+ ],
+ "physics-113": [
+  "沿缓坡走的距离更长，在摩擦较小时，推上相同高度需要的力更小。",
+  null,
+  false
+ ],
+ "physics-114": [
+  "普通近视眼镜使光线先发散一些，帮助远处景物的像落在视网膜上。",
+  null,
+  false
+ ],
+ "physics-115": [
+  "凸透镜中间厚、边缘薄，能会聚光线。放大镜可以把近处小字放大。",
+  null,
+  false
+ ],
+ "physics-116": [
+  "太阳像夜空里的许多星星一样能自己发光，看起来大是因为离我们近。",
+  null,
+  false
+ ],
+ "physics-117": [
+  "光年表示光在真空中走一年的路程，名字里有年，量的却是远近。",
+  null,
+  false
+ ],
+ "physics-118": [
+  "流动的空气吹过倾斜的风筝，对它产生向上的作用力。",
+  null,
+  false
+ ],
+ "physics-119": [
+  "充气后体积变大，能排开更多水，增加向上的浮力。",
+  null,
+  false
+ ],
+ "physics-120": [
+  "发声的音叉叉股快速来回运动，碰到水面就会带动水花。",
+  null,
+  false
+ ],
+ "physics-121": [
+  "声音碰到墙壁会反射。普通小房间里，反射声常和原声混在一起。",
+  "声音在房间里遇到墙壁会怎样？",
+  false
+ ],
+ "physics-122": [
+  "眼睛正对要读的刻度，视线垂直尺面，可以减小斜看造成的误差。",
+  null,
+  false
+ ],
+ "physics-123": [
+  "没有增减橡皮泥，只是形状改变，在同一地点称重结果一般不变。",
+  null,
+  false
+ ],
+ "physics-124": [
+  "同体积的实心铁球比水重，即使全部浸入水中，浮力也不足以托住它。",
+  "同样大小的实心铁球和普通轻木球放进水中，铁球更容易怎样？",
+  false
+ ],
+ "physics-125": [
+  "力有大小也有方向。两边方向相反时，要比较拉力的大小才知道合力朝哪里。",
+  "两个小朋友沿相反方向拉同一只箱子。要判断哪个方向的拉力更强，应比较两个拉力的什么？",
+  false
+ ],
+ "physics-126": [
+  "电动机让扇叶旋转，电能的一部分转成扇叶运动的能量。",
+  null,
+  false
+ ],
+ "physics-127": [
+  "湿手上的水常含有能导电的物质，电流更容易经过人体。",
+  null,
+  false
+ ],
+ "physics-128": [
+  "光能穿过透明玻璃到达眼睛，所以能看清玻璃另一面的物体。",
+  null,
+  false
+ ],
+ "physics-129": [
+  "同样材质和厚度下，黑色布料通常反射的阳光较少，吸收的更多。",
+  null,
+  false
+ ],
+ "physics-130": [
+  "在测量范围内，拉力越大，弹簧伸得越长，可以从刻度读出力的大小。",
+  null,
+  false
+ ],
+ "physics-131": [
+  "地面会阻碍球的滚动，空气也有阻力，所以球越滚越慢。",
+  null,
+  false
+ ],
+ "chemistry-1": [
+  "做菜用的食盐主要成分是氯化钠，少量就能让汤有咸味。",
+  null,
+  false
+ ],
+ "chemistry-4": [
+  "火焰温度高，还可能点燃周围的物品，所以不能把火当玩具。",
+  null,
+  false
+ ],
+ "chemistry-5": [
+  "潮湿的空气里有水和氧气，铁和它们发生反应后会形成铁锈。",
+  null,
+  false
+ ],
+ "chemistry-6": [
+  "干净的空气通常没有颜色。虽然看不见，吹起的气球能说明它占地方。",
+  null,
+  false
+ ],
+ "chemistry-7": [
+  "平时吃的白糖中主要是蔗糖，它能让糖水带有甜味。",
+  null,
+  false
+ ],
+ "chemistry-8": [
+  "食醋中有醋酸，凉拌菜里加点醋就能带来酸味。",
+  null,
+  false
+ ],
+ "chemistry-10": [
+  "蜂蜜中含有葡萄糖和果糖，所以尝起来是甜的。",
+  null,
+  false
+ ],
+ "chemistry-11": [
+  "苦瓜里有天然的苦味物质，这也是它名字的由来。",
+  null,
+  false
+ ],
+ "chemistry-12": [
+  "辣椒中的辣椒素会刺激口腔产生灼热感，平时叫作辣。",
+  "吃辣椒时常感觉嘴里火辣辣的，这种感觉平常怎么说？",
+  false
+ ],
+ "chemistry-14": [
+  "普通白开水没有明显的酸甜苦咸味。水中少量矿物质也会影响口感。",
+  null,
+  false
+ ],
+ "chemistry-31": [
+  "冰吸热达到熔点后逐渐熔化，固态的冰变成液态的水。",
+  "常温下，冰块开始熔化时会怎样？",
+  false
+ ],
+ "chemistry-33": [
+  "小火也可能蔓延，不能把火柴或打火机当玩具。",
+  null,
+  true
+ ],
+ "chemistry-34": [
+  "手上沾的水常含有能导电的物质，会增加触电的危险。",
+  null,
+  true
+ ],
+ "chemistry-35": [
+  "铁接触水和氧气容易产生铁锈，所以铁制品要保持干燥。",
+  null,
+  true
+ ],
+ "chemistry-36": [
+  "细菌、霉菌等微生物可能在食物上繁殖，食物就会变质。",
+  null,
+  false
+ ],
+ "chemistry-37": [
+  "冰是固态，平常喝的水是液态，看不见的水蒸气是气态。",
+  null,
+  false
+ ],
+ "chemistry-38": [
+  "水不用烧开也能从表面慢慢变成水蒸气，这叫蒸发。沸腾也属于汽化。",
+  "浅盘里的水没有沸腾，却从表面慢慢变成了水蒸气。这叫什么？",
+  false
+ ],
+ "chemistry-44": [
+  "干燥空气中氮气大约占78%，比约占21%的氧气多。",
+  null,
+  false
+ ],
+ "chemistry-45": [
+  "身体里的细胞需要氧气来帮助释放食物中的能量。",
+  null,
+  false
+ ],
+ "chemistry-46": [
+  "身体消耗氧气并产生二氧化碳，呼气会带走一部分二氧化碳。",
+  null,
+  false
+ ],
+ "chemistry-47": [
+  "绿色植物利用光能、水和二氧化碳制造养分，同时释放氧气。",
+  null,
+  false
+ ],
+ "chemistry-49": [
+  "燃烧会消耗氧气。罩内氧气减少到不足以维持燃烧时，火焰就熄灭了。",
+  null,
+  false
+ ],
+ "chemistry-51": [
+  "纸燃烧后产生灰烬和气体等新物质，所以属于化学变化。",
+  null,
+  false
+ ],
+ "chemistry-52": [
+  "冰和液态水是同一种物质，只是状态改变，没有生成新物质。",
+  null,
+  false
+ ],
+ "chemistry-56": [
+  "白醋中的醋酸与小苏打发生反应，生成的二氧化碳形成气泡。",
+  null,
+  false
+ ],
+ "chemistry-57": [
+  "少量二氧化碳与石灰水反应生成白色碳酸钙小颗粒，所以变浑浊。",
+  "向澄清石灰水中通入少量二氧化碳，起初会怎样？",
+  false
+ ],
+ "chemistry-58": [
+  "标准大气压下纯水的沸点是100℃左右，气压变化时沸点也会变化。",
+  null,
+  false
+ ],
+ "chemistry-60": [
+  "氯化钠的化学式是NaCl。Na代表钠元素，Cl代表氯元素。",
+  null,
+  false
+ ],
+ "chemistry-61": [
+  "柠檬里有柠檬酸，白醋里有醋酸。不能靠尝未知物品来判断酸碱性。",
+  null,
+  false
+ ],
+ "chemistry-62": [
+  "肥皂水和小苏打水通常呈碱性，在常温下它们的pH一般大于7。",
+  null,
+  false
+ ],
+ "chemistry-63": [
+  "滤纸能截住较大的泥沙颗粒，溶解的盐却能随水通过。",
+  null,
+  false
+ ],
+ "chemistry-64": [
+  "海水里的水分逐渐变成水蒸气，盐留在盐田里，浓度足够高时会析出晶体。",
+  null,
+  false
+ ],
+ "chemistry-66": [
+  "干冰升华时吸收热量，空气里的水蒸气遇冷变成小水滴，形成白雾。",
+  "舞台上常用哪种固态二氧化碳来制造贴近地面的白雾？",
+  false
+ ],
+ "chemistry-67": [
+  "干冰不是冻住的水，它是二氧化碳变成的固体。",
+  null,
+  false
+ ],
+ "chemistry-68": [
+  "同样体积的氦气或氢气比空气轻。当浮力大于气球总重时，气球会上升。",
+  null,
+  false
+ ],
+ "chemistry-71": [
+  "蛋壳主要含碳酸钙，它会与白醋里的醋酸反应，还会产生二氧化碳气泡。",
+  null,
+  false
+ ],
+ "chemistry-72": [
+  "银与空气中某些含硫的物质反应，表面会产生黑色的硫化银。",
+  null,
+  false
+ ],
+ "chemistry-73": [
+  "盐溶进水后能降低水的凝固点，在合适的温度下有助于冰雪融化。",
+  null,
+  false
+ ],
+ "chemistry-75": [
+  "干燥剂能吸收包装里的水分，让食品不容易受潮。小包里的东西不能吃。",
+  null,
+  false
+ ],
+ "chemistry-79": [
+  "切开的果肉接触氧气，在酶的帮助下发生反应，生成褐色物质。",
+  null,
+  false
+ ],
+ "chemistry-80": [
+  "柠檬汁的酸会让牛奶中一部分蛋白质聚在一起，形成小块。",
+  null,
+  false
+ ],
+ "chemistry-81": [
+  "普通蜡烛的外焰与空气接触较充分，燃烧较充分，通常温度更高。",
+  null,
+  false
+ ],
+ "chemistry-82": [
+  "鱼鳃可以从水里吸收溶解的氧气，鱼并不把水分子拆成氧气。",
+  null,
+  false
+ ],
+ "chemistry-83": [
+  "二氧化碳能降低火焰附近的氧气浓度，让一些常见的燃烧难以继续。",
+  "二氧化碳通常不支持纸张燃烧，这一性质可以用来做什么？",
+  false
+ ],
+ "chemistry-84": [
+  "绿色植物在光照下进行光合作用，利用二氧化碳和水制造养分并放出氧气。",
+  null,
+  true
+ ],
+ "chemistry-85": [
+  "活性炭有许多小孔，表面积很大，能把一些产生气味的分子吸附在表面。",
+  null,
+  false
+ ],
+ "chemistry-86": [
+  "洗涤成分能把油污分散成小滴，让水更容易把它们冲走。",
+  null,
+  false
+ ],
+ "chemistry-92": [
+  "铜是金属，里面有能自由移动的电子，另外三种材料通常不易导电。",
+  "下列材料里，哪一种最容易导电？",
+  false
+ ],
+ "chemistry-94": [
+  "洗洁精降低水的表面张力，也帮助薄薄的水膜保持稳定，让泡泡不易破。",
+  null,
+  false
+ ],
+ "chemistry-95": [
+  "铁、铜、铝都有金属光泽，通常能导电和导热。",
+  null,
+  false
+ ],
+ "chemistry-96": [
+  "普通玻璃的主要原料之一是石英砂，里面含有大量二氧化硅。",
+  "下面哪种材料可以提供制造普通玻璃需要的石英砂？",
+  false
+ ],
+ "chemistry-97": [
+  "钻石也叫金刚石，抗划伤能力很强。硬度高不代表摔不碎。",
+  "下面哪种天然矿物的抗划伤能力最强？",
+  false
+ ],
+ "chemistry-99": [
+  "常见食用油与水不易混合，密度通常比水小，所以静置后浮在上层。",
+  "把常见的食用油倒进水里，静置分层后油在哪一层？",
+  false
+ ],
+ "chemistry-100": [
+  "含氟牙膏中的氟化物有助于牙齿表面抵抗酸的侵蚀，降低蛀牙风险。",
+  null,
+  false
+ ],
+ "chemistry-101": [
+  "水垢常含碳酸钙，白醋里的醋酸能和它发生反应，让水垢逐渐减少。",
+  null,
+  false
+ ],
+ "chemistry-102": [
+  "小苏打与酸性配料反应时能产生二氧化碳，许多小气泡让糕点变蓬松。",
+  null,
+  false
+ ],
+ "chemistry-103": [
+  "物质从固态直接变成气态，中间不经过液态，这种变化叫升华。",
+  null,
+  false
+ ],
+ "chemistry-104": [
+  "衣服上的水从表面慢慢变成看不见的水蒸气，散到空气中。",
+  null,
+  false
+ ],
+ "chemistry-105": [
+  "冰棍附近空气温度下降，水蒸气变成细小的液滴。看见的白雾就是这些小液滴。",
+  null,
+  false
+ ],
+ "chemistry-106": [
+  "固体樟脑会逐渐直接变成气体，留下的固体就越来越小。",
+  null,
+  false
+ ],
+ "chemistry-107": [
+  "氧气可以帮助许多物质燃烧，助燃和氧气自己燃烧是两回事。",
+  null,
+  false
+ ],
+ "chemistry-108": [
+  "人呼出的气体是混合物，主要有氮气，还含有氧气和二氧化碳等。",
+  "用嘴吹气球时，气球里装的是哪种气体？",
+  false
+ ],
+ "chemistry-109": [
+  "海水里有溶解的盐，去掉一部分水后，可以让盐结晶析出。",
+  null,
+  false
+ ],
+ "chemistry-110": [
+  "石墨的薄层容易滑开并留在纸面上，形成深色笔迹。铅笔芯里并没有金属铅。",
+  null,
+  false
+ ],
+ "chemistry-111": [
+  "开盖后瓶内压力减小，溶在饮料里的二氧化碳逐渐逸出，气泡就越来越少。",
+  null,
+  false
+ ],
+ "chemistry-113": [
+  "液体凝固时的温度叫凝固点，液体沸腾时的温度叫沸点。",
+  null,
+  false
+ ],
+ "chemistry-114": [
+  "其他条件相同时，热水中分子运动更活跃，糖通常溶解得更快。",
+  "等量同样的糖，分别放进同样多的热水和冷水中，搅拌方式一样。糖在热水里溶解得怎样？",
+  false
+ ],
+ "chemistry-115": [
+  "磁铁能吸引铁屑，普通沙粒却不会像铁屑一样被吸起来。",
+  null,
+  false
+ ],
+ "chemistry-116": [
+  "水分蒸发后，盐留在容器里，浓度增大到一定程度便会结晶。",
+  null,
+  false
+ ],
+ "chemistry-118": [
+  "灯帽盖住灯芯后，空气不能继续充分进入，火焰因缺少氧气而熄灭。由老师操作。",
+  null,
+  false
+ ],
+ "chemistry-120": [
+  "水和常见食用油很难互相溶解。静置后，密度较小的油会上浮。",
+  null,
+  false
+ ],
+ "chemistry-121": [
+  "杯里的空气占据空间。倒扣时空气不容易跑出来，水也就难以把杯子装满。",
+  null,
+  false
+ ],
+ "chemistry-122": [
+  "完整的漆层把铁与水和氧气隔开，能减慢生锈。",
+  null,
+  false
+ ]
+};
+ for(const k of ['physics','chemistry']){
+   for(const q of DATA[k].questions){
+     const row=notes[q.id];
+     if(!row||q.retired||q.sameAs!=null)continue;
+     const [why,title,drop]=row;
+     if(drop)q.retired='重复或题意含混';
+     if(title)q.q=title;
+     if(q.id==='chemistry-31')q.o=['化成水','变成盐','结成更大的冰块','变成沙子'];
+     q.explain=why;
+     if(q.optionExplanations)q.optionExplanations=q.o.map((o,i)=>i===q.a?why:'再想想。'+why);
+   }
+ }
+}
+
+function biologyNotes(DATA){
+ const notes=`1 青蛙的幼体叫蝌蚪。它先长出腿，尾巴逐渐被吸收，变成小青蛙。
+2 多数绿色植物利用光和水等制造养分，生长还需要空气和矿物质。
+3 花里有甜甜的花蜜，工蜂把它带回蜂巢酿成蜂蜜。
+4 羽毛能保温，也能帮助许多鸟飞行。连不会飞的企鹅也有羽毛。
+5 早上刷一次、晚上睡前刷一次，可以清除牙齿表面的牙菌斑。
+7 小狗吃食物获取营养，属于动物。草和树属于植物。
+9 鱼用鳃从水里获得氧气，鱼鳍帮助它在水中活动。
+11 鲫鱼身上覆盖着一片片鱼鳞，能保护身体。有些鱼没有明显的鳞片。
+12 成年青蛙用肺呼吸，湿润的皮肤也能帮助交换气体。
+16 许多青蛙的皮肤光滑湿润，湿润的表面有助于交换气体。
+26 猫的毛能留住一层空气，帮助身体保温。
+46 有角的牛头顶长着一对角，有些品种的牛天生没有角。
+51 马脖子背面的一排长毛叫鬃毛，和尾巴上的毛位置不同。
+56 绵羊密密的羊毛能留住空气，减慢身体散热。
+61 兔子能转动长耳朵，听清声音是从哪个方向传来的。
+66 蛇身上覆盖着鳞片，能保护皮肤，也有助于减少水分流失。
+71 工蜂有两对翅膀，可以在蜂巢和花丛之间飞行。
+76 成年蝴蝶有两对翅膀，上面布满细小的鳞片。
+81 一只常见的小工蚁只有几毫米长，用放大镜才能看清许多细节。
+86 乌龟的背甲和腹甲共同保护身体柔软的部分。
+91 大象能用灵活的长鼻子卷起树枝，还能把水送进嘴里。
+95 猴子能用前肢抓住树枝，也能用后肢蹬树借力。
+96 许多猴子用尾巴帮助保持平衡，不同种类的猴子尾巴长短不同。
+101 老虎身上的深色条纹能让它在斑驳的草木阴影里不容易被发现。
+106 大熊猫的耳朵、眼圈和四肢多为黑色，脸上大部分毛是白色。
+109 蓝鲸在海洋里生活，需要浮到海面换气。
+111 蓝鲸的体长可超过两辆普通公交车的总长度。
+114 多数海豚生活在海洋里，也有一些种类生活在江河中。
+116 海豚能学习新的动作，也能和同伴合作捕食。
+117 水中的螃蟹让水流过鳃，从水中获得氧气。
+121 螃蟹的硬壳是外骨骼，能支撑身体、保护内部器官。
+126 园蛛能吐丝织网捕虫，也有些蜘蛛靠追赶或伏击捕食。
+131 蜗牛身体柔软，遇到危险时能把身体缩进壳里。
+136 蝙蝠有能拍动的翼，还会用乳汁哺育幼崽，属于哺乳动物。
+141 企鹅身上有羽毛，翅膀像划水的桨，适合游泳。
+155 袋鼠的后腿又长又有力，蹬地时能把身体向前上方推出。
+166 赤狐有一条蓬松的大尾巴，蜷起来时能盖住身体保暖。
+167 草根上的细小根毛增加了与土壤接触的面积，方便吸水。
+171 霸王龙等非鸟类恐龙已经灭绝，今天的鸟类是恐龙家族延续下来的成员。
+172 霸王龙的下颌强壮，牙齿粗大，适合咬住和撕下肉。
+173 骨骼化石能告诉我们恐龙的体形，足迹化石能帮助推测它怎样行走。
+174 按体重比较，一头成年蓝鲸可以重达上百吨，远超过大象。
+175 鲸要浮出水面，通过头顶的呼吸孔吸入空气，再用肺交换气体。
+176 陆地上最重的现生动物是非洲草原象，成年雄象能重达好几吨。
+177 猎豹的长腿和灵活的脊柱有助于它短距离快速奔跑。
+178 长颈鹿的长腿和长脖子让它能吃到很高的树叶。
+179 大象先用鼻子吸水，再把水送进嘴里，也能把水喷到背上。
+180 许多猫头鹰在夜里活动，灵敏的听觉帮助它们找到猎物。
+181 蝙蝠能拍动双翼持续飞行，飞鼠则是从高处向低处滑翔。
+182 海豚能发出不同的哨声，帮助同伴互相识别和联系。
+183 变色龙能改变皮肤颜色，向同伴发出信号或调节体温。
+184 许多壁虎断尾后，尾巴还能短暂扭动，吸引敌人的注意。
+185 袋鼠宝宝出生时很小，需要在妈妈的育儿袋里吃奶、继续发育。
+187 北极熊的毛本身没有白色色素，光在毛之间散射，看起来是白色的。
+188 企鹅拍动像鳍一样的翅膀，能在水下快速前进。
+189 胡须根部很敏感，碰到物体时能帮助猫感知周围的空间。
+190 蛇靠肌肉收缩，身体弯曲并借助地面的作用向前移动。
+191 蝴蝶的卵孵出幼虫，幼虫就是我们常说的毛毛虫。
+192 蝴蝶经历卵、幼虫、蛹、成虫四个阶段，蛹在幼虫之后。
+193 蜜蜂身上沾着花粉，飞到另一朵花时可能把花粉带到柱头上。
+194 蜂王是蜂群里主要负责产卵的雌蜂，工蜂负责照顾幼虫等工作。
+195 许多蚂蚁沿路留下气味信号，同伴用触角感知这些信号。
+196 萤火虫腹部的发光器能发出光，产生的热量很少。
+197 成年蜘蛛有四对步足，昆虫通常只有三对足。
+198 许多雌蜻蜓用腹部末端点水，把卵产到水中。
+199 常见的雄蝉振动腹部发音器，鸣叫能吸引雌蝉。
+200 大脑处理眼睛、耳朵等传来的信息，也能发出控制动作的指令。
+201 心脏像一台泵，一次次收缩推动血液在血管里流动。
+204 乳牙长齐后，上面十颗、下面十颗，合起来二十颗。
+206 头骨保护大脑，肋骨围成的胸廓能保护心脏和肺。
+207 肌肉收缩时拉动骨头，骨头绕关节活动，手臂就能弯起来。
+208 口腔里的细菌能利用糖产生酸，刷牙和少吃糖有助于保护牙齿。
+209 指尖的纹路有不同的分叉和终点，连同卵双胞胎的指纹也有差别。
+210 鼻腔受到灰尘等刺激时会引发喷嚏，快速的气流能带出一些颗粒。
+211 绿色植物利用光能，把水和二氧化碳等转变为自己需要的养分。
+212 根从土壤吸收水分，茎再把水分输送到叶片等部位。
+214 受到触碰时，叶片基部细胞中的水分发生变化，小叶就会合拢。
+215 蒲公英的果实带着一簇像小伞的绒毛，风能把它连同种子带走。
+216 苍耳果实外面有小钩，能钩住动物的毛，把里面的种子带到远处。
+217 许多树木每年形成一圈年轮，数年轮能估计树龄。
+218 很多仙人掌的叶变成刺，表面积小了，水分就不容易散失。
+219 蘑菇不能像绿色植物一样进行光合作用，它从周围环境吸收养分。
+220 温度太低或太高都会影响种子里的生命活动，不同种子适合的温度也不同。
+221 章鱼的八条腕围绕嘴排列，腕上的吸盘能抓住物体。
+222 很多海星有再生能力，受损的腕能慢慢长回来。
+223 鲨鱼属于鱼类，水流过鳃时，溶解在水里的氧气能进入血液。
+224 许多造礁珊瑚由小小的珊瑚虫组成，坚硬的部分是它们形成的骨骼。
+225 许多成年青蛙能捕食蚊蝇等昆虫，有助于控制这些昆虫的数量。
+226 北方秋冬气温降低，食物减少，许多候鸟迁到较温暖、食物充足的地方。
+227 许多淡水龟能把头和四肢缩进坚硬的甲壳，保护柔软的部位。
+228 一些动物在寒冷季节减少活动，降低能量消耗，度过食物稀少的时期。
+229 啄木鸟能找到藏在树皮下面的虫子，把它们啄出来吃掉。
+230 蚯蚓在土里钻出小通道，让水和空气更容易进入土壤。
+231 雌海马把卵送进雄海马的育儿袋，幼小的海马在那里发育。
+232 鸵鸟的翅膀不能带动沉重的身体飞起来，强壮的长腿却很适合奔跑。
+233 蜂鸟快速拍动双翼，能在花朵前停在空中吸食花蜜。
+234 猫头鹰的眼球转动受限，灵活的颈部帮助它观察不同方向。
+235 刺猬蜷起身体后，柔软的肚子藏在里面，尖刺朝外。
+236 树懒主要吃树叶，动作缓慢能帮助它节省能量。
+237 许多青蛙能迅速伸出黏性很强的舌头，把小虫带回嘴里。
+238 蝉的外骨骼不能随着身体一直长大，所以生长时需要脱掉旧壳。
+239 许多小眼组成一只复眼，让蜻蜓能发现多个方向的动静。
+240 寄居蟹借用空螺壳保护柔软的腹部，原来的壳不会跟着它长大。
+241 有些蜣螂把粪球作为食物，有些会把卵产在粪球里，为幼虫准备食物。
+242 蹼把脚趾连成一片，向后拨水时像船桨一样推动身体前进。
+243 长睫毛挡住吹向眼睛的沙粒，鼻孔闭合能减少沙子进入。
+244 许多成年萤火虫用特定节奏闪光，向同类发出寻找配偶的信号。
+245 鲸呼出的湿热气体遇冷形成许多小水滴，有时还带着呼吸孔周围的海水。
+246 乌贼喷出的墨汁能遮挡追捕者的视线，给自己争取逃跑时间。
+247 受精鸡蛋里的胚胎在合适的条件下能发育成小鸡。
+249 猫的眼睛能充分利用微弱的光，完全没有光时猫也看不见。
+250 青蛙的蝌蚪通常先长后腿，再长前腿，最后尾巴逐渐消失。
+251 绿色植物能利用阳光制造养分，为吃它们的动物提供能量。
+252 箭头从食物指向吃它的动物，小鱼吃水草，大鱼再吃小鱼。
+253 用纸巾或弯曲的手肘遮挡能减少飞沫传播，也能避免直接喷在手上。
+254 手接触物品时可能沾上病菌，用肥皂和流水洗手能把许多病菌洗掉。
+255 绿色叶片里有叶绿体，能利用光能制造养分。
+256 许多花受精后，子房发育成果实，里面的胚珠发育成种子。
+257 鸟类的幼鸟在卵内发育，孵化后破壳而出。
+258 妈妈的乳汁为幼崽提供生长所需的营养，这是哺乳动物的重要特征。
+259 流线型身体能减少水的阻力，让鱼前进时更省力。
+260 书本靠得太近，眼睛需要用更多力气对焦。读写时要坐端正，保持适当距离。`;
+ const guide=new Map(notes.split('\n').map(line=>[line.split(' ')[0],line.slice(line.indexOf(' ')+1)]));
+ const fix={1:'一只小蝌蚪长出四条腿，尾巴慢慢消失，可能变成下面哪种动物？',2:'多数绿色植物生长需要下面哪组条件？',4:'哪种覆盖身体的结构是鸟类特有的？',5:'每天至少应该刷几次牙？',7:'下面哪一项是动物？',11:'鲫鱼身上有什么能保护身体的结构？',12:'成年青蛙通常用哪两部分帮助呼吸？',16:'许多青蛙的皮肤表面有什么特点？',26:'猫身上哪种结构能帮助保暖？',46:'常见的水牛头顶有什么弯曲的坚硬结构？',51:'马脖子背面有什么特征？',56:'绵羊有什么能保暖的身体特征？',61:'兔子头上有什么帮助听声音的特征？',71:'工蜂靠什么在花丛间飞行？',76:'成年蝴蝶靠什么飞行？',96:'长尾猴身上哪种结构有助于保持平衡？',101:'老虎身上的花纹有什么特点？',109:'蓝鲸主要生活在哪里？',111:'成年蓝鲸的体型有什么特点？',114:'大多数海豚生活在哪里？',116:'海豚能学会新动作并合作捕食，说明它怎样？',117:'水里的河蟹主要靠什么呼吸？',126:'园蛛靠哪种本领捕捉飞虫？',136:'蝙蝠能飞，也用乳汁哺育幼崽，怎样概括最完整？',141:'企鹅有羽毛，能游泳却飞不起来，怎样概括最完整？',166:'赤狐的尾巴有什么显眼的特点？',167:'小草主要怎样从土里吸收水分？',171:'霸王龙和三角龙都属于哪一类动物？',178:'现存最高的陆地动物是什么？',181:'蝙蝠是唯一能主动拍翼持续飞行的哪类动物？',183:'变色龙能用哪种方式向同伴传递信号？',195:'许多蚂蚁靠什么发现同伴沿途留下的路线？',216:'苍耳果实外面的小钩怎样帮助传播种子？',225:'青蛙在田里能帮助人们减少哪类小动物？',226:'我国许多候鸟为什么在秋天南迁？',228:'下面哪组动物中，有些种类会在冬季进入休眠状态？',233:'蜂鸟吸花蜜时能怎样飞？',244:'许多成年萤火虫用闪光信号做什么？',247:'在合适的条件下，小鸡能从哪种受精的蛋里孵出来？',253:'为了减少飞沫传播，打喷嚏时可以用什么遮住口鼻？',255:'绿色叶片利用光能制造养分的过程叫什么？'};
+ const d=DATA.biology;
+ for(const q of d.questions){
+  if(q.retired||q.sameAs!=null||!q.explain?.startsWith('答案：'))continue;
+  const id=q.id.replace(/^biology-/,'');
+  if(!guide.has(id))continue;
+  const old=q.q;
+  q.explain=guide.get(id);
+  if(fix[id])q.q=fix[id];
+  if(id==='95')q.o=['四肢','只靠后腿','只靠耳朵','只靠嘴巴'];
+  if(id==='225')q.o=['害虫（如蚊子）','田里的水稻','岸边的青草','水中的浮萍'];
+  for(const c of d.cards)if(c.front===old){
+   c.front=q.q;c.back='答案：'+q.o[q.a]+'\n'+q.explain;
+   if(c.choices){c.choices=q.o.slice();c.answer=q.o[q.a]}
+  }
+ }
+}
+
+function geoNotes(DATA){
+  const notes={
+    1:"地球是绕太阳运行的行星。我们居住的陆地和周围的海洋都在地球表面。",
+    3:"长江从青藏高原一路向东流入东海，全长约6300千米，超过黄河。",
+    4:"海水里溶解着很多盐类，其中有食盐的主要成分氯化钠，所以带咸味。",
+    6:"地球两极稍扁，赤道附近略鼓。用球形的地球仪可以近似表现它的形状。",
+    7:"长城跨越许多地区，北京境内有八达岭、慕田峪等长城段。",
+    86:"八达岭位于北京市延庆区，在北京市中心的西北方向。",
+    87:"秦始皇陵兵马俑坑位于陕西省西安市临潼区。陶制士兵和战马排列成军阵。",
+    88:"紫禁城坐落在北京中轴线上，曾是明清两代的皇家宫殿。",
+    89:"苏堤和断桥都在浙江省杭州市的西湖景区。我国还有其他同名的湖。",
+    90:"东方明珠广播电视塔建在上海浦东的陆家嘴，隔黄浦江可以望见外滩。",
+    91:"黄山位于安徽省南部，奇松、怪石和云海是它的著名景观。",
+    92:"布达拉宫建在西藏自治区拉萨市的红山上。",
+    93:"埃菲尔铁塔坐落在巴黎的塞纳河畔。巴黎是法国的首都。",
+    94:"这座雕像位于美国纽约港的自由岛上，是法国送给美国的礼物。",
+    95:"胡夫金字塔位于埃及吉萨，靠近开罗。世界其他地方也有金字塔形建筑。",
+    96:"大本钟是英国伦敦议会大厦钟楼里大钟的昵称。伦敦是英国的首都。",
+    97:"悉尼是澳大利亚的海港城市，歌剧院的白色屋顶像一组扬起的船帆。",
+    100:"通常按上北下南、左西右东读图。有指向标时，要以指向标为准。",
+    101:"在常见的上北下南地图上，东北方向的轮廓常被想象成公鸡的头。这是帮助记忆的比喻。",
+    102:"地球表面约七成是海洋，约三成是陆地。把表面平均分成十份，海洋约占七份。",
+    103:"太平洋位于亚洲、大洋洲和美洲之间，面积比大西洋和印度洋都大。",
+    104:"比较山峰高度时，这里以海平面为起点。珠穆朗玛峰的海拔约8849米。",
+    105:"尼罗河从非洲腹地向北流，经埃及注入地中海。不同河源和测量方法会影响河长排名。",
+    107:"黄河全长约5500千米，在中国仅次于长江，最后注入渤海。",
+    108:"俄罗斯横跨欧洲和亚洲，面积超过1700万平方千米。这里比的是面积，与人口多少无关。",
+    111:"四大洋的分法包括太平洋、大西洋、印度洋和北冰洋。把南大洋单列时，也有五大洋的分法。",
+    112:"地球绕自己的轴转一圈大约需要24小时。我们通常用一天来表示这段时间。",
+    113:"地球绕太阳公转一圈约需365天多一点，这就是一年的由来。",
+    115:"阳光一次只能照亮地球的一半。地球自转，让同一地点轮流朝向和背向太阳。",
+    116:"赤道是纬度为0°的纬线，它以北是北半球，以南是南半球。",
+    118:"撒哈拉沙漠横跨非洲北部，大片地区炎热少雨。题目限定的是热带沙漠。",
+    120:"两条河的源头都在青藏高原上。长江发源于唐古拉山脉一带，黄河发源于巴颜喀拉山脉一带。",
+    122:"新疆维吾尔自治区位于我国西北部，陆地面积约占全国陆地面积的六分之一。",
+    124:"地图常用蓝色表示水域，有些图还用深浅表示水深。具体颜色要对照图例。",
+    128:"秦岭和淮河一线附近，南北两侧的冬季气温、降水和农作物都有明显差异。",
+    130:"野生北极熊主要在北冰洋周围活动，常在海冰上捕猎海豹。",
+    132:"野生大熊猫分布在中国四川、陕西和甘肃等地的山地竹林中，是中国特有的珍稀动物。",
+    133:"在非洲热带草原上，可以看到长颈鹿啃食树叶、象群活动和狮子捕猎。",
+    134:"骆驼宽大的脚掌让它不容易陷进沙里，驼峰储存的脂肪能在缺少食物时提供能量。",
+    135:"高空中的带电粒子与大气中的粒子碰撞，使大气发光。这种现象常出现在高纬度地区。",
+    136:"地下岩浆有时沿裂缝喷出地面，熔岩和火山灰等喷出物堆积起来，能形成火山。",
+    137:"地下岩层突然发生破裂或错动时，能量以波的形式传开，引起地面震动。",
+    138:"月球对地球不同部位的引力大小有差别，是形成潮汐的主要原因。太阳也会影响潮汐。",
+    140:"太阳能自己发光发热。月球虽然离我们更近，却是靠反射太阳光才显得明亮。",
+    141:"月球天然形成并绕地球运行。人类送上太空、绕地球运行的卫星叫人造卫星。",
+    142:"火星表面的尘土含有氧化铁，颜色像红褐色的铁锈，从远处看偏红。",
+    143:"木星是太阳系八颗行星中体积最大的一颗，直径大约是地球的11倍。",
+    146:"阳光斜着照射时，同样多的光分散到更大的面积上，每平方米得到的热量就少了。",
+    147:"亚马孙河流经南美洲赤道附近，那里全年高温多雨，适合茂密的热带雨林生长。",
+    149:"黄河流经黄土高原时会带走大量泥沙。细小的泥沙悬在水里，使河水看上去发黄。",
+    150:"青海湖位于青海省，是内陆湖。湖水蒸发时盐分留下，逐渐积累起来。",
+    151:"古埃及的国王称为法老。胡夫金字塔就是为法老胡夫修建的陵墓。",
+    152:"雕像位于美国纽约港。雕像的赠送国是法国，所在地是美国。",
+    153:"比萨是意大利的一座城市。当地钟塔因为地基不均匀沉降而逐渐倾斜。",
+    154:"从地中海南岸向南看，可以找到大片沙漠地带。撒哈拉就横跨非洲北部。",
+    155:"城墙阻挡进攻，关口控制通行，烽火台传递警报。这些设施共同组成古代防御体系。",
+    157:"常见分层设色地形图用绿色表示低地，用黄、棕等颜色表示较高地带。读图要查图例。",
+    158:"中国在亚洲东部，东边的黄海、东海等海域属于太平洋西部的边缘海。",
+    159:"南极多年积雪逐渐压实成冰，形成巨大的冰盖，大量淡水以固态储存在那里。",
+    160:"地球自西向东转动，偏东的地区通常先转到朝向太阳的一面。我国东西距离很远。",
+    161:"珠穆朗玛峰位于喜马拉雅山脉，处在中国和尼泊尔的边界上。山脉由许多山峰组成。",
+    162:"广西桂林的漓江两岸有许多形态各异的石灰岩山峰，形成山水相映的景色。",
+    163:"瞿塘峡、巫峡和西陵峡合称长江三峡，是长江流经山地形成的峡谷景观。",
+    164:"名称中的“京”指北京，“杭”指杭州。这条人工水道把南北多条天然河流连接起来。",
+    165:"泰山位于山东省，古称东岳，是五岳中的东岳。这里的“首”指传统地位。",
+    166:"内蒙古自治区东西跨度大，呼伦贝尔、锡林郭勒等著名草原都在那里。",
+    168:"新疆吐鲁番盆地夏季炎热，日照充足。当地的葡萄沟以出产葡萄闻名。",
+    169:"台湾岛位于我国东南沿海，隔台湾海峡与福建相望，面积大于海南岛。",
+    170:"哈尔滨冬季气温低，冰雕和雪雕能保存较久，是举办冰雪节的有利条件。",
+    171:"海南岛位于我国南部的热带地区，隔琼州海峡与雷州半岛相望，海岸常见椰林。",
+    172:"格陵兰岛位于北美洲东北部。澳大利亚虽然面积更大，但在地理上归为大陆。",
+    173:"死海是一个内陆咸水湖。盐分多使湖水密度较大，同样体积的水能提供更大的浮力。",
+    174:"“绿肺”是一个比喻。大片森林能通过光合作用吸收二氧化碳，也参与调节气候。",
+    176:"海南省四面环海。山西、陕西和宁夏都在内陆，没有海岸线。",
+    177:"海洋约占地球表面积的71%，陆地约占29%，海洋面积超过陆地的两倍。",
+    178:"地壳像薄薄的外壳，往里是厚厚的地幔，再往地球中心走就是地核。",
+    179:"指南针帮助辨别方向，经纬线像地图上的坐标网，能帮助我们找到具体位置。",
+    180:"把地球仪从西向东转，东边的地方会先转到光照下。比较日出还要考虑纬度和季节。",
+    181:"沙漠中有泉水、河水或地下水补给的地方，植物能生长，形成一片片绿洲。",
+    182:"水稻生长需要较高温度和充足水分，南方许多地区的热量和降水能满足这些条件。",
+    183:"小麦磨成面粉后能做面条、馒头和饺子皮。我国北方许多地区种植小麦。",
+    184:"例如比例尺为1∶100000时，图上1厘米代表实地100000厘米，也就是1千米。",
+    185:"同一幅图中，相邻等高线的高度差相同。线越密，走较短的水平距离就要升高同样多。",
+    186:"香港和澳门都是我国的特别行政区，分别位于珠江口的东侧和西侧。",
+    187:"塔里木盆地位于新疆，天山以南、昆仑山以北，盆地中有塔克拉玛干沙漠。",
+    188:"水从高处往低处流。我国地势总体西高东低，所以长江、黄河等大河总体向东流。",
+    189:"台风从海洋上带来大量水汽，湿空气上升冷却，常形成强降雨。",
+    190:"北京夏季炎热多雨、冬季寒冷干燥，春秋也有明显的季节变化。",
+    191:"河流和湖泊相互连通，船只能沿水道运送货物，适合发展水路运输。"
+  };
+  const stems={
+    7:"下面哪处古代防御工程有一部分位于北京？",
+    88:"明清两代的紫禁城，也就是今天的故宫博物院，在哪座城市？",
+    89:"有苏堤、断桥的西湖位于哪座城市？",
+    95:"胡夫金字塔位于哪个国家？",
+    102:"地球表面，水域和陆地哪一类占的面积更大？",
+    104:"以海拔比较，世界上最高的山峰是？",
+    105:"流经埃及、向北注入地中海的大河是？",
+    111:"把南极洲周围的海域分别归入太平洋、大西洋、印度洋时，全球分为几大洋？",
+    112:"地球自转一圈大约需要多长时间？",
+    122:"我国陆地面积最大的省级行政区是？",
+    124:"常见的世界地形图通常用什么颜色表示海洋？",
+    151:"古埃及的胡夫金字塔是为哪类人物建造的陵墓？",
+    157:"常见分层设色地形图中，表示高山的颜色通常是哪一种？",
+    165:"位于山东、被称为“五岳之首”的是哪座山？",
+    166:"呼伦贝尔大草原位于我国哪个自治区？",
+    171:"以椰林、海滩闻名，隔琼州海峡与广东相望的省份是？",
+    176:"以下哪个省区有天然海岸线？",
+    177:"比较地球表面的实际面积，海洋占的面积比陆地怎样？",
+    180:"春分前后，同一纬度上东边比西边先迎来日出，主要是因为地球怎样转动？",
+    185:"在同一幅等高距相同的地形图上，等高线越密集，坡度越怎样？"
+  };
+  for(const q of DATA.geography.questions){
+    const key=q.id.replace(/^geography-/,"");
+    if(!q.retired&&q.sameAs==null&&q.explain?.startsWith("答案：")&&notes[key]){
+      if(stems[key])q.q=stems[key];
+      q.explain=notes[key];
+    }
+  }
+}
+
+runStartupStep("quality",qualityPass);
+function prepareLessons(){
+  for(const [key,{cards,questions:all}] of Object.entries(DATA)){
+    const questions=all.filter(q=>!q.retired&&q.sameAs==null);
+    const used=new Set(cards.map(c=>c.sourceQ).filter(Boolean));
+    const byTitle=new Map(questions.map(q=>[q.q,q]));
+    function example(q){
+      used.add(q.id);
+      const answer=q.o[q.a];
+      const why=/^正确答案是/.test(q.explain)?"":q.explain;
+      return {fromGrade:q.gradeMin,front:[q.text,q.q].filter(Boolean).join("\n\n"),back:"答案："+answer+(why?"\n"+why:""),tag:"小挑战",lv:q.lv,choices:shuffleQuestionOptions(q).o,answer};
+    }
+    for(let i=0;i<cards.length;i++){
+      const c=cards[i];
+      if(c.word==="逆推法"){
+        cards[i]={front:"一个数加上 3 等于 10，这个数是多少？",tag:"逆推法",lv:1,choices:["3","7","13"],answer:"7",back:"这个数是 7。\n倒着算：10 − 3 = 7。\n验算：7 + 3 = 10。"};
+      }else if(c.word==="倒着想"){
+        cards[i]={front:"小猫吃掉了 3 条鱼，妈妈又送来 5 条。现在有 10 条鱼，原来有几条？",tag:"🐱 倒着想",lv:1,choices:["5 条","8 条","12 条"],answer:"8 条",back:"原来有 8 条鱼。\n第一步：先把妈妈送的 5 条拿回去，10 − 5 = 5。\n第二步：再把吃掉的 3 条补回来，5 + 3 = 8。\n验算：8 − 3 + 5 = 10，正好！"};
+      }else if(c.tag==="课程路线"||/前置知识：/.test(c.back)||/下面哪|下列|以下哪/.test(c.front)||/读一读$/.test(c.front)){
+        const q=byTitle.get(c.front)||questions.find(q=>q.text===c.back&&q.text&&!used.has(q.id))||
+          questions.find(q=>!used.has(q.id)&&q.lv===c.lv&&(q.tag===c.tag||q.unit===c.tag))||
+          questions.find(q=>!used.has(q.id)&&q.lv===c.lv)||questions.find(q=>!used.has(q.id));
+        if(q)cards[i]=example(q);
+      }else if(c.word&&!(key==="english"&&/^[a-z]/i.test(c.word))&&!(key==="idiom"&&i>5)){
+        cards[i]={front:c.word,back:c.mean,tag:"方法小课堂",lv:c.lv||1};
+      }
+    }
+    if(["history","olympiad"].includes(key)){
+      for(const q of questions)if(!used.has(q.id))cards.push(example(q));
+    }
+  }
+}
+function pickPractice(i){
+  const c=learnCards[learnIdx];
+  if(learnRevealed||!c?.choices)return;
+  const hit=c.choices[i]===c.answer;
+  learnRevealed=true;renderLearn();
+  const note=document.getElementById("practiceNote");
+  note.textContent=hit?"⭐ 答对啦！说说你是怎么想的？":"你选了「"+c.choices[i]+"」。一起看看原因吧！";
+}
+
+runStartupStep("practice-cards",prepareLessons);runStartupStep("card-scope",gradeCards);
 window.XUEBA_RUNTIME_STATUS={ready:window.XUEBA_STARTUP_ERRORS.length===0,errors:window.XUEBA_STARTUP_ERRORS,counts:Object.fromEntries(Object.entries(DATA).map(([key,value])=>[key,value.questions?.length||0]))};
 function initApp(){
-  if(new URLSearchParams(location.search).get("admin")==="1"){
-    go("adminScreen");
-    return;
-  }
+
   initAuth().then(async()=>{
     if(currentParent){
       await renderChildScreen();

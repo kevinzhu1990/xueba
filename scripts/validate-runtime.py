@@ -1,0 +1,72 @@
+"""Run from the repo with python3 scripts/validate-runtime.py [published_url]."""
+from pathlib import Path
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from functools import partial
+from threading import Thread
+import re,sys
+from playwright.sync_api import sync_playwright
+root=Path(__file__).resolve().parents[1]
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self,*args):pass
+ThreadingHTTPServer.request_queue_size=64
+http=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root)))
+Thread(target=http.serve_forever,daemon=True).start()
+url=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:%s/'%http.server_port
+for path in ['index.html','adaptive-engine.js','english/index.html','english/whale.webp','responsive.css']:
+    assert (root/path).read_bytes()==(root/'aliyun-function/public'/path).read_bytes(),path
+for path in set(re.findall(r'media/[a-f0-9/]+\.(?:webp|mp3)',(root/'english/index.html').read_text())):
+    assert (root/'english'/path).read_bytes()==(root/'aliyun-function/public/english'/path).read_bytes(),path
+with sync_playwright() as pw:
+    b=pw.chromium.launch(channel="chrome")
+    t=b.new_page(viewport=dict(width=375,height=812))
+    errors=[]
+    t.on("pageerror",lambda e:errors.append(str(e)))
+    t.goto(url,timeout=90000)
+    t.click('.auth-card .sun')
+    print(t.evaluate(r"""()=>{
+      const must=(v,msg)=>{if(!v)throw Error(msg)};
+      must(XUEBA_RUNTIME_STATUS.ready&&Object.keys(DATA).length===12,'bootstrap');
+      let all=0,active=0,oral=0,seen=new Set(),cards=0;
+      for(const [k,d] of Object.entries(DATA)){
+        const unique=new Set();
+        for(const q of d.questions){
+          all++;must(q.q&&q.id&&!seen.has(q.id)&&q.o.length===4&&q.o.every(x=>String(x).trim())&&new Set(q.o).size===4&&Number.isInteger(q.a)&&q.o[q.a],q.id);
+          seen.add(q.id);
+          const z=shuffleQuestionOptions(q);must(z.o[z.a]===q.o[q.a],q.id);
+          if(q.retired==='口算专项')oral++;
+          if(q.retired||q.sameAs!=null)continue;
+          const key=JSON.stringify([tidy(q.text),tidy(q.q)]);
+          must(!unique.has(key),q.id+' duplicate');unique.add(key);
+          must(q.gradeMin>=0&&q.gradeMin<=7&&q.explain&&!/^正确答案是|^答案：|NaN|undefined/.test(q.explain),q.id+' reason');
+          must(!/单词 .*的第一个字母是|亡命之徒/.test(q.q),q.id);
+          if(q.gradeMin<=6)active++;
+        }
+        for(const c of d.cards){
+          cards++;must((c.word&&c.mean||c.front&&c.back)&&!String(c.back).includes('前置知识：')&&(!c.choices||c.choices.includes(c.answer)),k+' card');
+        }
+      }
+      must(all>=4414&&active>2000&&oral>400&&cards>1300,'missing bank');
+      must(DATA.geography.questions.find(q=>q.id==="geography-119").o[DATA.geography.questions.find(q=>q.id==="geography-119").a]==='巴西高原','plateau');
+      for(let grade=1;grade<=6;grade++){
+        store.grade=grade;
+        for(const [k,d] of Object.entries(DATA)){
+          curSubject=k;const items=unmasteredItems(k,'all');
+          must(items.every(x=>x.q.gradeMin<=grade&&!x.q.retired&&x.q.sameAs==null)&&visibleLearnCards(d.cards).every(c=>c.minSchool<=grade),k+grade);
+        }
+      }
+      store.grade=1;curSubject='math';beginLearnSession(DATA.math.cards,'sample');
+      for(let i=0;i<12;i++)document.getElementById('learnNext').click();
+      must(recallRound.length===6&&learnDeck.every(x=>recallRound.includes(x)),'learning loop');
+      topicPractice('口算专项');must(testQueue.length>0&&testQueue.every(x=>x.q.retired==='口算专项'&&x.q.gradeMin===1),'oral');
+      document.querySelectorAll('#qOptions button').forEach(btn=>{if(!answered&&btn.textContent!==correctText(testQueue[0].i))btn.click()});
+      must(answered&&!autoNextTimeout,'wrong timer');
+      const record={},q={id:'practice',tag:'example',practiceType:'application',type:'single-choice'};
+      let r;for(let n=0;n<6;n++)r=XUEBA_ADAPTIVE.updateMastery(record,'math',{...q,practiceType:n%2?'recall':'application'},true);
+      must(r.masteryLevel===4,'mastery');
+      return {all,active,oral,cards}
+    }"""))
+    t.wait_for_timeout(3250)
+    assert t.evaluate("answered&&testIdx===0")
+    assert not errors,errors
+    b.close()
+http.shutdown()
