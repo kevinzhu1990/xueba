@@ -2,18 +2,45 @@
   const B=window.XUEBA_QUESTION_BANK,out=[];
   const add=(id,unit,tag,level,q,options,a,ex,extra)=>out.push(B.make("english",`v2-english-${id}`,4,unit,tag,level,"single",q,options,a,ex,{courseType:"core",...extra}));
   const four=(a,b,c,d)=>[a,b,c,d];
+  const meaningChoices={
+    apple:"香蕉 梨子 葡萄",book:"尺子 书包 铅笔",school:"公园 商店 医院",family:"朋友 同学 老师",sunny:"多云的 下雨的 有风的",run:"跳 走 游泳",happy:"伤心的 生气的 累的",water:"牛奶 果汁 茶",friend:"父亲 兄弟 老师",teacher:"医生 农民 厨师",cat:"狗 兔子 老虎",dog:"猪 熊 鸭子",red:"蓝色的 黄色的 绿色的",big:"小的 长的 短的",small:"大的 高的 长的",eat:"喝 闻 看",drink:"吃 唱 跑",house:"花园 街道 书桌",mother:"爸爸 姐姐 奶奶",one:"二 三 四"
+  };
+  const oppositeChoices={sad:"glad hungry tired",small:"round tall heavy",cold:"warm dry wet",slow:"quick long high",new:"thin thick heavy",closed:"wide tall clean",down:"left right near",short:"high thin strong",night:"morning noon afternoon",difficult:"simple useful clear"};
+  // 原中译英与基础词卡重复，改为带中文线索的短句，保留题号与目标词。
+  const scenes={
+    apple:["I eat an ___.","我吃一个苹果。","egg orange ice-cream"],
+    book:["I read a ___.","我读一本书。","story letter poem"],
+    school:["I go to ___.","我去上学。","bed work sleep"],
+    family:["This is my ___.","这是我的家人。","friend class team"],
+    sunny:["It is ___ today.","今天阳光明媚。","rainy windy cloudy"],
+    run:["I can ___ fast.","我能跑得很快。","swim read write"],
+    happy:["I feel ___.","我很开心。","sad tired cold"],
+    water:["I drink ___.","我喝水。","milk juice tea"],
+    friend:["This is my ___.","这是我的朋友。","sister brother teacher"],
+    teacher:["This is my ___.","这是我的老师。","mother father friend"],
+    cat:["I see a ___.","我看见一只猫。","dog pig duck"],
+    dog:["I see a ___.","我看见一只狗。","cat rabbit bird"],
+    red:["My bag is ___.","我的书包是红色的。","blue yellow green"],
+    big:["The box is ___.","这个箱子很大。","small red new"],
+    eat:["I ___ rice.","我吃米饭。","cook like buy"]
+  };
+  const examples=["I eat an apple. 我吃一个苹果。","Open your book. 打开你的书。","We walk to school. 我们步行去学校。","I love my family. 我爱我的家人。","It is sunny today. 今天天气晴朗。","I run every day. 我每天跑步。","I am happy. 我很开心。","Drink some water. 喝点水。","She is my friend. 她是我的朋友。","He is our teacher. 他是我们的老师。","The cat likes fish. 这只猫喜欢鱼。","The dog can swim. 这只狗会游泳。","My hat is red. 我的帽子是红色的。","It is a big box. 这是个大箱子。","I have a small bag. 我有一个小包。","We eat rice. 我们吃米饭。","I drink milk. 我喝牛奶。","This is my house. 这是我的房子。","My mother is here. 我妈妈在这里。","I have one pen. 我有一支钢笔。"];
   const meanings=[
     ["apple","苹果"],["book","书"],["school","学校"],["family","家庭"],["sunny","晴朗的"],["run","跑"],["happy","开心的"],["water","水"],["friend","朋友"],["teacher","老师"],
     ["cat","猫"],["dog","狗"],["red","红色的"],["big","大的"],["small","小的"],["eat","吃"],["drink","喝"],["house","房子"],["mother","妈妈"],["one","一"]
   ];
-  meanings.forEach(([w,cn],i)=>add(`meaning-${i+1}`,"基础词汇","词义",2,`What does “${w}” mean?`,four(cn,"桌子","蓝色","跳舞"),cn,`${w} 的意思是“${cn}”。`));
+  meanings.forEach(([w,cn],i)=>add(`meaning-${i+1}`,"基础词汇","词义",2,`What does “${w}” mean?`,[cn,...meaningChoices[w].split(" ")],cn,`${w} 的意思是“${cn}”。${examples[i]}`));
   const translations=[["苹果","apple"],["书","book"],["学校","school"],["家庭","family"],["晴朗的","sunny"],["跑","run"],["开心的","happy"],["水","water"],["朋友","friend"],["老师","teacher"],["猫","cat"],["狗","dog"],["红色的","red"],["大的","big"],["吃","eat"]];
-  translations.forEach(([cn,en],i)=>add(`translate-${i+1}`,"基础词汇","中译英",2,`“${cn}”用英语怎么说？`,four(en,"desk","green","dance"),en,`“${cn}”对应的英语单词是 ${en}。`));
+  translations.forEach(([,en],i)=>{
+    const [line,zh,other]=scenes[en];
+    add(`translate-${i+1}`,"基础词汇","选词填空",2,zh+" 选词填空："+line,[en,...other.split(" ")],en,line.replace("___",en)+" "+zh);
+  });
   const spellings=[["teacher","techer","teachar","teatcher"],["school","schol","scool","schoole"],["family","famly","familiy","famely"],["friend","freind","frend","friand"],["happy","hapy","happie","happey"],["water","watter","wator","weter"],["apple","aple","appel","appll"],["house","hause","hous","howse"],["mother","mather","mothar","moter"],["schoolbag","shoolbag","schoolbeg","scoolbag"],["morning","mornning","morining","mornig"],["yellow","yallow","yelllow","yelow"],["orange","orenge","orrange","orengee"],["window","windoe","windo","windaw"],["garden","gardan","gardin","gorden"]];
   const spellingClues=["老师","学校","家庭","朋友","开心的","水","苹果","房子","妈妈","书包","早晨","黄色的","橙子","窗户","花园"];
   spellings.forEach(([ans,...wrong],i)=>add(`spelling-${i+1}`,"基础词汇","拼写",2,`“${spellingClues[i]}”对应的英文单词，哪种拼写正确？`,four(ans,...wrong),ans,`“${spellingClues[i]}”对应 ${ans}，注意字母的顺序。`));
   const opposites=[["happy","sad"],["big","small"],["hot","cold"],["fast","slow"],["old","new"],["open","closed"],["up","down"],["tall","short"],["day","night"],["easy","difficult"]];
-  opposites.forEach(([w,ans],i)=>add(`opposite-${i+1}`,"基础词汇","反义词",3,w==="old"?'What is the opposite of “old” when describing a book?':`What is the opposite of “${w}”?`,four(ans,"apple","teacher","water"),ans,`这里“${w}”的反义词是“${ans}”。`));
+  const contrasts=["开心和难过","大和小","热和冷","快和慢","旧和新。形容年龄时，old 和 young 相对","开着和关着","向上和向下","高和矮","白天和夜晚","容易和困难"];
+  opposites.forEach(([w,ans],i)=>add(`opposite-${i+1}`,"基础词汇","反义词",3,w==="old"?'What is the opposite of “old” when describing a book?':`What is the opposite of “${w}”?`,[ans,...oppositeChoices[ans].split(" ")],ans,`${w} 和 ${ans} 在这里分别表示${contrasts[i]}。`));
   const sentences=[["I am happy.","I happy am.","I am happily.","Am I happy."],["This is a book.","This are a book.","This is book.","These is a book."],["I have an apple.","I has an apple.","I have a apple.","I am an apple."],["She is my teacher.","She are my teacher.","She my teacher is.","She is teacher my."],["They play football.","They plays football.","They playing football.","They is play football."],["He likes milk.","He like milk.","He liking milk.","He is like milk."],["We are students.","We is students.","We am students.","We students are."],["There is a cat.","There are a cat.","There is cat.","There be a cat."],["Can you swim?","Can you swims?","Do you can swim?","Can swim you?"],["My name is Amy.","My name are Amy.","My name Amy is.","I name is Amy."],["The dogs are big.","The dogs is big.","The dog are big.","The dogs big are."],["She can dance.","She can dances.","She cans dance.","She is can dance."],["It is sunny.","It are sunny.","It sunny is.","It is sun."],["I like red apples.","I likes red apples.","I like reds apples.","I am like red apples."],["Open your book.","Opens your book.","Open you book.","Opening your book."]];
   const sentenceClues=["我很开心","这是一本书","我有一个苹果","她是我的老师","他们踢足球","他喜欢牛奶","我们是学生","那里有一只猫","你会游泳吗","我的名字是艾米","这些狗很大","她会跳舞","天气晴朗","我喜欢红苹果","打开你的书"];
   sentences.forEach(([ans,...wrong],i)=>add(`sentence-${i+1}`,"句型","句型判断",3,`哪句英语正确表达“${sentenceClues[i]}”？`,four(ans,...wrong),ans,`正确句子是 ${ans} 注意主语、动词和名词的搭配。`));

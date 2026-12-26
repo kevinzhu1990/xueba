@@ -464,7 +464,7 @@ body:has(#islandWindow[open]){overflow:hidden}
 <script src="data/questions/math-extra-v2.js?v=question-bank-20260925"></script>
 <script src="data/questions/olympiad-extra-v2.js?v=question-bank-20260925"></script>
 <script src="data/questions/reading.js?v=question-bank-20260925"></script>
-<script src="data/questions/english.js?v=question-bank-20260925"></script>
+<script src="data/questions/english.js?v=choice-context-1"></script>
 <script src="data/questions/physics.js?v=question-bank-20260925"></script>
 <script src="data/questions/chemistry.js?v=question-bank-20260925"></script>
 <script src="data/questions/biology.js?v=question-bank-20260925"></script>
@@ -4090,32 +4090,6 @@ function languageReview(DATA){
     Object.assign(q,changes);
     log.push({id:q.id,old,reason});
   }
-  // 原中译英与基础词卡重复，改为带中文线索的短句，保留题号与目标词。
-  const scenes={
-    apple:["I eat an ___.","我吃一个苹果。","egg orange ice-cream"],
-    book:["I read a ___.","我读一本书。","story letter poem"],
-    school:["I go to ___.","我去上学。","bed work sleep"],
-    family:["This is my ___.","这是我的家人。","friend class team"],
-    sunny:["It is ___ today.","今天阳光明媚。","rainy windy cloudy"],
-    run:["I can ___ fast.","我能跑得很快。","swim read write"],
-    happy:["I feel ___.","我很开心。","sad tired cold"],
-    water:["I drink ___.","我喝水。","milk juice tea"],
-    friend:["This is my ___.","这是我的朋友。","sister brother teacher"],
-    teacher:["This is my ___.","这是我的老师。","mother father friend"],
-    cat:["I see a ___.","我看见一只猫。","dog pig duck"],
-    dog:["I see a ___.","我看见一只狗。","cat rabbit bird"],
-    red:["My bag is ___.","我的书包是红色的。","blue yellow green"],
-    big:["The box is ___.","这个箱子很大。","small red new"],
-    eat:["I ___ rice.","我吃米饭。","cook like buy"]
-  };
-  for(const q of DATA.english.questions){
-    const word=q.o[q.a],s=scenes[word];
-    if(/^v2-english-translate-/.test(q.id)&&s&&q.q.endsWith("用英语怎么说？")){
-      const [line,zh,other]=s;
-      const o=other.split(" ");o.splice(q.a,0,word);
-      revise(q,{q:zh+" 选词填空："+line,o,explain:line.replace("___",word)+" "+zh},"用双语语境区分重复翻译题，干扰项改为同类词");
-    }
-  }
   // 同一成语的第3和第9题原本逐字复用整组选项和答案。
   const examples={
     专心致志:"小安盯着棋盘思考下一步，连窗外的鸟叫都没听到。",
@@ -4505,10 +4479,6 @@ function qualityLanguages(DATA){
     if(opts.length!==4||new Set(opts).size!==4)throw Error("选项错误 "+q.id);
     q.o=opts;
   }
-  const meanings={
-    apple:"香蕉 梨子 葡萄",book:"尺子 书包 铅笔",school:"公园 商店 医院",family:"朋友 同学 老师",sunny:"多云的 下雨的 有风的",run:"跳 走 游泳",happy:"伤心的 生气的 累的",water:"牛奶 果汁 茶",friend:"父亲 兄弟 老师",teacher:"医生 农民 厨师",cat:"狗 兔子 老虎",dog:"猪 熊 鸭子",red:"蓝色的 黄色的 绿色的",big:"小的 长的 短的",small:"大的 高的 长的",eat:"喝 闻 看",drink:"吃 唱 跑",house:"花园 街道 书桌",mother:"爸爸 姐姐 奶奶",one:"二 三 四"
-  };
-  const opposites={sad:"glad hungry tired",small:"round tall heavy",cold:"warm dry wet",slow:"quick long high",new:"thin thick heavy",closed:"wide tall clean",down:"left right near",short:"high thin strong",night:"morning noon afternoon",difficult:"simple useful clear"};
   const words=new Map(DATA.english.cards.filter(c=>c.emoji).map(c=>[c.word,c.mean.split("\n")[0].replace(/^\S+\s+/,"")]));
   const used=new Set();
   for(const q of DATA.english.questions){
@@ -4526,11 +4496,7 @@ function qualityLanguages(DATA){
       q.explain="填入 "+letter+"，完整单词是 "+w+"（"+zh+"）。";
       q.gradeMin=2;
     }
-    const meaning=q.q.match(/^What does “([a-z]+)” mean/);
-    if(meaning&&meanings[meaning[1]])options(q,meanings[meaning[1]].split(" "));
-    if(q.q.startsWith("What is the opposite")&&opposites[a]){
-      options(q,opposites[a].split(" "));q.gradeMin=4;
-    }
+    if(q.id.startsWith("v2-english-opposite-"))q.gradeMin=4;
     if(q.id.startsWith("v2-english-reading-"))q.gradeMin=4;
     if(q.id.startsWith("v2-english-fill-"))q.gradeMin=4;
     if(q.q.includes("___")&&/\b(does|has|likes|plays|goes|gets|reads)\b/i.test(q.o.join(" ")))q.gradeMin=4;
