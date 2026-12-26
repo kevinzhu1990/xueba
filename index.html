@@ -2978,7 +2978,7 @@ function renderEnCats(){
   }
 }
 function learnEn(cat){
-  beginLearnSession((cat==="all")? DATA.english.cards : DATA.english.cards.filter(c=>c.say===cat), cat);
+  beginLearnSession((cat==="all")? DATA.english.cards : DATA.english.cards.filter(c=>c.say===cat||c.alsoIn===cat), cat);
 }
 function learnBack(){window.speechSynthesis?.cancel(); go(curSubject==="english"? "enCatScreen":"modeScreen"); }
 
@@ -4264,7 +4264,8 @@ function gradeCards(){
  for(const [k,d] of Object.entries(DATA)){
    const seen=new Set(),map=new Map(d.questions.map(q=>[tidy(q.q),q]));
    d.cards=d.cards.filter(c=>{
-     const key=tidy(c.front||c.word);
+     const key=tidy(c.front||c.word)+(["orange","star"].includes(c.word)?"|"+c.say:"");
+     if(k==="english"&&["swim","run"].includes(c.word))c.alsoIn="玩具运动";
      if(seen.has(key))return false;
      seen.add(key);
      const q=map.get(key);
@@ -4303,7 +4304,7 @@ function variedQueue(s,pool,n){
    if(b===buckets[3]){shuffle(randomized);if(schoolLimit()!=null)randomized.sort((a,b)=>b.q.gradeMin-a.q.gradeMin);}
    for(const x of randomized){
      const q=x.q,theme=q.text||q.q.replace(/[0-9０-９]+/g,'#');
-     const key=s==='english'?(q.q.match(/[a-z]+/i)?.[0]||q.o[q.a]).toLowerCase():s==="comprehensive"?q.q.split("（").pop():s==="idiom"&&q.tag?.length===4&&!/成语|词语/.test(q.tag)?q.tag:theme;
+     const key=s==='english'?((q.q.includes("选词填空")?null:q.q.match(/[a-z]+/i)?.[0])||q.o[q.a]).toLowerCase():s==="comprehensive"?q.q.split("（").pop():s==="idiom"&&q.tag?.length===4&&!/成语|词语/.test(q.tag)?q.tag:theme;
      if(seen.has(key))later.push(x);else{out.push(x);seen.add(key)}
      if(out.length>=n)return out;
    }
@@ -4325,7 +4326,7 @@ function voyageHome(){
  const {n,stage,night,cycle,pet}=voyageState(),[title,line,icon]=voyageStops[stage];
  const a=document.getElementById('voyage');
  a.innerHTML=`<div class="seascape ${night?'night':''} ${stage===0?'mist':''}">
- <div class="surf"></div><button class="whalepal" style="max-width:27%;line-height:1;font-size:clamp(42px,${n>=18?19:n>=9?17:n>=3?15:13}vw,78px)" aria-label="和${pet}互动" onclick="whaleTap(this)"><span>${n>=18?"👑":n>=9?"✨":""}🐳</span></button>
+ <div class="surf"></div><button class="whalepal" style="max-width:27%;line-height:1;font-size:clamp(42px,${n>=18?19:n>=9?17:n>=3?15:13}vw,78px)" aria-label="和${pet}互动" onclick="whaleTap(this)"><span>🐳</span><small aria-hidden="true" style="position:absolute;right:0;top:-13px;font-size:20px">${n>=18?"👑":n>=9?"✨":""}</small></button>
  <div class="voytext"><small>航程 ${cycle} · 第 ${stage+1} 站　${'★'.repeat(n%3)+'☆'.repeat(3-n%3)}</small>
  <h2>${title} ${icon}</h2><div id="whaleLine" aria-live="polite">${line}</div></div></div>
  <div class="voyfoot"><strong>${pet}</strong> · 首次答对 ${3-n%3} 题，${stage===2?'开启下一段航程':'到达下一站'}</div>
@@ -4333,7 +4334,7 @@ function voyageHome(){
 }
 function whaleTap(b){b=b.firstElementChild;
  const {stage,pet,n}=voyageState();
- b.textContent=b.textContent.endsWith("🐳")?"🐋":(n>=18?"👑":n>=9?"✨":"")+"🐳";
+ b.textContent=b.textContent==="🐳"?"🐋":"🐳";
  document.getElementById('whaleLine').textContent=[pet+' 喷了一朵水花！再摸摸我吧。','藏宝图上有一弯月亮，去看实景吧！','我会守着宝箱，陪你一起解题！'][stage];
  if(b.textContent.endsWith("🐳"))document.getElementById('whaleLine').textContent=voyageStops[stage][1];
 }
@@ -4355,7 +4356,7 @@ const fieldData=[
 function fieldTrip(i){
  const [file,name,credit,q,o]=fieldData[i];
  const box=document.getElementById("field");
- box.innerHTML=`<div class="topbar"><button class="profile-chip" onclick="go('home')">← 回港</button><b>太空观察站 · ${i+1} / 2</b></div>
+ box.innerHTML=`<div class="topbar" style="display:flex;justify-content:space-between;align-items:center"><button class="profile-chip" onclick="go('home')">← 回港</button><b>太空观察站 · ${i+1} / 2</b></div>
  <article class="card flashcard"><h2>${name}</h2><img style="width:100%;max-width:425px;border-radius:22px" src="field/${file}.webp" alt="${name}实拍照片">
  <p><small>摄影 <a href="https://commons.wikimedia.org/wiki/File:${file}.jpg" rel="noopener" target="_blank">${credit}</a> · 已缩放转码 ${i?'<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>':''}</small></p>
  <p class="fc-q">${q}</p><div class="tryGrid">${o.map((v,j)=>`<button onclick="fieldAnswer(${i},${j})">${v}</button>`).join("")}</div>
