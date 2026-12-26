@@ -3099,11 +3099,11 @@ if('speechSynthesis' in window){
   pickVoices();
   speechSynthesis.onvoiceschanged = pickVoices;   // 语音异步加载完成后再挑一次
 }
-function speak(txt, lang){
+function speak(txt, lang, append=false){
   if(!store.sound) return;                 // 声音总开关关闭时不朗读
   if(!('speechSynthesis' in window)) return;
   if(!usVoice && !zhVoice && !hkVoice) pickVoices();
-  if(lang==="zh-CN")txt=txt.replace(/−/g,"减").replace(/÷/g,"除以").replace(/×/g,"乘以").replace(/=/g,"等于");
+  if(lang==="zh-CN")txt=txt.replace(/[+＋]/g,"加").replace(/−/g,"减").replace(/÷/g,"除以").replace(/×/g,"乘以").replace(/=/g,"等于");
   const u = new SpeechSynthesisUtterance(txt);
   if(lang==="zh-HK"){
     if(!hkVoice) return;                     // 没有粤语语音时不能用普通话冒充
@@ -3118,7 +3118,8 @@ function speak(txt, lang){
     u.rate = .9;
   }
   u.pitch = 1;
-  speechSynthesis.cancel(); speechSynthesis.speak(u);
+  if(!append)speechSynthesis.cancel();
+  speechSynthesis.speak(u);
 }
 // 朗读当前学习卡片
 function speakCard(){
@@ -3126,7 +3127,11 @@ function speakCard(){
   if(curSubject==="cantonese"){
     speak(c.cantonese,"zh-HK");
   } else if(c.front!==undefined){
-    speak(learnRevealed ? c.back : c.front,"zh-CN");
+    const text=learnRevealed ? c.back : c.front;
+    if(curSubject==="english"){
+      const parts=text.split(/([a-zA-Z]+(?:['’ -][a-zA-Z]+)*)/).filter(part=>/[a-zA-Z0-9一-龥]/.test(part));
+      parts.forEach((part,i)=>speak(part,/^[A-Za-z]/.test(part)?"en-US":"zh-CN",i>0));
+    }else speak(text,"zh-CN");
   } else if(curSubject==="english" && /^[a-zA-Z]/.test(c.word)){
     speak(c.word, "en-US");          // 英语单词
   } else {
