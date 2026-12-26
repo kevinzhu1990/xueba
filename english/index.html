@@ -2931,12 +2931,12 @@ function emptyPets(){
  const eight=()=>Array(8).fill(0);
  return {earned:[],fed:eight(),hat:eight(),badges:eight(),room:[0,0]};
 }
-function pantry(p){return 1+p.earned.length-p.fed.reduce((a,b)=>a+b,0)}
+function pantry(p){return 1+p.earned.length+(p.schoolBonus||0)-p.fed.reduce((a,b)=>a+b,0)}
 function unlocked(p,n){return Math.max(...p.fed)>=petNeeds[n]}
 function validPets(p){
  const int=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
  const vec=(v,max,len=8)=>Array.isArray(v)&&v.length===len&&v.every(n=>int(n,max));
- return p&&Object.keys(p).sort().join(' ')==='badges earned fed hat room'&&
+ return p&&(!Object.hasOwn(p,'schoolBonus')||int(p.schoolBonus,1000000))&&Object.keys(p).filter(k=>k!=='schoolBonus').sort().join(' ')==='badges earned fed hat room'&&
   Array.isArray(p.earned)&&p.earned.length<=ITEM_COUNT&&p.earned.every(n=>int(n,ITEM_COUNT-1))&&new Set(p.earned).size===p.earned.length&&
   vec(p.fed,10)&&pantry(p)>=0&&vec(p.hat,3)&&vec(p.badges,3)&&vec(p.room,9,2)&&
   p.room.every((n,i)=>!n||(i?n>=7:n>=4&&n<=6))&&[...p.hat,...p.room].every(n=>!n||unlocked(p,n-1));
@@ -2956,6 +2956,7 @@ function withHistory(p,data){
 function combinePets(base,mine,theirs){
  const a=base||emptyPets(), l=mine||emptyPets(), r=theirs||emptyPets(), p=emptyPets();
  p.earned=[...new Set([...r.earned,...l.earned])].sort((a,b)=>a-b);
+ if(l.schoolBonus||r.schoolBonus)p.schoolBonus=Math.max(l.schoolBonus||0,r.schoolBonus||0);
  p.fed=r.fed.slice();
  // Same stage on two devices is a single milestone. Give confirmed feeds
  // priority when devices spent the same last voucher on different pets.
@@ -2975,7 +2976,7 @@ function combinePets(base,mine,theirs){
 function firstVillage(){
  return {order:[0,1,2,3,4,5],tiers:[1,0,0,0,0,0],forms:Array(8).fill(0)};
 }
-function planks(v,p){return p.earned.length-3*(v.tiers.reduce((a,b)=>a+b,0)-1)}
+function planks(v,p){return p.earned.length+(p.schoolBonus||0)-3*(v.tiers.reduce((a,b)=>a+b,0)-1)}
 function maxForm(p,i){
  const h=p.fed[i], badges=p.badges[i];
  return h>=10&&badges===3?3:h>=6&&badges?2:h>=3?1:0;
@@ -3127,6 +3128,10 @@ window.petHome=(()=>{
  function init(profile){
    let local;
    try{local=JSON.parse(islandLocal.getItem(key))}catch{}
+   try{
+     const bonus=Object.keys(JSON.parse(islandLocal.getItem('xueba-supplies-v1')||'{}')).length;
+     if(bonus){local=local||emptyPets();local.schoolBonus=bonus}
+   }catch{}
    load(local,profile);
  }
  function storeLocal(){
@@ -4454,6 +4459,10 @@ if(hubOptions){
  if(lang!==null&&lang!==course)actions.course(lang);
  if(typeof sound==='boolean')state.sound=sound;
  const hit=s=>document.querySelector(s)?.click();
+ if(mode==='pet'||mode==='town'){
+   if(!document.querySelector('.wh-entry'))document.querySelector('[data-go=map]')?.click();
+   hit(mode==='pet'?'.pet-entry':'[data-go=town]');
+ }
  if(mode==='story'||mode==='nest'){
    hit('.wh-entry');
    if(mode==='nest'){

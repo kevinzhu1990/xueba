@@ -258,7 +258,7 @@ body:has(#islandWindow[open]){overflow:hidden}
 #islandWait{text-align:center;padding:20px}
 #islandWait a{display:block;padding:10px}
 @media(max-width:370px){.hub-btn{font-size:14px}.hub-box{padding:11px}.hub-trip i{width:61px;height:66px}#home .topbar h1{width:100%}}
-</style></head>
+</style><style>.supply-total,.supply-msg{background:#fff1c1;color:#724000;border-radius:14px;padding:10px;margin:12px 0 6px;font-weight:800;text-align:center;font-size:16px}.supply-msg{font-size:15px;background:#dbfff2;color:#095648}.schoolWallet{line-height:1.5}</style></head>
 <body><dialog id="islandWindow"><header><button onclick="exitIsland()">‹ 回学习乐园</button><span>单词小岛 · 本机记录</span></header><div id="islandWait">小鲸正在准备行李，首次加载约 19 MB…<a href="./english/" target="_blank" rel="noopener">加载慢？单独打开游客版</a></div></dialog>
 <div id="app">
 
@@ -329,7 +329,7 @@ body:has(#islandWindow[open]){overflow:hidden}
     <div class="hub-row"><button class="hub-btn" onclick="startTodayLearning()">今日挑战 ›</button><button class="hub-btn soft" onclick="document.getElementById('subjectGrid').scrollIntoView()">全部学科 ↓</button><button class="hub-btn soft" onclick="const d=document.querySelector('#home details');d.open=true;d.scrollIntoView()">选年级</button></div><section class="hub-box"><div class="hub-trip"><i></i><div><h2>单词小岛</h2><small class="islandStats"></small></div></div>
 <div class="hub-row"><button class="hub-btn sun" onclick="launchIsland()">去小岛</button><button class="hub-btn" onclick="launchIsland('story')">星鲸奇遇</button><button class="hub-btn" onclick="launchIsland('nest')">孵化伙伴</button></div>
 <div class="hub-row"><button class="hub-btn soft" id="hubGrade" onclick="launchIsland('grade',0)">分级练词</button><button class="hub-btn soft" onclick="launchIsland('daily',0)">英语复习</button><button class="hub-btn soft" onclick="launchIsland('map',1)">粤语探险</button></div>
-<div class="hub-small">小岛进度按本机档案保存，单独统计。跨设备请用小岛内的云端账号。</div></section>
+<div class="schoolWallet"></div><div id="supplyButtons"></div><div class="hub-small">各科每题首次答对获得 1 份点心和 1 块木材。小岛进度按本机档案保存，单独统计。跨设备请用小岛内的云端账号。</div></section>
     <div class="habit-panel" id="habitPanel"></div>
     <div class="habit-panel" id="dailyPlanPanel"></div>
     <details><summary id="hubGradeName">年级与出题范围</summary><div class="habit-panel" id="gradePanel"></div></details><h2 class="hub-section">选一门课，开始挑战</h2>
@@ -2533,6 +2533,47 @@ function go(id){
 }
 
 /* ============== 首页 ============== */
+let schoolWins=0;
+function supplyBook(){
+ const key=islandScope()+'xueba-supplies-v1';
+ const hits=JSON.parse(localStorage.getItem(key)||'{}');
+ return {key,hits,count:Object.keys(hits).length};
+}
+function earnSupply(subject,q){
+ try{
+   const {key,hits,count}=supplyBook();
+   const text=JSON.stringify([subject,q.id||[q.q,q.o?.[q.a]]]);
+   let a=2166136261,b=5381;
+   for(let i=0;i<text.length;i++){a=Math.imul(a^text.charCodeAt(i),16777619);b=Math.imul(b,33)^text.charCodeAt(i)}
+   const token=subject+'-'+(a>>>0).toString(36)+'-'+(b>>>0).toString(36);
+   if(hits[token])return '<div class="supply-msg">复习成功！这题的物资已经领过啦。</div>';
+   hits[token]=subject;
+   localStorage.setItem(key,JSON.stringify(hits));
+   schoolWins++;
+   return '<div class="supply-msg">🍎 点心 +1　🪵 木材 +1 · '+(count===0?'首份补给！':count%3===2?'又攒齐 3 块木材了！':'送到小岛啦！')+'</div>';
+ }catch{return '<div>本机无法保存物资，请检查浏览器存储空间。</div>'}
+}
+function islandWallet(){
+ try{
+   const read=k=>JSON.parse(localStorage.getItem(islandScope()+k)||'null');
+   const p=read('island-pets-v1'),v=read('island-village-v1'),book=supplyBook();
+   const sum=a=>(a||[]).reduce((x,y)=>x+y,0);
+   const total=book.count+(p?.earned?.length||0);
+   const snacks=1+total-sum(p?.fed),wood=total-3*(sum(v?.tiers)||1)+3;
+   const done=new Set(Object.values(book.hits));
+   const names=Object.keys(DATA).filter(k=>done.has(k)).map(k=>DATA[k].emoji).join(' ');
+   const full=sum(v?.tiers)===18;
+   return '<div class="supply-total">🍎 点心 '+snacks+'　🪵 木材 '+wood+'</div>'+
+    '<div class="hub-small">'+(full?'全岛建筑已满级！':wood>=3?'木材够了，去建造或升级吧！':'再答对 '+(3-wood)+' 道新题就能建造。')+'<br>学科印章 '+done.size+' / '+Object.keys(DATA).length+'　'+names+'</div>';
+ }catch{return '暂时无法读取本机物资'}
+}
+function showSupplies(){
+ document.querySelectorAll('.schoolWallet').forEach(el=>el.innerHTML=islandWallet());
+}
+function supplyButtons(){
+ return '<div class="hub-row"><button class="hub-btn sun" onclick="launchIsland(\'pet\')">🐾 喂宠物</button><button class="hub-btn" onclick="launchIsland(\'town\')">🏡 建小岛</button></div>';
+}
+
 function islandScope(){
  return !activeProfile||activeProfile.id==='guest'?'':'school:'+profileSaveKey(activeProfile)+':';
 }
@@ -2545,6 +2586,8 @@ function islandStats(){
  return '英语 '+counts[0]+' 词 · 粤语 '+counts[1]+' 词<br>两种语言共孵化 '+friends+' / 6 位伙伴';
 }
 function refreshIsland(){
+ document.getElementById('supplyButtons').innerHTML=supplyButtons();
+ showSupplies();
  document.querySelectorAll('.islandStats').forEach(el=>el.innerHTML=islandStats());
  const g=store.grade;
  document.getElementById('hubGrade').textContent=g>=1&&g<=6?gradeLabel(g)+'练词':'分级练词';
@@ -2557,10 +2600,11 @@ function launchIsland(mode='map',lang=null){
  f.islandConfig={prefix:islandScope(),mode,lang,grade:store?.grade,sound:store?.sound};
  f.onload=()=>{try{if(f.contentWindow.islandReady)wait.hidden=true}catch{}};
  wait.hidden=false;
- f.src='./english/?v=28hub';
+ f.src='./english/?v=29rewards';
  d.append(f);d.showModal();
 }
 function exitIsland(){
+ showSupplies();
  const d=document.getElementById('islandWindow');
  d.querySelector('iframe')?.remove();
  if(d.open)d.close();
@@ -3084,7 +3128,7 @@ function startTest(mode, cfg){
     if(pool.length===0){ go("testScreen"); showEmpty("这一组题都已学会啦！可以换个难度或换一科挑战。"); return; }
     testQueue = pickPracticeQueue(curSubject, pool, cfg.count||SESSION_N);
   }
-  testIdx=0; testCorrect=0;
+  testIdx=0; testCorrect=0; schoolWins=0;
   go("testScreen");
   renderQuestion();
 }
@@ -3201,7 +3245,7 @@ function choose(btn, correct, qIndex){
     const head = qStat.mastered
       ? `🏆 ${masteredLabel}。以后日常测试会少考同类题。`
       : pick(["🎉 答对啦！","⭐ 太棒了！","👍 完全正确！","🌟 做得很好！"]) + ` ${masteredLabel}`;
-    fb.innerHTML = head + explainHtml;
+    fb.innerHTML = head + earnSupply(curSubject,q) + explainHtml;
   } else {
     btn.classList.add("wrong");
     sfx("no");
@@ -3322,6 +3366,7 @@ function showResult(){
     <div class="score">${testCorrect} / ${total}</div>
     <p>答对 ${testCorrect} 题，得到 ${testCorrect} 颗⭐</p>
     <div class="advice">${advice}</div>
+    <section class="hub-box"><h2>${schoolWins?'本轮送出 '+schoolWins+' 份补给':'我的小岛物资'}</h2><div class="schoolWallet">${islandWallet()}</div>${supplyButtons()}</section>
     <button class="nextbtn show" onclick="startTest(testMode)" style="background:linear-gradient(135deg,#a06bff,#8254ff);margin-bottom:12px;">🔁 再做一次</button>
     <button class="nextbtn show" onclick="startTest('wrong')" style="background:linear-gradient(135deg,#4a90e2,#56ccf2);margin-bottom:12px;">📕 练错题本</button>
     <button class="nextbtn show" onclick="go('home')" style="background:#cfd9e2;color:#33414f;">🏠 回首页</button>
