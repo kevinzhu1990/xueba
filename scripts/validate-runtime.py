@@ -12,7 +12,7 @@ ThreadingHTTPServer.request_queue_size=64
 http=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root)))
 Thread(target=http.serve_forever,daemon=True).start()
 url=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:%s/'%http.server_port
-for path in ['index.html','adaptive-engine.js','english/index.html','english/whale.webp','responsive.css']:
+for path in ['index.html','adaptive-engine.js','english/index.html','english/whale.webp','responsive.css','data/curriculum/term-practice.js']:
     assert (root/path).read_bytes()==(root/'aliyun-function/public'/path).read_bytes(),path
 for path in set(re.findall(r'media/[a-f0-9/]+\.(?:webp|mp3)',(root/'english/index.html').read_text())):
     assert (root/'english'/path).read_bytes()==(root/'aliyun-function/public/english'/path).read_bytes(),path
@@ -26,6 +26,10 @@ with sync_playwright() as pw:
     print(t.evaluate(r"""()=>{
       const must=(v,msg)=>{if(!v)throw Error(msg)};
       must(XUEBA_RUNTIME_STATUS.ready&&Object.keys(DATA).length===12,'bootstrap');
+      must(termUnits.length===48,'term count');
+      for(const unit of termUnits){
+        must(unit.items.length===4&&unit.items.every(({i,q})=>q===DATA[unit.key].questions[i]&&q.gradeMin===unit.g&&q.semester===unit.h&&q.tag===unit.tag),'term mapping');
+      }
       let all=0,active=0,oral=0,seen=new Set(),cards=0;
       for(const [k,d] of Object.entries(DATA)){
         const unique=new Set();
@@ -53,6 +57,15 @@ with sync_playwright() as pw:
       must(DATA.geography.questions.find(q=>q.id==="geography-119").o[DATA.geography.questions.find(q=>q.id==="geography-119").a]==='巴西高原','plateau');
       for(let grade=1;grade<=6;grade++){
         store.grade=grade;
+        for(const h of [1,2]){
+          chooseTerm(grade,h);
+          const units=termUnits.filter(u=>u.g===grade&&u.h===h);
+          must(units.length===(grade<5?3:6)&&new Set(units.map(u=>u.key)).size===3,'term subjects');
+          for(const u of units){
+            beginTerm(termUnits.indexOf(u),'all');
+            must(testQueue.length===4&&testQueue.every(x=>u.items.includes(x)),'term selection');
+          }
+        }
         for(const [k,d] of Object.entries(DATA)){
           curSubject=k;const items=unmasteredItems(k,'all');
           must(items.every(x=>x.q.gradeMin<=grade&&!x.q.retired&&x.q.sameAs==null)&&visibleLearnCards(d.cards).every(c=>c.minSchool<=grade),k+grade);

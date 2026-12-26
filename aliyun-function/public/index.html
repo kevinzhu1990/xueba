@@ -278,6 +278,21 @@ body:has(#islandWindow[open]){overflow:hidden}
 .mist .surf{filter:drop-shadow(0 -10px 7px #fff)}
 .whalepal{position:absolute;bottom:13px;right:3%;background:none;border:none;font-size:clamp(46px,15vw,75px);cursor:pointer;padding:0;filter:drop-shadow(0 6px 5px #033d6266)}
 @media(prefers-reduced-motion:no-preference){.screen.active .surf{animation:tide 7s linear infinite}.screen.active .whalepal span{display:block;animation:swim 3s ease-in-out infinite alternate}@keyframes tide{to{background-position:84px 0}}@keyframes swim{to{transform:translateY(-7px) rotate(-8deg)}}}
+</style><style>#termDoor{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 15px;margin:14px 0;border:2px solid white;border-radius:18px;background:linear-gradient(105deg,#153c79,#096b86);color:white;text-align:left;box-shadow:0 4px 0 #0c476c;font:inherit;font-weight:800}
+#termDoor span{font-size:14px;color:#fff6bc}
+#termScreen h3{color:#15436e;margin:19px 5px 8px}
+.term-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.term-tabs.half{grid-template-columns:1fr 1fr}
+.term-tabs button{border:2px solid #fff;border-radius:15px;background:#ffffffcf;padding:10px 2px;font:inherit;color:#125380;font-size:16px;font-weight:bold;min-height:44px}
+.term-tabs button[aria-pressed=true]{background:#0c5b99;color:white;box-shadow:0 3px #063962}
+.term-hero{background:radial-gradient(circle at 94% 20%,#ffe4a2 0 14px,transparent 15px),linear-gradient(120deg,#153963,#087384);border-radius:21px;padding:16px 19px;color:white;margin-top:15px}
+.term-hero h2{font-size:21px;margin:6px 0;color:white}
+.term-hero p{font-size:13px;margin:5px 0 0}
+.term-hero progress{width:100%;height:13px;accent-color:#ffdb68}
+.term-row{display:flex;align-items:center;justify-content:space-between;gap:9px;background:white;border-radius:18px;padding:13px 15px;margin:9px 0;box-shadow:0 4px 10px #13568513;color:#143862;overflow-wrap:anywhere}
+.term-row .hub-btn{flex:0 0 88px;margin-bottom:4px}
+.term-row small{display:block;margin-top:4px;color:#426380;font-size:14px}
+@media(max-width:369px){#termDoor span{font-size:12px}#termDoor{padding:12px 8px;font-size:15px}}
 </style></head>
 <body><dialog id="islandWindow"><header><button onclick="exitIsland()">‹ 回学习乐园</button><span>单词小岛 · 本机记录</span></header><div id="islandWait">小鲸正在准备行李，首次加载约 19 MB…<a href="./english/" target="_blank" rel="noopener">加载慢？单独打开游客版</a></div></dialog>
 <div id="app">
@@ -346,7 +361,7 @@ body:has(#islandWindow[open]){overflow:hidden}
       <button id="soundBtn" class="sound-btn" onclick="toggleSound()" title="声音开关">🔊</button>
       <div class="star-box">⭐ <span id="totalStars">0</span></div>
     </div>
-    <div class="hub-row"><button class="hub-btn" onclick="startTodayLearning()">今日挑战 ›</button><button class="hub-btn soft" onclick="document.getElementById('subjectGrid').scrollIntoView()">全部学科 ↓</button><button class="hub-btn soft" onclick="const d=document.querySelector('#home details');d.open=true;d.scrollIntoView()">选年级</button></div><section id="voyage"></section><section class="hub-box"><div class="hub-trip"><i></i><div><h2>单词小岛</h2><small class="islandStats"></small></div></div>
+    <div class="hub-row"><button class="hub-btn" onclick="startTodayLearning()">今日挑战 ›</button><button class="hub-btn soft" onclick="document.getElementById('subjectGrid').scrollIntoView()">全部学科 ↓</button><button class="hub-btn soft" onclick="const d=document.querySelector('#home details');d.open=true;d.scrollIntoView()">选年级</button></div><button id="termDoor" onclick="openTerms()">🧭 分学期练习<span>语文 · 数学 · 英语 ›</span></button><section id="voyage"></section><section class="hub-box"><div class="hub-trip"><i></i><div><h2>单词小岛</h2><small class="islandStats"></small></div></div>
 <div class="hub-row"><button class="hub-btn sun" onclick="launchIsland()">去小岛</button><button class="hub-btn" onclick="launchIsland('story')">星鲸奇遇</button><button class="hub-btn" onclick="launchIsland('nest')">孵化伙伴</button></div>
 <div class="hub-row"><button class="hub-btn soft" id="hubGrade" onclick="launchIsland('grade',0)">分级练词</button><button class="hub-btn soft" onclick="launchIsland('daily',0)">英语复习</button><button class="hub-btn soft" onclick="launchIsland('map',1)">粤语探险</button></div>
 <div class="schoolWallet"></div><div id="supplyButtons"></div><div class="hub-small">各科每题首次答对获得 1 份点心和 1 块木材。小岛进度按本机档案保存，单独统计。跨设备请用小岛内的云端账号。</div></section>
@@ -362,6 +377,7 @@ body:has(#islandWindow[open]){overflow:hidden}
 
   <!-- 模式选择 -->
   <div id="recallScreen" class="screen"><button class="backbtn" onclick="go('modeScreen')">← 返回</button><div class="card flashcard" id="recallBox"></div></div>
+  <div class="screen" id="termScreen"><button class="backbtn" onclick="go('home')">← 回首页</button><div class="mode-title">分学期练习</div><div id="termBody"></div></div>
   <div id="modeScreen" class="screen">
     <button class="backbtn" onclick="go('home')">← 返回</button>
     <div class="mode-title" id="modeSubjName"></div>
@@ -442,6 +458,7 @@ body:has(#islandWindow[open]){overflow:hidden}
 
 </div>
 
+<script src="data/curriculum/term-practice.js?v=1"></script>
 <script src="adaptive-engine.js?v=adaptive3"></script>
 <script src="data/questions/question-bank-loader.js?v=question-bank-20260925"></script>
 <script src="data/questions/math-extra-v2.js?v=question-bank-20260925"></script>
@@ -2521,6 +2538,7 @@ function beginTest(){
 function go(id){
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
   document.getElementById(id).classList.add("active");
+  document.body.scrollTop=0;
   if(id==="home") renderHome();
   window.scrollTo(0,0);
 }
@@ -3127,6 +3145,7 @@ function speakQuestion(){
 
 /* ============== 测试 ============== */
 function startTest(mode, cfg){
+  if(mode==="term")return beginTerm(termUnits.indexOf(termUnit),"all");
   if(mode==="topic"){topicPractice(currentTopic);return;}
   if(mode==="trip")return smartTrip();
   if(!cfg?.daily)dailyActiveTaskId=null;
@@ -3175,7 +3194,7 @@ function renderQuestion(){
   const item = testQueue[testIdx];
   const q = item.q;
   document.getElementById("testBar").style.width = (testIdx/testQueue.length*100)+"%";
-  const meta = `${testMode==="trip"?"🐳 "+voyageStops[voyageState().stage][0]+" · ":""}${q.gradeMin===7?"进阶选学 · ":""}${q.level||"基础"}${(q.tags&&q.tags[0])? " · "+q.tags[0] : ""}`;
+  const meta = `${testMode==="term"?gradeLabel(termGrade)+(termHalf===1?"上 · ":"下 · "):""}${testMode==="trip"?"🐳 "+voyageStops[voyageState().stage][0]+" · ":""}${q.gradeMin===7?"进阶选学 · ":""}${q.level||"基础"}${(q.tags&&q.tags[0])? " · "+q.tags[0] : ""}`;
   document.getElementById("qType").textContent =
     `第 ${testIdx+1} / ${testQueue.length} 题 · ${meta}` + (testMode==="wrong"?" · 错题重练":"");
   document.getElementById("qText").textContent = q.q;
@@ -3370,6 +3389,7 @@ function showResult(){
     <div class="emoji">${emoji}</div>
     <h2>${msg}</h2>
     ${testMode==="trip"?'<div class="advice">🐳 '+voyageState().pet+' · '+(schoolWins>0&&voyageState().n%3<schoolWins?"解锁新航段！":"继续探索")+'<br>'+voyageStops[voyageState().stage][1]+'</div>':""}
+    ${testMode==="term"?termResult():""}
     <div class="score">${testCorrect} / ${total}</div>
     <p>答对 ${testCorrect} 题，得到 ${testCorrect} 颗⭐</p>
     <div class="advice">${advice}</div>
@@ -3383,6 +3403,7 @@ function showResult(){
 function confirmQuit(){
   clearAutoNextTimers();
   if(testIdx>0 && testIdx<testQueue.length && !confirm("还没做完，确定要退出吗？")) return;
+  if(testMode==="term")return openTerms();
   openSubject(curSubject);
 }
 
@@ -6040,6 +6061,89 @@ function pickPractice(i){
 }
 
 runStartupStep("practice-cards",prepareLessons);runStartupStep("card-scope",gradeCards);
+// 自编专题采用独立题号，始终追加，已发布的行次不可重排。
+const termUnits=[];
+let termGrade=1,termHalf=1,termUnit=null;
+function installTerms(){
+ const bank=window.SCHOOL_TERMS;
+ if(!bank)throw Error("分学期练习数据未载入");
+ const byKey=new Map();
+ for(const [key,rows] of Object.entries(bank)){
+   const d=DATA[key],counts=new Map();
+   rows.forEach(([g,h,tag,title,right,other,explain,text])=>{
+     const unitKey=[key,g,h,tag].join('/');
+     let unit=byKey.get(unitKey);
+     if(!unit){
+       unit={key,g,h,tag,items:[]};
+       byKey.set(unitKey,unit);termUnits.push(unit);
+     }
+     const n=unit.items.length,i=d.questions.length;
+     const prefix='term-'+key+'-'+g+'-'+h+'-',index=counts.get(prefix)||0;
+     const id=prefix+index;counts.set(prefix,index+1);
+     const q={id,subject:key,q:title,text,o:[right,...other],a:0,explain,tag,tags:[tag],unit:tag,gradeMin:g,gradeMax:6,semester:h,lv:n<2?1:2,level:n<2?'L1 基础':'L2 应用',type:'single-choice',practiceType:text?'evidence':n<2?'understanding':'application',courseType:'core',source:'自编分学期专题'};
+     d.questions.push(q);unit.items.push({i,q});
+     d.cards.push({tag,front:[text,title].filter(Boolean).join('\n\n'),back:'答案：'+right+'\n'+explain,choices:shuffleQuestionOptions(q).o,answer:right,lv:q.lv,minSchool:g,sourceQ:id});
+   });
+ }
+}
+function termRecord(item){return store.qstats?.[item.q.subject]?.[item.i]}
+function termOK(item){return termRecord(item)?.rightStreak>0}
+function termMiss(item){return !termOK(item)&&termRecord(item)?.wrongs>0}
+function termPref(){return islandScope()+'term-selector-v1'}
+function openTerms(){
+ const cap=schoolLimit()??6;
+ let saved={};
+ try{saved=JSON.parse(localStorage.getItem(termPref())||'{}')||{}}catch{}
+ termGrade=saved.cap===cap&&Number.isInteger(saved.grade)&&saved.grade>0&&saved.grade<=cap?saved.grade:schoolLimit()||1;
+ termHalf=saved.half===2&&termGrade===saved.grade?2:1;
+ drawTerms();go("termScreen");
+}
+function chooseTerm(g,h){
+ if(g<1||g>(schoolLimit()??6))return;
+ termGrade=g;termHalf=h;
+ try{localStorage.setItem(termPref(),JSON.stringify({cap:schoolLimit()??6,grade:g,half:h}))}catch{}
+ drawTerms();
+}
+function drawTerms(){
+ const cap=schoolLimit()??6,box=document.getElementById("termBody");
+ if(!cap){box.innerHTML='<p class="card">分学期练习从一年级开始。请在首页选择小学年级。</p>';return}
+ if(!termUnits.length){box.innerHTML='<p class="card">专题未加载，请联网后刷新页面。</p>';return}
+ const list=termUnits.filter(u=>u.g===termGrade&&u.h===termHalf);
+ const items=list.flatMap(u=>u.items),score=items.filter(termOK).length;
+ const select=(g,h,label,on)=>`<button aria-pressed="${on}" onclick="chooseTerm(${g},${h})">${label}</button>`;
+ let html=`<div class="term-select"><div class="term-tabs">${Array.from({length:cap},(_,i)=>select(i+1,1,gradeLabel(i+1),termGrade===i+1)).join('')}</div>
+ <div class="term-tabs half">${[1,2].map(h=>select(termGrade,h,h===1?'上学期':'下学期',termHalf===h)).join('')}</div></div>
+ <section class="term-hero"><small>${gradeLabel(termGrade)} · ${termHalf===1?'上':'下'}学期</small>
+ <h2>${items.length&&score===items.length?'全站点亮！':'点亮学习灯塔'}　${score} / ${items.length}</h2>
+ <progress max="${items.length||1}" value="${score}"></progress><p>每题最近一次答对就点亮，答错可以单独重练。</p></section>`;
+ for(const k of ['reading','math','english']){
+   const units=list.filter(u=>u.key===k);
+   html+='<h3>'+({math:'📐 数学',reading:'📖 语文',english:'🔤 英语'})[k]+'</h3>';
+   for(const u of units){
+     const i=termUnits.indexOf(u),got=u.items.filter(termOK).length,miss=u.items.filter(termMiss).length;
+     const pending=u.items.filter(x=>!termRecord(x)?.updatedAt).length;
+     html+=`<article class="term-row"><div><b>${learnText(u.tag)}</b><small>${got} / ${u.items.length} 已点亮${miss?' · '+miss+' 道待订正':''}</small></div>
+     <button class="hub-btn" onclick="beginTerm(${i},'next')">${pending?pending===u.items.length?'开始':'继续':miss?'订正':'再练'} ›</button></article>`;
+   }
+ }
+ box.innerHTML=html+'<p class="hub-small">自编专题，按建议学期编排。切换这里的年级不会修改孩子档案。</p>';
+}
+function beginTerm(index,kind){
+ const u=termUnits[index];
+ if(!u||!canAccessSubject(u.key)||!u.items.every(x=>inScope(x.q)))return openTerms();
+ termUnit=u;curSubject=u.key;dailyActiveTaskId=null;
+ const pending=u.items.filter(x=>!termRecord(x)?.updatedAt),miss=u.items.filter(termMiss);
+ testQueue=kind==='all'?u.items.slice():kind==='miss'?miss:pending.length?pending:miss.length?miss:u.items.slice();
+ if(!testQueue.length)return openTerms();
+ testMode='term';testIdx=testCorrect=schoolWins=0;go('testScreen');renderQuestion();
+}
+function termResult(){
+ const u=termUnit,n=u.items.filter(termMiss).length,i=termUnits.indexOf(u);
+ return `<section class="card"><b>${learnText(u.tag)} · 点亮 ${u.items.filter(termOK).length} / ${u.items.length}</b>
+ <div class="hub-row">${n?'<button class="hub-btn" onclick="beginTerm('+i+',\'miss\')">只练错题 '+n+'</button>':''}<button class="hub-btn soft" onclick="openTerms()">返回学期地图</button></div></section>`;
+}
+
+runStartupStep("term-practice",installTerms);
 window.XUEBA_RUNTIME_STATUS={ready:window.XUEBA_STARTUP_ERRORS.length===0,errors:window.XUEBA_STARTUP_ERRORS,counts:Object.fromEntries(Object.entries(DATA).map(([key,value])=>[key,value.questions?.length||0]))};
 function initApp(){
 
