@@ -473,26 +473,26 @@ body:has(#islandWindow[open]){overflow:hidden}
 
 </div>
 
-<script src="data/curriculum/term-practice.js?v=1"></script>
+<script src="data/curriculum/term-practice.js?v=audit3"></script>
 <script src="adaptive-engine.js?v=adaptive3"></script>
-<script src="data/questions/question-bank-loader.js?v=question-bank-20260925"></script>
+<script src="data/questions/question-bank-loader.js?v=audit3"></script>
 <script src="data/questions/math-extra-v2.js?v=question-bank-20260925"></script>
-<script src="data/questions/olympiad-extra-v2.js?v=question-bank-20260925"></script>
+<script src="data/questions/olympiad-extra-v2.js?v=audit3"></script>
 <script src="data/questions/reading.js?v=question-bank-20260925"></script>
-<script src="data/questions/english.js?v=choice-context-1"></script>
+<script src="data/questions/english.js?v=audit3"></script>
 <script src="data/questions/physics.js?v=question-bank-20260925"></script>
 <script src="data/questions/chemistry.js?v=question-bank-20260925"></script>
 <script src="data/questions/biology.js?v=question-bank-20260925"></script>
 <script src="data/questions/comprehensive-extra-v2.js?v=question-bank-20260925"></script>
 <script src="data/questions/history-extra-v2.js?v=question-bank-20260925"></script>
-<script src="data/questions/geography-extra-v2.js?v=question-bank-20260925"></script>
+<script src="data/questions/geography-extra-v2.js?v=audit3"></script>
 <script src="data/questions/idiom.js?v=question-bank-20260925"></script>
 <script src="data/curriculum/math-curriculum.js?v=curriculum-20260717"></script>
 <script src="data/curriculum/reading-curriculum.js?v=curriculum-20260717"></script>
 <script src="data/curriculum/english-curriculum.js?v=curriculum-20260717"></script>
 <script src="data/curriculum/science-curriculum.js?v=curriculum-20260717"></script>
-<script src="data/curriculum-enhancements.js?v=cantonese-20260926"></script>
-<script src="data/cantonese.js?v=cantonese-20260926"></script>
+<script src="data/curriculum-enhancements.js?v=audit3"></script>
+<script src="data/cantonese.js?v=audit3"></script>
 <script>
 /* ============== 题库数据 ============== */
 const DATA = {
@@ -954,7 +954,7 @@ function genGeo(){
   });
   const conts=[...new Set(COUNTRIES.map(x=>x[2]))];
   COUNTRIES.forEach((c,i)=>{
-    push(`${c[0]}的首都是哪里？`, c[1], rot(allCaps.filter(x=>x!==c[1]),i+3), null, 3);
+    push(`${c[0]}的首都是哪里？`, c[1], rot(COUNTRIES.map(x=>x[1]).filter(x=>x!==c[1]),i+3), null, 3);
     push(`${c[0]}在哪个大洲？`, c[2], rot(conts.filter(x=>x!==c[2]),i), null, 2);
   });
   // 名胜在哪里 (lv2)
@@ -1377,7 +1377,7 @@ const PHYS_EXTRA=[
   {q:"磁悬浮列车跑得飞快又很稳，是因为车和轨道之间几乎没有？",a:"摩擦",w:["电","空气","声音"],lv:3},
   {q:"冬天搓手会觉得暖，是摩擦把动能变成了？",a:"热",w:["光","声音","电"],lv:3},
   {q:"飞机机翼上方气流快、下方慢，从而产生向上的？",a:"升力",w:["重力","静电","回声"],lv:3},
-  {q:"照镜子时，你举右手，镜子里的人举的是？",a:"左手(左右相反)",w:["右手","双手","不动"],lv:2},
+  {q:"面对平面镜举起右手，从你的位置看，举起的手的像在你的哪一侧？",a:"右侧",w:["左侧","正中间","看不见手的像"],lv:2},
   {q:"汽车后视镜做成稍鼓的形状，是为了看得？",a:"更宽",w:["更近","更黑","更小"],lv:3},
   {q:"用三棱镜把太阳白光分成七色，这叫光的？",a:"色散",w:["反射","影子","折射回去"],lv:3},
   {q:"声音的高低叫音调，声音的大小叫？",a:"响度",w:["速度","颜色","温度"],lv:3},
@@ -1477,8 +1477,8 @@ const PASSAGES3=[
     [["一只蜜蜂能采很多花蜜吗？","不多",["很多","不采蜜","只采一次"]],["蜜蜂靠什么酿出大量蜂蜜？","分工合作",["一只蜂努力","运气","魔法"]],["蜜蜂帮助植物做什么？","传播花粉",["浇水","施肥","除草"]],["短文主要说明蜜蜂是？","植物的好帮手",["害虫","只会蜇人","懒惰的"]]],3],
   ["我国古代的四大发明对世界影响深远。造纸术让书写更方便，知识得以广泛传播；印刷术大大提高了书籍的印制速度；指南针帮助航海者辨别方向；火药则改变了武器的样子。这些发明体现了古代劳动人民的智慧。",
     [["造纸术的作用是？","让书写更方便",["辨别方向","制造武器","加快印刷"]],["航海辨别方向靠哪项发明？","指南针",["火药","造纸术","印刷术"]],["印刷术主要提高了什么？","印书速度",["航海能力","造纸质量","打仗本领"]],["这些发明体现了什么？","古人的智慧",["运气","外国的帮助","偶然"]]],3],
-  ["候鸟每年都会进行长途迁徙。秋天天气变冷，大雁排成「人」字形或「一」字形向南方温暖的地方飞去；春天来临，它们又飞回北方繁殖。科学家研究发现，候鸟能靠太阳、星星和地球磁场来辨认方向，即使飞越几千公里也不会迷路。",
-    [["大雁秋天往哪个方向飞？","南方",["北方","东方","西方"]],["候鸟为什么要迁徙？","躲避寒冷、繁殖",["迷路了","找朋友","比赛"]],["候鸟靠什么辨认方向？","太阳星星和磁场",["地图","气味","声音"]],["这段文字主要介绍候鸟的？","迁徙",["颜色","食物","天敌"]]],3],
+  ["许多候鸟会随季节迁徙。秋天天气变冷，大雁排成「人」字形或「一」字形向南方温暖的地方飞去；春天来临，它们又飞回北方繁殖。科学家研究发现，候鸟能靠太阳、星星和地球磁场来辨认方向，但遇到强风时，有些鸟也会偏离路线。",
+    [["文中的大雁秋天往哪个方向飞？","南方",["北方","东方","西方"]],["文中的大雁为什么秋去春回？","躲避寒冷、繁殖",["迷路了","找朋友","比赛"]],["文中提到候鸟能利用哪三种线索辨认方向？","太阳、星星和地球磁场",["太阳、月亮和风向","星星、河流和山脉","风向、气味和地球磁场"]],["这段文字主要介绍候鸟的？","迁徙",["颜色","食物","天敌"]]],3],
 ];
 // 更多短文（1-2年级 lv1、3-4年级 lv2、5-6年级 lv3）
 const PASSAGES_EXTRA=[
@@ -1614,10 +1614,10 @@ function provinceCard(p, c){
   }, "中国省会", 2);
 }
 function countryCard(c, cap, cont){
-  return lessonCard(`${c} 的首都是？（在${cont}）`, {
+  return lessonCard(`世界首都 · ${c}的首都是哪里？`, {
     learn:"首都是一个国家的政治中心。",
     method:"题目问“国家的首都”，要把国家和城市配对记。",
-    example:`${c} 的首都是 ${cap}。`,
+    example:`${c}的首都是${cap}。这座城市位于${cont}。`,
     mistake:"不要把国家、城市和大洲混在一起。大洲是更大的区域。"
   }, "世界首都", 2);
 }
@@ -1659,7 +1659,7 @@ const STUDY_GUIDES = {
     wordCard("地理学什么", "位置和环境", "地理帮助我们认识方向、地图、城市、国家、河流、山脉和气候。"),
     lessonCard("方向基础", {learn:"地图上通常是上北下南、左西右东。", method:"看地图题先找方向标，没有方向标时默认上北下南。", example:"学校在公园上方，通常可以说学校在公园北面。", mistake:"手机地图旋转后方向会变，做题时要看清方向标。"}, "方向与地图", 1),
     lessonCard("首都和省会别混", {learn:"首都是国家的中心，省会是省的中心。", method:"看到“国家”找首都，看到“省”找省会。", example:"中国首都是北京，广东省会是广州。", mistake:"北京既是中国首都，也是直辖市，不要把所有大城市都叫省会。"}, "行政区与首都", 2),
-    lessonCard("地球自转和公转", {learn:"地球自转带来白天和黑夜，地球绕太阳公转和四季变化有关。", method:"题目问昼夜多想自转，问四季多想公转。", example:"我们看到太阳东升西落，和地球自转有关。", mistake:"自转不是绕太阳转，公转才是绕太阳转。"}, "地球运动", 3),
+    lessonCard("地球自转和公转", {learn:"地球自转带来白天和黑夜，地轴是倾斜的。地球公转时，同一地方的阳光照射角度和白昼长短会变化，形成四季。", method:"题目问昼夜多想自转，问四季要把地轴倾斜和公转一起考虑。", example:"我们看到太阳东升西落，和地球自转有关。", mistake:"自转不是绕太阳转，公转才是绕太阳转。"}, "地球运动", 3),
     lessonCard("地形地貌", {learn:"地形是地表高低起伏的样子。", method:"平原较平坦，高原海拔高，山地起伏大，沙漠干旱少水。", example:"青藏高原海拔高，塔克拉玛干沙漠干旱少水。", mistake:"高原不一定都是山，沙漠也不一定完全没有生命。"}, "地形地貌", 2)
   ],
   biology:[
@@ -1672,15 +1672,15 @@ const STUDY_GUIDES = {
   chemistry:[
     wordCard("小科学学什么", "物质和变化", "小科学先从生活现象学起：水会结冰，糖能溶解，铁会生锈。"),
     lessonCard("水的三态", {learn:"水可以是液态水、固态冰、气态水蒸气。", method:"遇冷可能结冰，加热可能变成水蒸气。", example:"冰块放久了会融化成水，水烧开会冒水蒸气。", mistake:"看不见的水蒸气不是“没有了”，只是变成气态。"}, "水和物态变化", 1),
-    lessonCard("盐和糖会溶解", {learn:"有些物质放进水里会溶解。", method:"看不见了不等于消失，可以尝味道或蒸发水来判断。", example:"盐放进水里搅一搅看不见了，但水变咸了。", mistake:"不能随便品尝未知物质，课堂实验要听老师安排。"}, "溶解", 2),
+    lessonCard("盐和糖会溶解", {learn:"有些物质放进水里会溶解。", method:"看不见不等于消失。让浅盘里的少量盐水自然蒸发，观察留下的盐粒。", example:"少量盐放进足量水中搅拌，盐粒逐渐看不见了。", mistake:"实验材料即使看起来像食物也不能尝。"}, "溶解", 2),
     lessonCard("空气和燃烧", {learn:"燃烧需要氧气，二氧化碳常用来灭火。", method:"火变小或熄灭，常和氧气不足有关。", example:"用杯子罩住小蜡烛，过一会儿蜡烛会熄灭。", mistake:"火和未知气体都危险，不能自己随便实验。"}, "空气与气体", 3),
-    lessonCard("实验安全", {learn:"安全比结果更重要。", method:"不玩火，不直接闻未知气味，不湿手碰电，不把实验材料放进嘴里。", example:"闻气味要用手轻轻扇一点气味过来，不能鼻子凑近猛闻。", mistake:"看到有趣实验也不能自己乱试，要有大人或老师指导。"}, "实验安全", 1)
+    lessonCard("实验安全", {learn:"安全比结果更重要。", method:"不玩火，不闻未知物质，不湿手碰电，不把实验材料放进嘴里。", example:"发现没有标签的瓶子，不打开、不闻、不尝，马上告诉老师。", mistake:"看到有趣实验也不能自己乱试，要有大人或老师指导。"}, "实验安全", 1)
   ],
   physics:[
     wordCard("物理学什么", "力、光、声、电", "物理解释生活里的现象：为什么会有影子，声音怎么传，磁铁能吸什么。"),
     lessonCard("浮和沉", {learn:"物体能不能浮起来，和材料、形状、受到的浮力有关。", method:"先观察物体在水里是浮起还是下沉，再想原因。", example:"空塑料瓶通常会浮起来，装满水后可能更容易下沉。", mistake:"轻的不一定都浮，重的不一定都沉。"}, "浮和沉", 1),
     lessonCard("磁铁", {learn:"磁铁能吸铁一类材料。", method:"用磁铁靠近物体，看能不能被吸住。", example:"回形针容易被磁铁吸住，木块通常不会。", mistake:"磁铁不能吸所有金属，铝、铜通常不容易被普通磁铁吸住。"}, "磁铁", 2),
-    lessonCard("光和影子", {learn:"光沿直线传播，不透明物体挡住光就会形成影子。", method:"找光从哪里来，再看什么东西挡住了光。", example:"手挡住手电筒的光，墙上会出现手影。", mistake:"透明物体不一定形成清楚的影子。"}, "光和影子", 2),
+    lessonCard("光和影子", {learn:"光在同一种均匀透明的介质中沿直线传播，不透明物体挡住光就会形成影子。", method:"找光从哪里来，再看什么东西挡住了光。", example:"手挡住手电筒的光，墙上会出现手影。", mistake:"透明物体不一定形成清楚的影子。"}, "光和影子", 2),
     lessonCard("声音来自振动", {learn:"声音来自物体振动，需要空气、水等物质传播。", method:"摸一摸正在发声的物体，常能感觉到轻微振动。", example:"敲铃时铃在振动，所以能听到声音。", mistake:"真空里没有空气，声音不能传播。"}, "声音", 3),
     lessonCard("用电安全", {learn:"电能让灯亮、机器工作，但也有危险。", method:"湿手不碰插座，坏电线不乱摸，电路闭合小灯泡才会亮。", example:"金属容易导电，橡胶、塑料常是绝缘体。", mistake:"不能把金属东西插进插座。"}, "电", 2)
   ]
@@ -1708,7 +1708,7 @@ function genCards(){
 
   // —— 生物 ——
   const bc=[...STUDY_GUIDES.biology];
-  ANIMALS.forEach(a=> bc.push(lessonCard(`${a[0]} 是什么样的动物？`, {learn:"认识动物要看生活方式和身体特征。", method:"按“类别、身体、住处、运动、食物”五点观察。", example:`${a[0]}：${a[1]}，${a[2]}，住在${a[3]}，${a[4]}，${a[5]}。`, mistake:"不要只凭一个特征判断动物，要多看几个特点。"}, "动物档案", 1)));
+  ANIMALS.forEach(a=> bc.push(lessonCard(`${a[0]} 是什么样的动物？`, {learn:"认识动物要看生活方式和身体特征。", method:"看看它怎样呼吸、怎样运动、生活在哪里，再看肢体和身体特征。", example:`${a[0]}：${a[1]}，${a[2]}，住在${a[3]}，${a[4]}，${a[5]}。`, mistake:"不要只凭一个特征判断动物，要多看几个特点。"}, "动物档案", 1)));
   BIO_EXTRA.forEach(it=> bc.push(factCard(it,"生物趣闻")));
   DATA.biology.cards = bc;
 
@@ -2265,7 +2265,12 @@ function mergeStores(remote, local, commonBase){
   merged.stars=mergeCounter(local.stars,remote.stars,common?.stars);
   merged.history=mergeCounterMap(remote.history,local.history,common?.history,["attempts","correct"]);
   merged.days=mergeCounterMap(remote.days,local.days,common?.days,["attempts","correct"]);
-  merged.dailyStats=mergeCounterMap(remote.dailyStats,local.dailyStats,common?.dailyStats,["total","correct","starsEarned","studyMinutes"]);
+  merged.dailyStats=mergeCounterMap(remote.dailyStats,local.dailyStats,common?.dailyStats,["total","correct","starsEarned","studyMinutes","studySeconds"]);
+  for(const [day,d] of Object.entries(merged.dailyStats)){
+    d.accuracy=d.total?Math.round(d.correct/d.total*100):0;
+    d.studyMinutes=Math.max(d.studyMinutes||0,Math.floor(d.studySeconds/60));
+    d.subjects=mergeCounterMap(remote.dailyStats?.[day]?.subjects,local.dailyStats?.[day]?.subjects,common?.dailyStats?.[day]?.subjects,["total","correct"]);
+  }
   merged.tagstats=mergeCounterMap(remote.tagstats,local.tagstats,common?.tagstats,["attempts","correct"]);
   merged.qstats=mergeQuestionStats(remote.qstats,local.qstats);
   merged.mastery=mergeMastery(remote.mastery,local.mastery);
@@ -2327,13 +2332,16 @@ async function saveAnswerRecord(parentUid, childId, record){
 async function saveWrongQuestion(parentUid, childId, wrongQuestion){ /* 错题在 store.wrong 里，随进度同步 */ }
 async function updateDailyStats(parentUid, childId, answerRecord){
   const key=answerRecord.date; const d=store.dailyStats[key]||{date:key,total:0,correct:0,accuracy:0,studyMinutes:0,starsEarned:0,subjects:{},weakTags:[],updatedAt:''};
+  d.studySeconds=Math.round(((d.studySeconds??((d.studyMinutes||0)*60))+answerRecord.usedSeconds)*10)/10;
+  d.studyMinutes=Math.floor(d.studySeconds/60);
   d.total++; if(answerRecord.isCorrect) d.correct++; d.accuracy=Math.round(d.correct/d.total*100); d.starsEarned += answerRecord.isCorrect?1:0;
   d.subjects[answerRecord.subject]=d.subjects[answerRecord.subject]||{total:0,correct:0}; d.subjects[answerRecord.subject].total++; if(answerRecord.isCorrect) d.subjects[answerRecord.subject].correct++;
   d.weakTags=getWeakTags(1).slice(0,5).map(x=>x.tag); d.updatedAt=new Date().toISOString(); store.dailyStats[key]=d;
 }
 function getChildStats(){ return getParentReport(); }
-function getWrongQuestions(){ return Object.keys(DATA).flatMap(subject=>(store.wrong[subject]||[]).map(i=>({subject,i,q:DATA[subject].questions[i]})).filter(x=>x.q)); }
-function getWeakTags(){ return window.getWeakTags ? window.getWeakTags() : []; }
+function getWrongQuestions(){
+  return Object.keys(DATA).flatMap(subject=>reviewPool(subject).map(i=>({subject,i,q:DATA[subject].questions[i]})));
+}
 const learningRecordService={saveAnswerRecord,saveWrongQuestion,updateDailyStats,getChildStats,getWrongQuestions,getWeakTags};
 const reportService={getParentDashboard:()=>getParentReport(),getChildReport:()=>getParentReport(),getTodayStats:()=>store.days[todayKey()]||{attempts:0,correct:0},getSubjectAccuracy:subjectStats,getWeakKnowledgeTags:getWeakTags};
 
@@ -2671,6 +2679,7 @@ function beginTest(){
 
 /* ============== 导航 ============== */
 function go(id){
+  if(id!=="testScreen")questionClock=null;
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
   document.getElementById(id).classList.add("active");
   document.body.scrollTop=0;
@@ -2746,7 +2755,7 @@ function launchIsland(mode='map',lang=null){
  f.islandConfig={prefix:islandScope(),mode,lang,grade:store?.grade,sound:store?.sound};
  f.onload=()=>{try{if(f.contentWindow.islandReady)wait.hidden=true}catch{}};
  wait.hidden=false;
- f.src='./english/?v=media2';
+ f.src='./english/?v=audio3';
  d.append(f);d.showModal();
 }
 function exitIsland(){
@@ -3312,7 +3321,19 @@ function showEmpty(msg){
      <button class="nextbtn show" onclick="go('modeScreen')" style="background:linear-gradient(135deg,#3ec46d,#88e06a)">返回</button></div>`;
 }
 
+let questionClock=null;
+function pauseQuestionClock(){
+  if(questionClock?.start!=null){
+    questionClock.elapsed+=performance.now()-questionClock.start;
+    questionClock.start=null;
+  }
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)pauseQuestionClock();
+  else if(questionClock && questionClock.start==null)questionClock.start=performance.now();
+});
 function renderQuestion(){
+  questionClock={start:document.hidden?null:performance.now(),elapsed:0};
   clearAutoNextTimers();
   answered=false;
   isTransitioning=false;
@@ -3364,6 +3385,9 @@ function choose(btn, correct, qIndex){
   recordAnswer(curSubject, correct);
   recordAnswerMeta(q, correct);                 // 最近正确率 + 知识点统计
   const qStat = recordQuestionResult(curSubject, qIndex, correct);
+  pauseQuestionClock();
+  const usedSeconds=Math.round((questionClock?.elapsed||0)/100)/10;
+  questionClock=null;
   const answerRecord = {
     id:`${Date.now()}_${curSubject}_${qIndex}`,
     questionId:q.id || `${curSubject}_${qIndex}`,
@@ -3377,7 +3401,7 @@ function choose(btn, correct, qIndex){
     userAnswer:btn.textContent,
     correctAnswer:correctText(qIndex),
     isCorrect:!!correct,
-    usedSeconds:0,
+    usedSeconds,
     date:todayKey(),
     createdAt:new Date().toISOString()
   };
@@ -3744,7 +3768,7 @@ function getParentReport(){
     const qstats = store.qstats[key] || {};
     for(const idx in qstats){
       const st = qstats[idx], q = DATA[key].questions[Number(idx)];
-      if(q && st.wrongs>0 && !st.mastered)
+      if(q && inScope(q) && st.wrongs>0 && !st.mastered)
         recentWrong.push({subject:DATA[key].name, q:q.q, tags:q.tags||[], wrongs:st.wrongs});
     }
   }
@@ -4923,6 +4947,16 @@ function refineFocus(k,d){
  const used=new Set();
  for(const q of d.questions){
    if(q.retired||q.sameAs!=null)continue;
+   if(k==="geography" && q.q.includes("省会")){
+     const forward=q.q.match(/^(.+?)的省会(?:城市|或行政中心)是/);
+     const reverse=q.q.match(/^(.+?)是哪个省/);
+     if(forward||reverse){
+       const pair=forward?[forward[1],q.o[q.a]]:[q.o[q.a],reverse[1]];
+       const key=pair.join("·");
+       if(used.has(key))q.retired="同一行政区与城市配对只保留一次";
+       else {used.add(key);q.focus=key}
+     }
+   }
    const word=q.focus;
    if(k==="idiom"&&word&&!q.id.startsWith("course-")){
      if(/高瞻远瞩|不言而喻|豁然开朗|别出心裁|心旷神怡|胸有成竹|恍然大悟|大公无私|理直气壮|脍炙人口|惟妙惟肖|精雕细刻|不屈不挠|意味深长|赏心悦目|夜以继日|川流不息|栩栩如生|津津有味/.test(word))q.gradeMin=Math.max(5,q.gradeMin);
@@ -4941,11 +4975,39 @@ function refineFocus(k,d){
  }
 }
 
+function reviewAmbiguities(){
+ const edits={
+   "chemistry-32":["洗澡后，原本干燥的凉镜面上出现细小水珠。水没有直接溅到镜子上，水珠主要是怎样形成的？","水蒸气遇冷凝结","玻璃熔化|镜框里的冰融化|镜面上的水蒸发","浴室里有很多看不见的水蒸气。它们碰到较冷的镜面，凝结成看得见的小水珠。"],
+   "physics-60":["雨后，水滴为什么能让太阳光呈现彩虹的颜色？","不同颜色的光偏折程度不同","水滴只让红光通过|水滴把所有光吸收了|各种颜色都沿同一方向射出","太阳光在水滴中发生折射和反射。各色光偏转的角度不同，我们就能看到连续的彩色光带。"],
+   "physics-104":["三棱镜把白光分成连续的彩色光带，这种现象叫什么？","色散","光的反射|光的吸收|光的直线传播","白光包含多种颜色的光。它们通过三棱镜时偏折程度不同，因此分开，这叫色散。"],
+   "physics-113":["忽略摩擦，把同一箱子匀速送到相同高度。沿平缓的斜坡向上推，比竖直向上提有什么特点？","用力较小，移动距离较长","用力较小，移动距离较短|用力较大，移动距离较短|用力相同，移动距离相同","沿斜坡走的路比竖直上升的距离长。忽略摩擦时，走较长的路可以省力。"],
+   "physics-121":["在普通小房间说话，为什么常听不到与原声分开的回声？","反射声很快返回，和原声混在一起","声音到墙边就完全消失|声音只能向前传播|墙壁不会反射声音","墙壁能反射声音。小房间里声音往返路程短，原声和反射声到达人耳的时间很接近。"],
+   "geography-175":["从北京前往上海，在上北下南的地图上，大致朝哪个方向走？","东南方","西南方|东北方|西北方","上海在北京以东、以南。在上北下南的地图上，上海位于北京右下方。"],
+   "geography-75":["俄罗斯首都莫斯科位于哪个大洲？","欧洲","大洋洲|亚洲|北美洲","俄罗斯横跨亚洲和欧洲。莫斯科在乌拉尔山脉以西，位于欧洲。"],
+   "geography-83":["埃及首都开罗位于哪个大洲？","非洲","南美洲|亚洲|大洋洲","埃及的西奈半岛在亚洲，大部分国土在非洲。开罗在尼罗河畔，位于非洲。"],
+   "v2-geo-country-43":["瑞士联邦政府所在地是哪座城市？","伯尔尼","日内瓦|苏黎世|洛桑","瑞士的联邦政府和议会设在伯尔尼。苏黎世虽是大城市，但不是联邦政府所在地。"],
+   "v2-history-9-1":["东汉末年，赤壁之战对后来的局势有什么影响？","为三国鼎立奠定基础","曹操随即统一全国|东汉当年就灭亡了|孙刘联军随即统一北方","孙刘联军在赤壁击败曹操，阻止了他迅速统一南北。后来魏、蜀、吴三个政权先后建立。"],
+   "v2-science-19-1":["想比较斜坡的陡缓对小车快慢的影响。用同一辆小车从静止开始滑行相同距离，应该怎样做？","改变坡度，测量用时","保持坡度，改变车重|改变车重，同时改变坡度|保持坡度，改变路程","只改变斜坡的陡缓，其他条件保持相同。滑行相同距离，用时越短，说明小车的平均速度越快。"]
+ };
+ const duplicate=new Set(["v2-geo-country-48","geography-121","geography-94","biology-169","v2-geo-country-26"]);
+ for(const d of Object.values(DATA))for(const q of d.questions){
+   if(duplicate.has(q.id)||(/省会或行政中心/.test(q.q)&&q.q.startsWith(q.o[q.a])))
+     q.retired=q.id==="v2-geo-country-48"?"迁都进度须定期复核":q.id==="v2-geo-country-26"?"相关地位有争议":"重复考点或题干直接给出答案";
+   if(q.id==="physics-102")q.explain="面对平面镜时，从你站的位置看，右手和它的像都在你的右侧。可以在右手戴个手环，对着镜子观察。";
+   if(q.id==="reading-51")q.explain="秋天向南飞，到温暖的地方过冬。春天又飞回北方繁殖。两个季节的目的都要读出来。";
+   if(q.id==="reading-52")q.explain="原文列出太阳、星星和地球磁场。强风可能让鸟偏离路线，不是文中列出的导航线索。";
+   if(q.id==="reading-53")q.explain="先写大雁什么时候飞、飞向哪里，再写怎样辨认方向，都是围绕迁徙来讲的。";
+   if(!Object.hasOwn(edits,q.id))continue;
+   const [title,answer,others,why]=edits[q.id];
+   q.q=title;q.explain=why;q.o=others.split("|");q.o.splice(q.a,0,answer);
+   if(q.id==="v2-history-9-1")q.unit="东汉末年";
+ }
+}
 function qualityPass(){
  const before=new Map();
  for(const d of Object.values(DATA))for(const q of d.questions)before.set(q,{q:q.q,o:JSON.stringify(q.o)});
  qualityLanguages(DATA);qualityMath(DATA);qualityScience(DATA);
- addChinese();addEarly();languageLab();sharpen();physicalNotes(DATA);biologyNotes(DATA);geoNotes(DATA);
+ addChinese();addEarly();languageLab();sharpen();physicalNotes(DATA);biologyNotes(DATA);geoNotes(DATA);reviewAmbiguities();
  DATA.reading.name="语文";
  const en=DATA.english.cards.filter(c=>c.word&&c.emoji),idioms=DATA.idiom.cards.filter(c=>c.word);
  for(const [k,d] of Object.entries(DATA)){
@@ -6130,11 +6192,13 @@ function prepareLessons(){
       used.add(q.id);
       const answer=q.o[q.a];
       const why=/^正确答案是/.test(q.explain)?"":q.explain;
-      return {fromGrade:q.gradeMin,front:[q.text,q.q].filter(Boolean).join("\n\n"),back:"答案："+answer+(why?"\n"+why:""),tag:"小挑战",lv:q.lv,choices:shuffleQuestionOptions(q).o,answer};
+      return {sourceQ:q.id,fromGrade:q.gradeMin,front:[q.text,q.q].filter(Boolean).join("\n\n"),back:"答案："+answer+(why?"\n"+why:""),tag:"小挑战",lv:q.lv,choices:shuffleQuestionOptions(q).o,answer};
     }
     for(let i=0;i<cards.length;i++){
       const c=cards[i];
-      if(c.word==="逆推法"){
+      if(c.front?.startsWith("面对平面镜举起右手")){
+        c.back="答案：右侧。\n从你站的位置看，右手和它在镜中的像都在你的右侧。试着在右手戴个手环，对着镜子观察。";
+      }else if(c.word==="逆推法"){
         cards[i]={front:"一个数加上 3 等于 10，这个数是多少？",tag:"逆推法",lv:1,choices:["3","7","13"],answer:"7",back:"这个数是 7。\n倒着算：10 − 3 = 7。\n验算：7 + 3 = 10。"};
       }else if(c.word==="倒着想"){
         cards[i]={front:"小猫吃掉了 3 条鱼，妈妈又送来 5 条。现在有 10 条鱼，原来有几条？",tag:"🐱 倒着想",lv:1,choices:["5 条","8 条","12 条"],answer:"8 条",back:"原来有 8 条鱼。\n第一步：先把妈妈送的 5 条拿回去，10 − 5 = 5。\n第二步：再把吃掉的 3 条补回来，5 + 3 = 8。\n验算：8 − 3 + 5 = 10，正好！"};
@@ -6161,7 +6225,48 @@ function pickPractice(i){
   note.textContent=hit?"⭐ 答对啦！说说你是怎么想的？":"你选了「"+c.choices[i]+"」。一起看看原因吧！";
 }
 
-runStartupStep("practice-cards",prepareLessons);runStartupStep("card-scope",gradeCards);
+runStartupStep("practice-cards",prepareLessons);
+// Append only. Existing per-subject positions are used by saved learning records.
+function addFirstYearObservations(){
+ const groups={
+  physics:["身边的现象",[
+   ["球停在平地上。小雨用手向前推，球开始滚动。是什么让球动起来？","手的推力","球的颜色|球上的花纹|球的名字","手推球时给了球一个力，球就从静止变成了运动。"],
+   ["窗外的小旗朝一边飘，树叶也在摇。最可能是什么原因？","起风了","天黑了|气温升高了|地面变湿了","流动的空气就是风。风能吹动旗子，也能吹动树叶。"],
+   ["用手电筒照白墙，想在墙上留下小熊的影子，纸板小熊该放在哪里？","手电筒和墙之间的光路上","手电筒后面|墙的另一边|光束旁边","纸板挡住一部分光，墙上照不到光的地方就出现了影子。"],
+   ["小乐在教室门外听见铃响。他靠什么知道铃响了？","耳朵听到声音","眼睛看到颜色|鼻子闻到味道|手摸到形状","铃声能通过空气传到耳朵。即使没看到铃，也能听见它响。"],
+   ["想让玩具车沿斜板自己往下滚，斜板应该怎样放？","一头高，一头低","两头都平放在地上|两头放在一样高的书上|整块板平放在桌上","一头垫高后，板面就有了斜坡。车从高处松手，会沿坡向低处滚。"],
+   ["小熊想隔着一块材料看清窗外的小鸟，选哪一种？","干净透明的玻璃","厚纸板|木板|不透明的布","透明玻璃能让光透过，小鸟反射的光穿过玻璃进入眼睛。"]
+  ]],
+  chemistry:["材料观察",[
+   ["冰块放在温暖的房间里，一会儿变成了什么？","液态的水","一块盐|一堆沙|一片纸","冰受热会融化，原来硬硬的冰变成了能流动的水。"],
+   ["把同一杯水倒进方盒里，水的形状会怎样？","跟着盒子的形状改变","一直保持杯子的形状|变成坚硬的方块|变成许多小球","液态水能流动，没有固定的形状。换了容器，水的形状也会跟着变。"],
+   ["杯里有水和几颗小石子。只想捞出石子，哪样工具最方便？","孔比石子小的漏勺","一根吸管|一根细线|一张邮票","水能从小孔流走，石子比孔大，就留在漏勺里了。"],
+   ["桌上洒了几滴清水。哪种材料最容易把水吸进去？","干纸巾","塑料尺|玻璃片|金属勺","纸巾里有许多细小的空隙，水会进入这些空隙。"],
+   ["老师把少量白糖放进一大杯温水里搅拌。糖粒看不见了，糖去了哪里？","溶在水里了","全跑到空气里了|变成了杯子|变成了小石子","糖溶解后分散在水里。看不见糖粒，不能说明糖消失了。"],
+   ["洗好的湿毛巾晾在通风处，慢慢干了。水主要去了哪里？","变成水蒸气进入空气","变成毛巾上的花纹|变成了灰尘|全都变成了冰","毛巾里的水慢慢蒸发。水蒸气看不见，却能混在空气里。"]
+  ]],
+  biology:["小小观察员",[
+   ["观察一株小草，哪一部分通常长在土里，帮助它吸水？","根","花|果实|种子","小草的根伸进土里，能吸收水分，也能帮助小草站稳。"],
+   ["一条毛毛虫长大后变成蛹。这是蝴蝶的一生，接下来会出现什么？","蝴蝶成虫","小蝌蚪|小蜗牛|小蜘蛛","蝴蝶的一生要经历卵、幼虫、蛹和成虫。毛毛虫就是它的幼虫。"],
+   ["一株小苗昨天高5厘米，今天高6厘米。能确定什么？","小苗长高了","小苗开花了|小苗结果了|小苗多了两片叶子","用同样的方法量，6厘米比5厘米多1厘米。只量高度还不能知道有没有开花。"],
+   ["观察小鸟时，怎样做最不容易打扰它？","在远处安静地看","用树枝碰鸟窝|大喊让它回头|伸手抓住它","远远地观察，不碰鸟窝，才能看到小鸟平时的样子。"],
+   ["春天，树枝上冒出了嫩绿的小芽。哪一项是亲眼看到的？","枝头有绿色的小芽","树明天一定开花|树已经十岁了|所有的芽都会结果","颜色和小芽可以直接看到。树龄和以后的变化还需要更多线索。"],
+   ["发现一只小动物，想记下它怎样移动，应该写哪句话？","它一跳一跳地向前走","它的身体是绿色的|它住在水边|它有两只眼睛","一跳一跳写的是运动方式。颜色、住处和眼睛数量是别的观察项目。"]
+  ]],
+  history:["时间与往事",[
+   ["小禾留下三张照片，哪一张拍得最早？","刚出生时","满一岁时|三岁生日时|上小学第一天","出生在最前面。按年龄从小到大排，就能找到最早的照片。"],
+   ["想知道学校十年前的校门是什么样子，哪样材料最有用？","十年前拍的校门照片","今天的课程表|明天的菜单|未来校园的想象画","要找时间和地点都对得上的材料。老照片记录了当时的校门。"],
+   ["奶奶想讲她小时候的上学故事。小乐问哪一句最合适？","您那时怎么去学校？","明天我们吃什么？|今天几点睡觉？|我现在坐哪里？","“那时”指奶奶上学的年代，问题能帮助她回忆过去的生活。"],
+   ["两张同一地点的照片，旧照片里是木桥，新照片里是石桥。从照片能知道什么？","桥用的材料变了","桥是谁修的|修桥花了多少钱|修桥用了几天","看照片能比较木头和石头。修桥的人、费用和时间还得查其他记录。"],
+   ["小星给同一周的照片标上时间。哪张照片应该排在星期二和星期四之间？","星期三拍的","星期一拍的|星期五拍的|星期六拍的","同一周里，星期二之后是星期三，再过一天才是星期四。"],
+   ["家里有一封很久以前的信。想知道它是哪年写的，先找什么？","写信人写下的日期","信纸的颜色|信纸有多厚|信里有几个字","日期里常写着年、月、日。纸张颜色和字数不能直接告诉我们是哪一年。"]
+  ]]
+ };
+ for(const [subject,[tag,rows]] of Object.entries(groups))
+   for(const [title,answer,other,why] of rows)addLesson(subject,1,tag,title,answer,other.split("|"),why);
+}
+runStartupStep("first-year",addFirstYearObservations);
+runStartupStep("card-scope",gradeCards);
 // 自编专题采用独立题号，始终追加，已发布的行次不可重排。
 const termUnits=[];
 let termGrade=1,termHalf=1,termUnit=null;
@@ -6247,7 +6352,7 @@ function termResult(){
 runStartupStep("term-practice",installTerms);
 // Progress and the wrong-answer book use stable array indices. Never write to a partial bank.
 runStartupStep("complete-bank",()=>{
- const expected={english:989,idiom:740,reading:312,geography:412,biology:361,chemistry:225,physics:232,math:877,cantonese:120,comprehensive:111,olympiad:119,history:108};
+ const expected={english:989,idiom:740,reading:312,geography:412,biology:367,chemistry:231,physics:238,math:877,cantonese:120,comprehensive:111,olympiad:119,history:114};
  const missing=Object.entries(expected).filter(([k,n])=>DATA[k]?.questions.length!==n).map(([k])=>k);
  if(missing.length||termUnits.length!==48||!window.XUEBA_ADAPTIVE)throw Error("题库加载不完整 "+missing.join(","));
 });

@@ -46,6 +46,7 @@ for (const q of subject.questions) {
   assert.ok(q.explain && q.explain.includes(q.o[q.a]), `${q.id} 解析没有说出正确答案`);
   assert.ok(q.lv === 1 || q.lv === 2, `${q.id} 超过启蒙难度`);
   if(q.type !== 'meaning') assert.ok(!q.audioText, `${q.id} 的朗读可能泄露答案`);
+  if(q.type === 'meaning') assert.notEqual(q.audioText,q.o[q.a],q.id+' 直接给出答案');
   if(q.type === 'scene' || q.type === 'reverse') assert.ok(!q.q.includes(q.o[q.a]), `${q.id} 题干泄露答案`);
   types.set(q.type, (types.get(q.type) || 0) + 1);
 }
@@ -73,9 +74,9 @@ vm.runInContext(html.slice(html.indexOf('function baseGradeBand('),html.indexOf(
 for(const level of [1,2]) {
   assert.deepEqual(Array.from(gradeContext.baseGradeBand('cantonese',level)),[0,6],'粤语启蒙不应被学校年级筛掉');
 }
-assert.ok(html.includes('data/cantonese.js?v=cantonese-20260926'));
+assert.ok(html.includes('data/cantonese.js?v='));
 assert.ok(html.includes('adaptive-engine.js?v=adaptive3'));
-assert.ok(html.includes('data/curriculum-enhancements.js?v=cantonese-20260926'));
+assert.ok(html.includes('data/curriculum-enhancements.js?v='));
 assert.ok(/FREE_SUBJECTS[^\n]*"cantonese"/.test(html));
 const curriculum = fs.readFileSync(path.join(root, 'data/curriculum-enhancements.js'), 'utf8');
 assert.match(curriculum, /SUBJECT_ORDER[^\n]*"cantonese"/);

@@ -18,10 +18,8 @@
   }
   function make(subject, id, grade, unit, tag, level, type, question, options, answer, explanation, extra){
     const ext = extra || {};
-    return Object.assign({id, subject, grade, unit, tag, level, type, question, options, answer, explanation, verified:true,
-      quality:{factChecked:true,answerChecked:true,distractorChecked:true,explanationChecked:true,templateGroup:`${subject}-${tag}`,reviewedBy:"script-reviewed"}}, ext, {
-      quality:Object.assign({factChecked:true,answerChecked:true,distractorChecked:true,explanationChecked:true,templateGroup:`${subject}-${tag}`,reviewedBy:"script-reviewed"}, ext.quality || {})
-    });
+    const quality={templateGroup:ext.quality?.templateGroup || `${subject}-${tag}`,reviewStatus:"pending"};
+    return {...ext,id,subject,grade,unit,tag,level,type,question,options,answer,explanation,quality};
   }
   // A concept contributes ten distinct practice prompts without changing saved question IDs.
   // Each fact below is authored for the concept; only same-kind facts form distractors.
@@ -67,8 +65,8 @@
         const options = (item.options || []).map(clean).filter(Boolean);
         const answer = clean(item.answer);
         const fp = [clean(item.question), answer, clean(item.tag||item.unit)].join("\u0001");
-        if(!item.id || !item.question || options.length < 2 || !answer || !options.includes(answer) || item.verified !== true){
-          stats.invalid.push({subject,id:item.id||"",reason:"字段、选项、答案或 verified 不合格"}); return;
+        if(!item.id || !item.question || options.length !== 4 || new Set(options).size !== 4 || !answer || !options.includes(answer) || !clean(item.explanation) || item.verified === false){
+          stats.invalid.push({subject,id:item.id||"",reason:"字段、选项、答案或解析不合格"}); return;
         }
         if(ids.has(clean(item.id)) || fingerprints.has(fp)){ stats.skipped[subject]++; return; }
         const q = {
@@ -76,7 +74,7 @@
           subject, gradeMin:Number(item.gradeMin || item.grade || 1), gradeMax:Number(item.gradeMax || item.grade || 6),
           unit:clean(item.unit), tag:clean(item.tag), tags:[clean(item.tag)], lv:Number(item.level || 1),
           type:item.type || "single", courseType:item.courseType || "core", practiceType:item.practiceType || "concept",
-          explain:clean(item.explanation), verified:true, verifiedAt:"2026-07-13", sourceCategory:"V2追加题库/人工审核",
+          explain:clean(item.explanation), sourceCategory:"V2追加题库",
           quality:item.quality || null, passageId:item.passageId || null
         };
         if(item.text) q.text = item.text;

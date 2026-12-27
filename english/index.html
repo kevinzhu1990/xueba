@@ -3356,12 +3356,18 @@ const glosses={
   "time": "时间；次数",
   "nice": "友好的；令人愉快的"
 };
+const soundGroups=new Map();
+["one|won","two|to|too","four|for","eight|ate","eye|i","sea|see","sun|son","here|hear","there|their|they're","no|know","right|write","meet|meat","buy|by|bye","wear|where","high|hi","hour|our","road|rode","red|read|reed","color|colour","favorite|favourite","kilogram|kilogramme","first|1st","second|2nd","third|3rd","fourth|4th","fifth|5th","twelfth|12th","twentieth|20th","twenty-first|21st","twenty-third|23rd","thirtieth|30th","every day|everyday","new|knew","week|weak","flower|flour","pair|pear","blue|blew","dear|deer","night|knight","be|bee"].forEach((group,id)=>{
+ for(const word of group.split("|"))soundGroups.set(word,id);
+});
 function alternatives(i,mode,r){
  const ids=[i],seen=new Set(),related=scope==='book'?studyBooks[plan.book][1][plan.lesson][1]:[];
  const meaning=n=>cn(n).split(/[；（，、]/).filter(Boolean);
  const add=n=>{
   if(n>=WORD_COUNT||ids.length===3||ids.includes(n)&&n!==i)return;
   const keys=[...meaning(n),target(n),yue(n),en(n).toLowerCase()];
+  const group=soundGroups.get(en(n).toLowerCase());
+  if(!course && mode===1 && group!=null)keys.push("sound:"+group);
   if(keys.some(k=>seen.has(k)))return;
   keys.forEach(k=>seen.add(k));
   if(n!==i)ids.push(n);

@@ -112,9 +112,7 @@
       practiceType: opts.practiceType || (level>=4 ? "reasoning" : level>=3 ? "application" : "concept"),
       explain,
       optionExplanations: opts.optionExplanations || options.map(o=>o===answer ? `「${o}」正确。${explain}` : `「${o}」不符合题目条件。`),
-      verified: true,
-      verifiedAt: "2026-07",
-      sourceCategory: opts.sourceCategory || "教材/权威百科/人工审核",
+      sourceCategory: opts.sourceCategory || "课程拓展题库",
       ambiguityNote: opts.ambiguityNote || ""
     });
   }
@@ -234,12 +232,6 @@
           q.a = 0;
           q.explain = "影子总在光照来的反方向，长短和位置会随太阳方向和高度变化。";
         }
-        if(q.q && q.q.includes("照镜子时，你举右手")) {
-          q.q = "照镜子时，镜像为什么看起来左右相反？";
-          q.o = ["镜面把前后方向反过来，我们转身比较时觉得左右相反","镜子真的把左手变成右手","镜子会改变人的身体","镜子只反射左边"];
-          q.a = 0;
-          q.explain = "镜面反射更准确地说是前后方向反转；我们把镜中人想象成转过身来，才会觉得左右相反。";
-        }
         if(q.q && q.q.includes("看见镜子里的自己")) {
           q.explain = "镜子能反射照到它上面的光，光进入我们的眼睛，所以我们能看见镜子里的自己。";
         }
@@ -267,9 +259,7 @@
         q.tag = q.tag || (q.tags && q.tags[0]) || q.unit;
         q.tags = q.tags || [q.tag];
         q.id = q.id || `${subject}-${i}`;
-        q.verified = q.verified !== false;
-        q.verifiedAt = q.verifiedAt || "2026-07";
-        q.sourceCategory = q.sourceCategory || "自建题库/人工审核";
+        q.sourceCategory = q.sourceCategory || "自建题库";
       });
     });
   }

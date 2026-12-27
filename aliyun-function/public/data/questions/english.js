@@ -43,9 +43,26 @@
   opposites.forEach(([w,ans],i)=>add(`opposite-${i+1}`,"基础词汇","反义词",3,w==="old"?'What is the opposite of “old” when describing a book?':`What is the opposite of “${w}”?`,[ans,...oppositeChoices[ans].split(" ")],ans,`${w} 和 ${ans} 在这里分别表示${contrasts[i]}。`));
   const sentences=[["I am happy.","I happy am.","I am happily.","Am I happy."],["This is a book.","This are a book.","This is book.","These is a book."],["I have an apple.","I has an apple.","I have a apple.","I am an apple."],["She is my teacher.","She are my teacher.","She my teacher is.","She is teacher my."],["They play football.","They plays football.","They playing football.","They is play football."],["He likes milk.","He like milk.","He liking milk.","He is like milk."],["We are students.","We is students.","We am students.","We students are."],["There is a cat.","There are a cat.","There is cat.","There be a cat."],["Can you swim?","Can you swims?","Do you can swim?","Can swim you?"],["My name is Amy.","My name are Amy.","My name Amy is.","I name is Amy."],["The dogs are big.","The dogs is big.","The dog are big.","The dogs big are."],["She can dance.","She can dances.","She cans dance.","She is can dance."],["It is sunny.","It are sunny.","It sunny is.","It is sun."],["I like red apples.","I likes red apples.","I like reds apples.","I am like red apples."],["Open your book.","Opens your book.","Open you book.","Opening your book."]];
   const sentenceClues=["我很开心","这是一本书","我有一个苹果","她是我的老师","他们踢足球","他喜欢牛奶","我们是学生","那里有一只猫","你会游泳吗","我的名字是艾米","这些狗很大","她会跳舞","天气晴朗","我喜欢红苹果","打开你的书"];
-  sentences.forEach(([ans,...wrong],i)=>add(`sentence-${i+1}`,"句型","句型判断",3,`哪句英语正确表达“${sentenceClues[i]}”？`,four(ans,...wrong),ans,`正确句子是 ${ans} 注意主语、动词和名词的搭配。`));
+  const grammar=[
+    "I 和 am 搭配，happy 放在 am 后面表示心情。","This 指一本书，用 is。book 是可数名词，这里要加 a。","I 后用 have，apple 以元音音素开头，用 an。",
+    "She 表示她，后面用 is，my teacher 表示我的老师。","They 指他们，一般现在时用动词原形 play。","He 是第三人称单数，一般现在时 like 要变成 likes。",
+    "We 表示我们，搭配 are。student 也要用复数 students。","一只猫是 a cat，表示有一只猫用 There is a cat。","can 提到句首表示提问，后面用 swim 的原形。",
+    "主语是单数的 My name，后面用 is。","dogs 表示多只狗，后面用 are。","can 后接动词原形 dance，不加 s。",
+    "描述天气可以用 It is 加形容词，sunny 表示晴朗的。","I 后用 like，red 修饰苹果，复数标记加在 apple 上。","请别人做一件事时，句子可以直接用动词原形 Open 开头。"
+  ];
+  sentences.forEach(([ans,...wrong],i)=>add(`sentence-${i+1}`,"句型","句型判断",3,`哪句英语正确表达“${sentenceClues[i]}”？`,four(ans,...wrong),ans,`${ans} ${grammar[i]}`));
   const fills=[["I ___ a book.","have",["has","am","are"]],["She ___ happy.","is",["are","am","be"]],["They ___ football.","play",["plays","playing","is play"]],["I ___ run.","can",["am","is","has"]],["He ___ a dog.","has",["have","is","are"]],["We ___ friends.","are",["is","am","be"]],["The sun is ___.","bright",["run","book","teacher"]],["Please ___ water.","drink",["drinks","drinking","is"]],["I ___ apples.","like",["likes","am","has"]],["___ is your name?","What",["Where","Who","How"]]];
-  fills.forEach(([q,ans,wrong],i)=>add(`fill-${i+1}`,"句型","句子补全",3,q,four(ans,...wrong),ans,`填入 ${ans} 后，句子结构和意思都正确。`));
+  const contexts=[
+    ["我有一本书。","这里表示拥有，主语 I 搭配 have。"],["她很高兴。","主语是 She，用 is 连接表示心情的 happy。"],
+    ["他们踢足球。","They 后面用动词原形 play。"],["我会跑步。","can 表示有能力做某事，后面接动词原形 run。"],
+    ["他有一只狗。","表示拥有时，He 后面用 has。"],["我们是朋友。","主语 We 表示多人，搭配 are。"],
+    ["太阳很明亮。","bright 表示明亮的，放在 is 后面描述太阳。"],["请喝水。","用 Please 提出请求，后面接动词原形 drink。"],
+    ["我喜欢苹果。","I 后面用 like，apples 表示苹果这一类水果。"],["你叫什么名字？","问名字用 What。Where 用来问地点。"]
+  ];
+  fills.forEach(([q,ans,wrong],i)=>{
+    const [hint,why]=contexts[i];
+    add(`fill-${i+1}`,"句型","句子补全",3,hint+" "+q,[ans,...(i===6?["dark","cold","quiet"]:wrong)],ans,q.replace("___",ans)+" "+why);
+  });
   const passages=[
     ["Tom has a red ball. He plays with it after school.",[["What color is the ball?","Red.",["Blue.","Green.","Black."]],["When does Tom play?","After school.",["At breakfast.","At night.","Before school."]],["What does Tom have?","A ball.",["A book.","A dog.","A bike."]]]],
     ["Mary is in the garden. She sees two small birds and gives them some water.",[["Where is Mary?","In the garden.",["In the classroom.","In the shop.","On the bus."]],["How many birds does she see?","Two.",["One.","Three.","Four."]],["What does Mary give the birds?","Some water.",["Some apples.","A book.","A ball."]]]],

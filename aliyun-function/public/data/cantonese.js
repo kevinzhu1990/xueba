@@ -4,18 +4,18 @@
   const rawUnits=[
     {name:"问候礼貌",emoji:"👋",items:[
       ["你好","nei5 hou2","见面时说的你好","下午第一次见到新同学，先打招呼。"],
-      ["早晨","zou2 san4","早上好","早上进教室，向老师问好。"],
+      ["早晨","zou2 san4","早上好","早上进教室，想用一句专门的早安问候。"],
       ["再见","zoi3 gin3","分别时说再见","放学后与同学分别。"],
       ["唔该","m4 goi1","请人帮忙或接受服务时说谢谢","同学帮你打开门，你想向对方道谢。"],
       ["多谢","do1 ze6","收到礼物或赞美时说谢谢","朋友送给你一份生日礼物。"],
       ["对唔住","deoi3 m4 zyu6","做错事时说对不起","不小心踩到同学的脚，主动道歉。"],
       ["唔紧要","m4 gan2 jiu3","回应道歉时说没关系","同学不小心碰到你并道歉，你表示没关系。"],
-      ["请问","cing2 man6","礼貌地开始提问","想向不认识的人问路，先礼貌地开口。"]
+      ["请问","cing2 man6","礼貌地开始提问","想问路，在问题前加上表示礼貌提问的两个字。"]
     ]},
     {name:"家人朋友",emoji:"🏠",items:[
       ["阿爸","aa3 baa4","爸爸","向朋友介绍自己的爸爸。"],
       ["阿妈","aa3 maa1","妈妈","放学见到妈妈，叫她一声。"],
-      ["哥哥","go4 go1","哥哥","介绍家里比自己年长的男孩。"],
+      ["哥哥","go4 go1","哥哥","介绍和自己同父同母、年龄比自己大的男孩。"],
       ["家姐","gaa1 ze1","姐姐","介绍自己的姐姐。"],
       ["细佬","sai3 lou2","弟弟","介绍自己的弟弟。"],
       ["阿妹","aa3 mui2","妹妹","介绍自己的妹妹。"],
@@ -59,6 +59,11 @@
     items:unit.items.map(([phrase,jyutping,meaning,scene])=>({phrase,jyutping,meaning,scene}))
   }));
 
+  const clues={
+        "哥哥":"比自己年长的亲兄弟","苹果":"可以连皮吃的常见水果，果心有籽",
+        "牛奶":"从奶牛身上挤出的奶","老师":"在学校教学生的人",
+        "同学":"和你在同一个班读书的伙伴","写字":"用笔把汉字一笔一画写出来"
+      };
   function buildSubject(){
     const cards=[], questions=[];
     units.forEach((unit,unitIndex)=>unit.items.forEach((item,itemIndex)=>{
@@ -67,17 +72,19 @@
       cards.push({front:`${unit.emoji} ${item.phrase}`,
         back:`意思：${item.meaning}\n粤拼：${item.jyutping}\n场景：${item.scene}`,
         cantonese:item.phrase,jyutping:item.jyutping,tag:unit.name,lv:1});
+      const definitions=Object.hasOwn(clues,item.phrase);
       questions.push({id:`${id}-meaning`,type:"meaning",lv:1,tag:unit.name,
-        q:`“${item.phrase}”在粤语里是什么意思？`,o:[item.meaning,...wrongs.map(w=>w.meaning)],a:0,
-        audioText:item.phrase,explain:`正确答案是「${item.meaning}」。场景：${item.scene}`});
+        q:`“${item.phrase}”在粤语里是什么意思？`,o:[item,...wrongs].map(w=>definitions?(clues[w.phrase]||w.meaning):w.meaning),a:0,
+        audioText:item.phrase,explain:definitions?`“${item.phrase}”指${clues[item.phrase]}。粤拼是 ${item.jyutping}。`:`正确答案是「${item.meaning}」。场景：${item.scene}`});
       const reversePrompt=item.meaning.includes(item.phrase)
         ? `粤拼“${item.jyutping}”对应哪句粤语？`
         : `要表达“${item.meaning}”，应选哪句粤语？`;
       questions.push({id:`${id}-reverse`,type:"reverse",lv:2,tag:unit.name,
         q:reversePrompt,o:[item.phrase,...wrongs.map(w=>w.phrase)],a:0,
         explain:`正确答案是「${item.phrase}」。粤拼：${item.jyutping}。`});
+      const sceneOptions=[0,1,3,5].map(offset=>unit.items[(itemIndex+offset)%unit.items.length].phrase);
       questions.push({id:`${id}-scene`,type:"scene",lv:2,tag:unit.name,
-        q:`情境：${item.scene}最合适说哪句粤语？`,o:[item.phrase,...wrongs.map(w=>w.phrase)],a:0,
+        q:`情境：${item.scene}最合适说哪句粤语？`,o:sceneOptions,a:0,
         explain:`最合适说「${item.phrase}」，意思是${item.meaning}。`});
     }));
     return {units,cards,questions};

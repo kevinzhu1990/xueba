@@ -11,13 +11,14 @@ for(const [subject,items] of Object.entries(banks)){
   const localIds=new Set(),localText=new Set();
   for(const q of items){
     const text=String(q.question||"").trim();
-    if(!q.id||!text||!q.unit||!q.tag||!q.subject||!q.grade||!q.level||!q.type||!Array.isArray(q.options)||q.options.length!==4||!q.answer||!q.explanation||q.verified!==true) errors.push(`${subject}/${q.id||"?"}: 必填字段不完整或选项不是4个`);
+    if(!q.id||!text||!q.unit||!q.tag||!q.subject||!q.grade||!q.level||!q.type||!Array.isArray(q.options)||q.options.length!==4||!q.answer||!q.explanation||q.verified===false) errors.push(`${subject}/${q.id||"?"}: 必填字段不完整或选项不是4个`);
     if(new Set((q.options||[]).map(String)).size !== (q.options||[]).length) errors.push(`${subject}/${q.id}: 选项重复`);
     if(!(q.options||[]).includes(q.answer)) errors.push(`${subject}/${q.id}: answer 不在 options 中`);
     if((q.options||[]).filter(x=>String(x)===String(q.answer)).length!==1) errors.push(`${subject}/${q.id}: 正确答案不唯一`);
     const quality=q.quality||{};
-    ["factChecked","answerChecked","distractorChecked","explanationChecked"].forEach(k=>{if(quality[k]!==true)errors.push(`${subject}/${q.id}: quality.${k} 未通过`);});
-    if(!quality.templateGroup||!quality.reviewedBy) errors.push(`${subject}/${q.id}: 缺少质量分组或审核标记`);
+    if(!quality.templateGroup||!quality.reviewStatus) errors.push(`${subject}/${q.id}: 缺少质量分组或复核状态`);
+    if(q.options.some(x=>/只存在于月球|与地理无关|它位于月球表面|它是一条铁路/.test(x))) errors.push(q.id+' 无效干扰项');
+    if(/中国的中国|NaN|undefined/.test(q.explanation))errors.push(q.id+' 解析异常');
     if(String(q.explanation).length<8) errors.push(`${subject}/${q.id}: 解析过短`);
     if(localIds.has(q.id)||seenIds.has(q.id)) errors.push(`${subject}/${q.id}: ID 重复`);
     if(localText.has(text)||seenText.has(text)) errors.push(`${subject}/${q.id}: 题干重复`);

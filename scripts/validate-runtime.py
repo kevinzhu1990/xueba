@@ -50,9 +50,23 @@ with sync_playwright() as pw:
           if(q.gradeMin<=6)active++;
         }
         for(const c of d.cards){
+          if(c.sourceQ){
+            const q=d.questions.find(q=>q.id===c.sourceQ);
+            must(q&&!q.retired&&q.sameAs==null&&q.o[q.a]===c.answer&&q.gradeMin<=c.minSchool,c.sourceQ+' card mismatch');
+          }
+          must(!/可以尝味道|轻轻扇一点气味|左手\(左右相反\)|也不会迷路/.test(c.back+' '+c.front),k+' stale card');
           cards++;must((c.word&&c.mean||c.front&&c.back)&&!String(c.back).includes('前置知识：')&&(!c.choices||c.choices.includes(c.answer)),k+' card');
         }
       }
+      const activeQuestions=Object.values(DATA).flatMap(d=>d.questions).filter(q=>!q.retired&&q.sameAs==null);
+      for(const q of activeQuestions){
+        must(!/中国的中国|它只存在于月球|它与地理无关|它是一条铁路|也不会迷路|左手\(左右相反\)/.test([q.q,q.text,...q.o,q.explain].join(' ')),q.id+' stale question');
+        if(q.id==='geography-75'||q.id==='geography-83')must(q.q.includes('首都'),q.id);
+        if(q.id.startsWith('v2-english-fill-'))must(/[一-龥]/.test(q.q)&&q.explain.includes(q.o[q.a]),q.id);
+      }
+      must(activeQuestions.filter(q=>q.id.startsWith('cantonese-')&&q.id.endsWith('-scene')).length===40,'missing Cantonese scenes');
+      const pairs=activeQuestions.filter(q=>q.subject==='geography'&&q.q.includes('省会')).map(q=>q.focus);
+      must(pairs.every(Boolean)&&new Set(pairs).size===pairs.length,'province duplicates');
       must(all>=4414&&active>2000&&oral>400&&cards>1300,'missing bank');
       must(DATA.geography.questions.find(q=>q.id==="geography-119").o[DATA.geography.questions.find(q=>q.id==="geography-119").a]==='巴西高原','plateau');
       for(let grade=1;grade<=6;grade++){
@@ -67,6 +81,7 @@ with sync_playwright() as pw:
           }
         }
         for(const [k,d] of Object.entries(DATA)){
+          must(d.questions.filter(inScope).length>=6&&visibleLearnCards(d.cards).length>=6,k+grade+' insufficient practice');
           curSubject=k;const items=unmasteredItems(k,'all');
           must(items.every(x=>x.q.gradeMin<=grade&&!x.q.retired&&x.q.sameAs==null)&&visibleLearnCards(d.cards).every(c=>c.minSchool<=grade),k+grade);
         }
@@ -75,8 +90,13 @@ with sync_playwright() as pw:
       for(let i=0;i<12;i++)document.getElementById('learnNext').click();
       must(recallRound.length===6&&learnDeck.every(x=>recallRound.includes(x)),'learning loop');
       topicPractice('口算专项');must(testQueue.length>0&&testQueue.every(x=>x.q.retired==='口算专项'&&x.q.gradeMin===1),'oral');
+      questionClock.elapsed=2200;
       document.querySelectorAll('#qOptions button').forEach(btn=>{if(!answered&&btn.textContent!==correctText(testQueue[0].i))btn.click()});
       must(answered&&!autoNextTimeout,'wrong timer');
+      must(store.answerRecords.at(-1).usedSeconds>=2.2&&store.dailyStats[todayKey()].studySeconds>=2.2,'answer duration');
+      const old=DATA.geography.questions.findIndex(q=>q.id==='geography-121');
+      store.qstats.geography={[old]:{wrongs:2}};store.wrong.geography=[old];
+      must(!getWrongQuestions().some(x=>x.subject==='geography'&&x.i===old)&&!getParentReport().recentWrong.some(x=>x.q===DATA.geography.questions[old].q),'retired in report');
       const record={},q={id:'practice',tag:'example',practiceType:'application',type:'single-choice'};
       let r;for(let n=0;n<6;n++)r=XUEBA_ADAPTIVE.updateMastery(record,'math',{...q,practiceType:n%2?'recall':'application'},true);
       must(r.masteryLevel===4,'mastery');
