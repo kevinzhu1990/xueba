@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 STORE=ROOT/'review'
 OUT=ROOT/'output'
-BASE_SHA='8a663b996878f4b5ce1b6b03ecdaa37ad7728beca74a4bc2ed35a075f505e937'
+BASE_SHA='39be09c7b20ce9233d6dbafaef437ebd8d712d33b44cf232b424a95a893ef892'
 def encode(obj):
     return json.dumps(obj,ensure_ascii=False,sort_keys=True,separators=(',',':'))
 def digest(obj):
@@ -43,11 +43,17 @@ def extract():
             return [row,meaning,cn(i),yue(i),i<720?bank[Math.floor(i/20)][0]:'增补'];
           });
           course=0;
-          return [list,words,cantonese,dialogues,studyBooks,voices,yueVoices,yueLines,lessonVoices,dialogueClips];
+          const audio=terms.map((row,i)=>{
+            const old=schoolIds[i];
+            const pair=[0,1].map(lang=>old<48?[voices,yueVoices][lang][words[old][0]]:
+                  (i<720?clips[720*lang+i]:extraAudio[lang*extra.length+i-720]));
+            return [row[0],list[i][3],...pair,pictures[i]||'',photoIds.indexOf(i)];
+          });
+          return [list,words,cantonese,dialogues,studyBooks,audio,voices,yueVoices,yueLines,lessonVoices,dialogueClips];
         };"""
         p.route(url+'english/',lambda r:r.fulfill(content_type='text/html; charset=utf-8',body=html.replace(anchor,anchor+probe)))
         p.goto(url+'english/',wait_until='domcontentloaded')
-        terms,words,yue,dialogs,books,*clips=p.evaluate('window.reviewIsland()')
+        terms,words,yue,dialogs,books,audio,*clips=p.evaluate('window.reviewIsland()')
         browser.close()
         if errors:raise ValueError(errors[:3])
     rows={}
@@ -65,6 +71,11 @@ def extract():
     for name,seq in [('分级词汇',terms),('英语例句',words),('粤语例句',yue),('情景对话',dialogs),('教材分组',books)]:
         for i,row in enumerate(seq):add('I/'+name+'/'+str(i),row)
     add('I/音频/映射',clips)
+    for i,pair in enumerate(audio):
+        for file in pair[2:4]:
+            if not file or not file.startswith('media/') or not (ROOT/'english'/file).is_file():
+                raise ValueError('缺少录音 '+str(pair))
+        add('A/词图与读音/'+str(i),pair)
     for folder in ['english/media','field']:
         for f in sorted((ROOT/folder).rglob('*')):
             if f.is_file() and f.suffix.lower() in {'.mp3','.webp','.png','.jpg'}:
@@ -121,7 +132,9 @@ def main():
             validate_record(r)
             if current.get(r['id'])!=r['version'] or r['id'] in seen:raise ValueError('重复、未知或过期的审核单 '+r['id'])
             seen.add(r['id'])
-            if r in records:raise ValueError('审核单已导入 '+r['id'])
+            last=next((item for item in reversed(records) if item['id']==r['id'] and item['version']==r['version']),None)
+            if r==last:continue
+            if last and r['date']<last['date']:raise ValueError('审核日期早于现有记录 '+r['id'])
             records.append(r)
         tmp=log.with_suffix('.tmp')
         tmp.write_text(json.dumps(records,ensure_ascii=False,indent=2)+'\n')

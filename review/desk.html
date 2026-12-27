@@ -19,10 +19,10 @@ button,input,select,textarea{font:inherit;color:inherit;background:white;border:
 <script>
 const rows=/*DATA*/[];
 const $=id=>document.getElementById(id),subjects={english:'英语',idiom:'成语',reading:'语文',math:'数学',history:'历史',geography:'地理',cantonese:'粤语',biology:'生物',physics:'物理',chemistry:'化学',olympiad:'奥数',comprehensive:'综合'};
-const names={Q:'题目',C:'学习卡',I:'单词小岛',F:'观察题',M:'媒体'};
+const names={Q:'题目',C:'学习卡',I:'单词小岛',F:'观察题',M:'媒体',A:'词图与读音'};
 const subject=r=>r.id.split('/')[0]==='M'?'媒体':subjects[r.id.split('/')[1]]||r.id.split('/')[1];
 const grade=r=>r.content?.gradeMin??r.content?.minSchool;
-const label=r=>r.content?.q||r.content?.front||r.content?.word||r.content?.title||(Array.isArray(r.content)?r.content.flat(1).slice(0,3).join(' · ').slice(0,80):r.id);
+const label=r=>r.id[0]==='A'&&r.content?r.content.slice(0,2).join(' · '):r.content?.q||r.content?.front||r.content?.word||r.content?.title||(Array.isArray(r.content)?r.content.flat(1).slice(0,3).join(' · ').slice(0,80):r.id);
 const choices=['题意明确，符合年级和使用场景','答案准确且唯一，选项无歧义','解析与依据一致，语言和安全提示合适'];
 let drafts={},filtered=[],current,page=0;const size=25;
 const key='xueba-teacher-drafts-v1';
@@ -64,7 +64,13 @@ function show(r){
  add('h2',label(r));
  if(c.q){add('p',c.o.map((x,i)=>'ABCD'[i]+'  '+x).join('\n'));add('p','标答  '+c.o[c.a]+'\n'+c.explain,'answer')}
  else if(c.back||c.mean){if(c.choices)add('p',c.choices.join(' / '));add('p',c.back||c.mean,'answer')}
- else if(r.id.startsWith('M/')){
+ else if(r.id.startsWith('A/')&&r.content){
+   add('p',c[0]+' · '+c[1]+' '+c[4]);
+   for(const i of [2,3]){
+     add('div',i===2?'英语':'粤语');const el=add('audio','');el.controls=true;el.src='../english/'+c[i];
+     el.onerror=()=>{$('message').textContent='请使用解压后的完整工作台试听。'}
+   }
+ }else if(r.id.startsWith('M/')&&r.content){
    const el=add(r.id.endsWith('.mp3')?'audio':'img','');el.controls=true;el.src='../'+r.id.slice(2);
    el.onerror=()=>{$('message').textContent='媒体需在解压后的工作台查看，请勿仅凭文件名通过。'}
  }else add('p',JSON.stringify(c,null,2));
@@ -73,7 +79,7 @@ function show(r){
  $('evidence').value=draft?.evidence||'';$('note').value=draft?.note||'';
  if(draft)$('reviewer').value=draft.reviewer;
  $('checks').replaceChildren();
- for(const text of (r.content==null?['已核实删除原因和影响']:r.id[0]==='M'?['已实际查看或试听，内容清晰且匹配']:choices)){
+ for(const text of (r.content==null?['已核实删除原因和影响']:['A','M'].includes(r.id[0])?['已实际查看或试听，内容清晰且匹配']:choices)){
    const l=document.createElement('label'),box=document.createElement('input');box.type='checkbox';l.append(box,' '+text);$('checks').append(l)
  }
  $('undo').disabled=!draft;$('pass').disabled=r.state==='题号缺失'
