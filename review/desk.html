@@ -1,0 +1,101 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小学霸 · 教研审核台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#18354b;background:#f1f6fa;font:16px/1.65 system-ui,sans-serif}header{background:#13344b;color:white}header>div,main{max-width:1200px;margin:auto;padding:20px}h1,h2,p{margin:0 0 10px}h1{font-size:24px}h2{font-size:21px}
+button,input,select,textarea{font:inherit;color:inherit;background:white;border:1px solid #b8cdd7;border-radius:9px;padding:9px 12px;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#09846e}button:disabled{opacity:.55;cursor:default}.primary{background:#087766;color:white;border-color:transparent}.danger{color:#a12e31;background:#fff3f0}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row input{flex:1}.split{display:grid;grid-template-columns:32% 1fr;gap:16px;margin-top:14px}section,aside{background:white;border:1px solid #dce6ed;border-radius:16px;padding:20px;min-width:0}aside{padding:10px}#list{max-height:75vh;overflow:auto}#list button{display:block;text-align:left;width:100%;border:0;padding:12px;font-size:15px;overflow-wrap:anywhere;border-bottom:1px solid #e5edf3;border-radius:0}#list .sel{background:#ddf3ed;border-left:4px solid #087766}small,.muted{color:#516e80;font-size:14px}#detail{white-space:pre-wrap;overflow-wrap:anywhere}#detail p{background:#f3f7fb;padding:12px;border-radius:8px}.answer{background:#def5e9!important;color:#095741}label{display:block;margin-top:10px;font-weight:600}label input,textarea{width:100%;display:block;font-weight:400}#checks label{font-size:14px;font-weight:400}#checks input{display:inline;width:auto;accent-color:#087766}#message{color:#963706;font-weight:600}img,audio{max-width:100%}details{margin:12px 0;overflow-wrap:anywhere}summary{cursor:pointer}#tag{font-weight:700;color:#99511a}#counter{font-size:14px;color:#d2edf6}.bar{justify-content:space-between}.bar button{font-size:14px}#badge{padding:10px 0}#panel{scroll-margin:8px}
+@media(max-width:700px){.split{display:block}#list{max-height:190px}section{padding:14px;margin-top:10px}main,header>div{padding:12px}.row input{flex-basis:100%}h1{font-size:21px}}
+</style>
+<header><div class="row bar"><div><h1>小学霸 · 教研审核台</h1><div id="counter"></div></div><button class="primary" id="export">导出审核单</button></div></header>
+<main><div class="row"><select id="state" aria-label="审核状态"></select><select id="subject" aria-label="学科"></select><select id="grade" aria-label="年级"></select><input id="search" placeholder="搜索题干、答案或编号" type="search"></div>
+<div id="badge" class="muted"></div>
+<div class="split"><aside><div class="row bar"><button id="prev">上一页</button><small id="page"></small><button id="next">下一页</button></div><div id="list"></div></aside>
+<section id="panel"><div id="detail"></div><div id="form">
+<label>审核人代号<input id="reviewer" placeholder="请使用教研代号，勿填学生信息"></label>
+<label>核对依据<input id="evidence" placeholder="教材版本和页码、权威资料链接或独立验算过程"></label>
+<label>复核意见<textarea id="note" rows="2" placeholder="说明为什么正确，或写出错误和修改建议"></textarea></label>
+<div id="checks"></div><p class="muted">只记录本地草稿。请导出并交给维护人导入，才会进入发布检查。驳回已经上线的内容不会自动撤回网站。</p>
+<div class="row"><button id="pass" class="primary">通过并看下一条</button><button id="reject" class="danger">驳回</button><button id="undo">撤销本条草稿</button></div></div>
+<div id="message" role="status"></div></section></div></main>
+<script>
+const rows=/*DATA*/[];
+const $=id=>document.getElementById(id),subjects={english:'英语',idiom:'成语',reading:'语文',math:'数学',history:'历史',geography:'地理',cantonese:'粤语',biology:'生物',physics:'物理',chemistry:'化学',olympiad:'奥数',comprehensive:'综合'};
+const names={Q:'题目',C:'学习卡',I:'单词小岛',F:'观察题',M:'媒体'};
+const subject=r=>r.id.split('/')[0]==='M'?'媒体':subjects[r.id.split('/')[1]]||r.id.split('/')[1];
+const grade=r=>r.content?.gradeMin??r.content?.minSchool;
+const label=r=>r.content?.q||r.content?.front||r.content?.word||r.content?.title||(Array.isArray(r.content)?r.content.flat(1).slice(0,3).join(' · ').slice(0,80):r.id);
+const choices=['题意明确，符合年级和使用场景','答案准确且唯一，选项无歧义','解析与依据一致，语言和安全提示合适'];
+let drafts={},filtered=[],current,page=0;const size=25;
+const key='xueba-teacher-drafts-v1';
+try{const old=JSON.parse(localStorage.getItem(key)||'{}');for(const r of rows)if(old[r.id]?.version===r.version)drafts[r.id]=old[r.id]}catch{}
+function option(id,text,value=text){$(id).add(new Option(text,value))}
+option('state','全部状态','');for(const s of ['待处理变更','存量待审','已复核','已驳回','本地草稿'])option('state',s);
+option('subject','全部学科','');for(const s of new Set(rows.map(subject)))option('subject',s);
+option('grade','全部年级','');for(let n=0;n<=7;n++)option('grade',n===0?'启蒙':n===7?'拓展':n+' 年级',n);
+const urgent=r=>!['已复核','存量待审'].includes(r.state);
+rows.sort((a,b)=>Number(urgent(b))-Number(urgent(a))||Number(b.id.startsWith('Q/'))-Number(a.id.startsWith('Q/'))||Number(!!a.content?.retired)-Number(!!b.content?.retired));
+function status(r){return drafts[r.id]?(drafts[r.id].status==='approved'?'草稿 · 通过':'草稿 · 驳回'):r.state}
+function apply(){
+ const text=$('search').value.trim().toLowerCase(),s=$('state').value;
+ filtered=rows.filter(r=>(!$('subject').value||subject(r)===$('subject').value)&&(!$('grade').value||String(grade(r))===$('grade').value)&&(!s||(s==='本地草稿'?drafts[r.id]:s==='待处理变更'?urgent(r):s===r.state))&&(!text||(r.id+JSON.stringify(r.content)).toLowerCase().includes(text)));
+ page=0;show(filtered[0])
+}
+function list(){
+ const count=Object.keys(drafts).length;
+ $('counter').textContent='共 '+rows.length+' 条 · 发布待处理 '+rows.filter(urgent).length+' · 本地草稿 '+count;
+ $('export').disabled=!count;
+ $('badge').textContent='筛选出 '+filtered.length+' 条。存量待审沿用上版内容，尚未取得人工复核记录。';
+ $('list').replaceChildren();$('page').textContent=(filtered.length?page+1:0)+' / '+Math.ceil(filtered.length/size);
+ $('prev').disabled=!page;$('next').disabled=(page+1)*size>=filtered.length;
+ for(const r of filtered.slice(page*size,(page+1)*size)){
+   const b=document.createElement('button'),info=document.createElement('small');
+   info.textContent=subject(r)+' · '+names[r.id[0]]+' · '+status(r);
+   b.append(info,document.createElement('br'),label(r).slice(0,70));if(current===r)b.className='sel';
+   b.onclick=()=>{show(r);if(innerWidth<701)$('panel').scrollIntoView()};$('list').append(b)
+ }
+}
+function show(r){
+ current=r;list();$('detail').replaceChildren();$('message').textContent='';$('form').hidden=!r;
+ if(!r){$('detail').textContent='没有符合条件的条目';return}
+ const c=r.content||{},draft=drafts[r.id],review=r.review;
+ function add(tag,text,cls=''){const el=document.createElement(tag);el.textContent=text;el.className=cls;$('detail').append(el);return el}
+ add('small',r.id+' · '+status(r)+(grade(r)!=null?' · 起始年级 '+grade(r):''));
+ if(c.retired||c.sameAs!=null)add('p','已停用 · '+(c.retired||'同题合并'));
+ if(c.text)add('p',c.text);
+ add('h2',label(r));
+ if(c.q){add('p',c.o.map((x,i)=>'ABCD'[i]+'  '+x).join('\n'));add('p','标答  '+c.o[c.a]+'\n'+c.explain,'answer')}
+ else if(c.back||c.mean){if(c.choices)add('p',c.choices.join(' / '));add('p',c.back||c.mean,'answer')}
+ else if(r.id.startsWith('M/')){
+   const el=add(r.id.endsWith('.mp3')?'audio':'img','');el.controls=true;el.src='../'+r.id.slice(2);
+   el.onerror=()=>{$('message').textContent='媒体需在解压后的工作台查看，请勿仅凭文件名通过。'}
+ }else add('p',JSON.stringify(c,null,2));
+ if(review)add('p',review.reviewer+' · '+review.date+'\n'+review.evidence+'\n'+review.note);
+ const raw=add('details',''),summary=document.createElement('summary');summary.textContent='查看完整字段与版本';raw.append(summary,r.version+'\n'+JSON.stringify(c,null,2));
+ $('evidence').value=draft?.evidence||'';$('note').value=draft?.note||'';
+ if(draft)$('reviewer').value=draft.reviewer;
+ $('checks').replaceChildren();
+ for(const text of (r.content==null?['已核实删除原因和影响']:r.id[0]==='M'?['已实际查看或试听，内容清晰且匹配']:choices)){
+   const l=document.createElement('label'),box=document.createElement('input');box.type='checkbox';l.append(box,' '+text);$('checks').append(l)
+ }
+ $('undo').disabled=!draft;$('pass').disabled=r.state==='题号缺失'
+}
+function persist(){
+ try{localStorage.setItem(key,JSON.stringify(drafts))}catch{$('message').textContent='浏览器无法保存，请立即导出'}
+}
+function decide(status){
+ const reviewer=$('reviewer').value.trim(),note=$('note').value.trim(),evidence=$('evidence').value.trim();
+ if(!reviewer||note.length<6||evidence.length<6){$('message').textContent='请填写代号，核对依据和意见各至少 6 个字。';return}
+ if(status==='approved'&&document.querySelector('#checks input:not(:checked)')){$('message').textContent='请逐项确认后通过。';return}
+ const r=current;drafts[r.id]={id:r.id,version:r.version,status,reviewer,evidence,note,date:new Date().toISOString().slice(0,10)};
+ const i=filtered.indexOf(r)+1;
+ if(filtered[i]){page=Math.floor(i/size);show(filtered[i]);$('list').querySelector('.sel')?.scrollIntoView({block:'nearest'})}else show(r);
+ $('message').textContent='已记录 '+r.id+'，请记得导出。';persist()
+}
+$('pass').onclick=()=>decide('approved');$('reject').onclick=()=>decide('rejected');
+$('undo').onclick=()=>{delete drafts[current.id];persist();show(current)};
+$('prev').onclick=()=>show(filtered[--page*size]);$('next').onclick=()=>show(filtered[++page*size]);
+for(const id of ['state','grade','subject'])$(id).onchange=apply;
+$('search').oninput=apply;
+$('export').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.values(drafts),null,2)],{type:'application/json'}));a.download='审核单.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};apply();
+</script></html>
