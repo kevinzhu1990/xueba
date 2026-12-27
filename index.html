@@ -11,7 +11,7 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' font-size='48'%3E%F0%9F%8E%92%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="responsive.css?v=security-sync-20260721">
+<link rel="stylesheet" href="responsive.css?v=island12">
 <title>小学霸学习乐园</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent;
@@ -295,7 +295,7 @@ body:has(#islandWindow[open]){overflow:hidden}
 .term-row small{display:block;margin-top:4px;color:#426380;font-size:14px}
 @media(max-width:369px){#termDoor span{font-size:12px}#termDoor{padding:12px 8px;font-size:15px}}
 </style></head>
-<body><dialog id="islandWindow"><header><button onclick="exitIsland()">‹ 回学习乐园</button><span>单词小岛 · 本机记录</span></header><div id="islandWait">小鲸正在准备行李，首次加载约 19 MB…<a href="./english/" target="_blank" rel="noopener">加载慢？单独打开游客版</a></div></dialog>
+<body><svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs><filter id="seaAlpha" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="2" intercept="-.69"/></feComponentTransfer></filter></defs></svg><dialog id="islandWindow"><header><button onclick="exitIsland()">‹ 回学习乐园</button><span>单词小岛 · 本机记录</span></header><div id="islandWait">小鲸正在准备行李，首次加载约 19 MB…<a href="./english/" target="_blank" rel="noopener">加载慢？单独打开游客版</a></div></dialog>
 <div id="app">
 
   <!-- 登录 -->
@@ -370,22 +370,26 @@ body:has(#islandWindow[open]){overflow:hidden}
   <!-- 首页 -->
   <div id="field" class="screen"></div><div id="home" class="screen">
     <div class="topbar">
-      <h1>🎒 小学霸乐园</h1>
+      <h1>🏝️ 小学霸乐园</h1>
       <button id="profileBtn" class="profile-chip" onclick="switchChild()" title="切换孩子/退出"></button>
       <button class="profile-chip" onclick="openParentGate()" title="家长查看">家长</button>
       <button id="soundBtn" class="sound-btn" onclick="toggleSound()" title="声音开关">🔊</button>
       <div class="star-box">⭐ <span id="totalStars">0</span></div>
     </div>
-    <div class="hub-row"><button class="hub-btn" onclick="startTodayLearning()">今日挑战 ›</button><button class="hub-btn soft" onclick="document.getElementById('subjectGrid').scrollIntoView()">全部学科 ↓</button><button class="hub-btn soft" onclick="const d=document.querySelector('#home details');d.open=true;d.scrollIntoView()">选年级</button></div><button id="termDoor" onclick="openTerms()">🧭 分学期练习<span>语文 · 数学 · 英语 ›</span></button><section id="voyage"></section><section class="hub-box"><div class="hub-trip"><i></i><div><h2>单词小岛</h2><small class="islandStats"></small></div></div>
+    <div class="mapHead"><strong>今天去哪座岛？</strong><button id="atlasGrade" onclick="const d=document.getElementById('hubGradeName').parentElement;d.open=true;d.scrollIntoView()">选年级</button></div>
+    <div id="atlasTabs"><button onclick="switchAtlas(0)">智慧海湾</button><button onclick="switchAtlas(1)">探索群岛</button></div>
+    <div class="seaGrid" id="subjectGrid"></div>
+    <div class="dock homeDock"><button onclick="startTodayLearning()">🏆<small>今日挑战</small></button><button onclick="launchIsland()">📖<small>单词小岛</small></button><button onclick="launchIsland('pet')">🐾<small>宠物屋</small></button><button onclick="launchIsland('town')">🏡<small>建小岛</small></button></div>
+    <button id="termDoor" onclick="openTerms()">🧭 分学期练习<span>语文 · 数学 · 英语 ›</span></button><section id="voyage"></section><section class="hub-box"><div class="hub-trip"><i></i><div><h2>单词小岛</h2><small class="islandStats"></small></div></div>
 <div class="hub-row"><button class="hub-btn sun" onclick="launchIsland()">去小岛</button><button class="hub-btn" onclick="launchIsland('story')">星鲸奇遇</button><button class="hub-btn" onclick="launchIsland('nest')">孵化伙伴</button></div>
 <div class="hub-row"><button class="hub-btn soft" id="hubGrade" onclick="launchIsland('grade',0)">分级练词</button><button class="hub-btn soft" onclick="launchIsland('daily',0)">英语复习</button><button class="hub-btn soft" onclick="launchIsland('map',1)">粤语探险</button></div>
 <div class="schoolWallet"></div><div id="supplyButtons"></div><div class="hub-small">各科每题首次答对获得 1 份点心和 1 块木材。小岛进度按本机档案保存，单独统计。跨设备请用小岛内的云端账号。</div></section>
     <div class="habit-panel" id="habitPanel"></div>
     <div class="habit-panel" id="dailyPlanPanel"></div>
-    <details><summary id="hubGradeName">年级与出题范围</summary><div class="habit-panel" id="gradePanel"></div></details><h2 class="hub-section">选一门课，开始挑战</h2>
-    <div class="grid" id="subjectGrid"></div>
+    <details><summary id="hubGradeName">年级与出题范围</summary><div class="habit-panel" id="gradePanel"></div></details>
+
     <div class="footer-note">
-      👆 选一个学科开始吧！<br>
+      ⭐ 每道新题首次答对，可获得点心和木材。<br>
       可以保存在主屏幕：手机/iPad 浏览器 → 分享 → 添加到主屏幕
     </div>
   </div>
@@ -396,6 +400,7 @@ body:has(#islandWindow[open]){overflow:hidden}
   <div id="modeScreen" class="screen">
     <button class="backbtn" onclick="go('home')">← 返回</button>
     <div class="mode-title" id="modeSubjName"></div>
+    <div id="trailMap"></div><details class="dock morePlay"><summary>更多练习方式</summary>
     <div class="mode-sub" id="modeSubjDesc"></div>
     <div id="topicBox" class="chips"></div><div id="subjectIsland" hidden><div class="hub-row"><button class="hub-btn sun" onclick="launchIsland('grade',curSubject==='cantonese'?1:0)">跟年级练词</button><button class="hub-btn" onclick="launchIsland('books',curSubject==='cantonese'?1:0)">同步教材</button><button class="hub-btn soft" onclick="launchIsland('daily',curSubject==='cantonese'?1:0)">复习错词</button></div></div><div class="modebtns">
       <button class="modebtn m-learn" onclick="startLearn()">
@@ -408,6 +413,7 @@ body:has(#islandWindow[open]){overflow:hidden}
         <span class="big">📕</span><span>记错本<small>重新练习做错过的题<span id="wrongCount"></span></small></span>
       </button>
     </div>
+    </details>
   </div>
 
   <!-- 测试设置：选难度 + 题量 -->
@@ -2679,6 +2685,7 @@ function beginTest(){
 
 /* ============== 导航 ============== */
 function go(id){
+  document.body.classList.toggle("seaView",["home","modeScreen","learnScreen","recallScreen","resultScreen","testScreen","setupScreen","enCatScreen"].includes(id));
   if(id!=="testScreen")questionClock=null;
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
   document.getElementById(id).classList.add("active");
@@ -2763,10 +2770,10 @@ function exitIsland(){
  const d=document.getElementById('islandWindow');
  d.querySelector('iframe')?.remove();
  if(d.open)d.close();
- if(document.getElementById('home').classList.contains('active'))refreshIsland();
+ if(document.getElementById('home')?.classList.contains('active'))refreshIsland();
 }
 document.getElementById('islandWindow').addEventListener('cancel',e=>{e.preventDefault();exitIsland()});
-window.addEventListener('pageshow',()=>{if(document.getElementById('home').classList.contains('active'))refreshIsland()});
+window.addEventListener('pageshow',()=>{if(document.getElementById('home')?.classList.contains('active'))refreshIsland()});
 
 function renderHome(){
   if(cloudOn()&&verifiedMembership&&Date.now()>verifiedMembership.checkBy-300000)
@@ -2777,33 +2784,103 @@ function renderHome(){
   renderHabitPanel();
   renderDailyPlan();
   renderGradePanel();refreshIsland();voyageHome();
-  const grid = document.getElementById("subjectGrid");
-  grid.innerHTML = "";
-  const order = window.XUEBA_CURRICULUM?.SUBJECT_ORDER || Object.keys(DATA);
-  order.filter(k=>DATA[k]).forEach(key=>{
-    const s = DATA[key];
-    const meta = window.XUEBA_CURRICULUM?.SUBJECT_META?.[key] || {};
-    const progress = window.XUEBA_ADAPTIVE?.courseProgress(key, s.questions.filter(inScope), store);
-    const lvl = getSubjectLevel(key);
-    const wrongN = wrongCount(key);
-    const rate = subjectRate(key);
-    const learnedN = masteredCount(key);
-    const div = document.createElement("button");
-    const locked=!canAccessSubject(key); div.type="button";
-    div.className="subject"+(locked?" locked":"");
-    div.style.borderColor = s.color;
-    div.innerHTML = `<span class="emoji">${s.emoji}</span>
-      <div class="name">${s.name}</div>
-      <div class="route-badge">${meta.route || s.route || "课程"}</div>
-      <div class="cnt">当前 ${levelText(lvl)} · 核心进度 ${progress?.pct ?? 0}%</div>
-      <div class="cnt">${s.questions.filter(inScope).length}题 · 已会${learnedN}${wrongN?` · 错题${wrongN}`:""}${locked?" · 🔒 会员":""}</div>
-      ${rate?`<div class="rate">正确率 ${rate}</div>`:"<div class=\"rate\">还没测试</div>"}`;
-    if(!locked&&!s.questions.some(inScope)&&!visibleLearnCards(s.cards).length){
-      div.disabled=true;div.querySelector(".cnt").textContent="当前年级暂无练习";
-    }
-    div.onclick = ()=>locked?showMembershipRequired():openSubject(key);
-    grid.appendChild(div);
-  });
+  switchAtlas(atlasPage);
+}
+
+// Shared island trail. The queue always references the reviewed subject bank.
+const atlasKeys=['math','reading','english','cantonese','idiom','olympiad','biology','chemistry','physics','geography','history','comprehensive'];
+
+let atlasPage=0,trailIndex=0,trailStages=[],trailGroup=[];
+function islandArt(n){
+ const i=n%6;
+ return '<span class="isleArt" aria-hidden="true" style="background-position:'+((i%3)*50)+'% '+(i>2?100:0)+'%"></span>';
+}
+function mapFrame(){
+ return '<svg class="seaPath" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path d="M48 53 Q97 5 150 48 T250 53 C316 68 302 145 250 148 Q205 190 150 148 T48 148" stroke="white" stroke-width="2.3" fill="none" stroke-dasharray="4 6" stroke-linecap="round"/></svg>';
+}
+function switchAtlas(n){
+ atlasPage=n;
+ const grid=document.getElementById('subjectGrid');
+ grid.innerHTML=mapFrame();
+ document.querySelectorAll('#atlasTabs button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
+ for(const key of atlasKeys.slice(n*6,n*6+6)){
+   const d=DATA[key],locked=!canAccessSubject(key);
+   const bank=d.questions.map((q,i)=>({q,i})).filter(x=>inScope(x.q));
+   const done=bank.filter(x=>cleared(key,x)).length;
+   const button=document.createElement('button');
+   button.type='button';button.className='seaTile';button.dataset.subject=key;
+   button.disabled=!locked&&!bank.length;
+   button.innerHTML=islandArt(atlasKeys.indexOf(key))+'<span class="seaName">'+learnText(d.name)+'</span><small>'+(locked?'🔒 会员':bank.length?('⭐ '+done+' / '+bank.length):'暂无练习')+'</small>';
+   button.onclick=()=>openSubject(key);grid.appendChild(button);
+ }
+ document.getElementById('atlasGrade').textContent=gradeLabel(store.grade)+' ▾';
+}
+function cleared(key,x){return (store.qstats?.[key]?.[x.i]?.rightStreak||0)>0}
+function makeStages(key){
+ const bank=DATA[key].questions.map((q,i)=>({q,i})).filter(x=>inScope(x.q));
+ const g=schoolLimit();
+ bank.sort((a,b)=>Number(b.q.gradeMin===g)-Number(a.q.gradeMin===g)||a.q.gradeMin-b.q.gradeMin||a.q.lv-b.q.lv||a.i-b.i);
+ const stages=[];
+ for(let i=0;i<bank.length;){
+   const count=bank.length-i===6?3:5;
+   stages.push(bank.slice(i,i+count));i+=count;
+ }
+ return stages;
+}
+function stageDone(group){return group.every(x=>cleared(curSubject,x))}
+function trailMemory(){
+ return islandScope()+'trail-v1-'+curSubject+'-'+(schoolLimit()??'all')+'-'+maxAccessibleLevel();
+}
+function openTrail(key){
+ trailStages=makeStages(key);
+ const first=trailStages.findIndex(g=>!stageDone(g));
+ trailIndex=Math.max(0,first);
+ try{
+   const id=localStorage.getItem(trailMemory());
+   const saved=trailStages.findIndex(group=>group[0].q.id===id);
+   if(saved>=0&&!stageDone(trailStages[saved]))trailIndex=saved;
+ }catch{}
+ renderTrail(trailIndex);
+}
+function renderTrail(n){
+ const box=document.getElementById('trailMap');
+ if(!trailStages.length){box.textContent='当前范围还没有航线，试试其他年级。';return}
+ trailIndex=Math.max(0,Math.min(n,trailStages.length-1));
+ const start=Math.floor(trailIndex/6)*6,group=trailStages[trailIndex];
+ const done=group.filter(x=>cleared(curSubject,x)).length;
+ const cards=trailStages.slice(start,start+6).map((stage,i)=>{
+   const idx=start+i,count=stage.filter(x=>cleared(curSubject,x)).length;
+   return '<button type="button" class="seaTile" aria-pressed="'+(idx===trailIndex)+'" onclick="renderTrail('+idx+')">'+islandArt(i)+'<span class="seaName">'+(count===stage.length?'✓ ':'')+'第 '+(idx+1)+' 关</span><small>⭐ '+count+' / '+stage.length+'</small></button>';
+ }).join('');
+ box.innerHTML='<div class="trailNav"><button aria-label="前六关" onclick="renderTrail('+(start-6)+')" '+(!start?'disabled':'')+'>‹</button><strong>'+gradeLabel(store.grade)+' · 已点亮 '+trailStages.filter(stageDone).length+' / '+trailStages.length+' 关</strong><button aria-label="后六关" onclick="renderTrail('+(start+6)+')" '+(start+6>=trailStages.length?'disabled':'')+'>›</button></div>'+
+   '<div class="seaGrid">'+(trailStages.length-start>=6?mapFrame():'')+cards+'</div>'+
+   '<div class="dock"><strong>第 '+(trailIndex+1)+' 关 · '+learnText([...new Set(group.map(x=>x.q.tag||x.q.unit))].slice(0,2).join('、'))+'</strong><div class="hub-row"><button id="trailStudy" class="hub-btn sun" onclick="beginTrail(true)">📖 学一学</button><button id="trailPlay" class="hub-btn" onclick="beginTrail(false)">'+(done===group.length?'再挑战':done?'续练 '+(group.length-done)+' 题':'闯关 '+group.length+' 题')+' ›</button></div></div>';
+}
+function beginTrail(study,all=false){
+ if(!canAccessSubject(curSubject))return showMembershipRequired();
+ const group=trailStages[trailIndex];
+ if(!group?.length||!group.every(x=>DATA[curSubject].questions[x.i]===x.q&&inScope(x.q)))return openSubject(curSubject);
+ try{localStorage.setItem(trailMemory(),group[0].q.id)}catch{}
+ trailGroup=all||stageDone(group)?group.slice():group.filter(x=>!cleared(curSubject,x));
+ dailyActiveTaskId=null;
+ if(!study)return testTrail();
+ const cards=trailGroup.map(({q})=>({trail:true,front:[q.text,q.q].filter(Boolean).join('\n\n'),back:'答案：'+q.o[q.a]+'\n'+q.explain,answer:q.o[q.a],choices:shuffleQuestionOptions(q).o,cantonese:q.audioText,tag:'第 '+(trailIndex+1)+' 关 · '+(q.tag||q.unit),lv:q.lv,minSchool:q.gradeMin}));
+ beginLearnSession(cards,'trail-'+trailIndex);
+}
+function testTrail(){
+ window.speechSynthesis?.cancel();
+ if(!canAccessSubject(curSubject))return showMembershipRequired();
+ if(!trailGroup.length||trailGroup.some(x=>DATA[curSubject].questions[x.i]!==x.q||!inScope(x.q)))return openSubject(curSubject);
+ testMode='isle';testQueue=trailGroup.slice();shuffle(testQueue);
+ testIdx=testCorrect=schoolWins=0;go('testScreen');renderQuestion();
+}
+function trailResult(){
+ const miss=trailStages[trailIndex].filter(x=>!cleared(curSubject,x)).length;
+ let next=trailStages.findIndex((g,i)=>i>trailIndex&&!stageDone(g));
+ if(next<0)next=trailStages.findIndex(g=>!stageDone(g));
+ const more=miss?'只练错题 '+miss+' 道':next>=0?'前往第 '+(next+1)+' 关':'回到学科地图';
+ const click=miss?'beginTrail(false)':next>=0?'renderTrail('+next+');beginTrail(true)':"go('home')";
+ return '<div class="dock"><strong>'+(miss?'第 '+(trailIndex+1)+' 关 · 再试一次':'🏝️ 第 '+(trailIndex+1)+' 关已点亮')+'</strong><div class="hub-row"><button class="hub-btn sun" id="nextIsle" onclick="'+click+'">'+more+'</button><button class="hub-btn soft" onclick="openSubject(curSubject)">选关</button></div></div>';
 }
 
 function renderGradePanel(){
@@ -3077,7 +3154,7 @@ function openSubject(key){
   if(!canAccessSubject(key)){showMembershipRequired();return;}
   dailyActiveTaskId=null;
   document.getElementById("subjectIsland").hidden=!["english","cantonese"].includes(key);
-  curSubject = key;renderTopics();
+  curSubject = key;renderTopics();openTrail(key);
   const s = DATA[key];
   const meta = window.XUEBA_CURRICULUM?.SUBJECT_META?.[key] || {};
   const progress = window.XUEBA_ADAPTIVE?.courseProgress(key, s.questions.filter(inScope), store);
@@ -3119,7 +3196,7 @@ function renderEnCats(){
 function learnEn(cat){
   beginLearnSession((cat==="all")? DATA.english.cards : DATA.english.cards.filter(c=>c.say===cat||c.alsoIn===cat), cat);
 }
-function learnBack(){window.speechSynthesis?.cancel(); go(curSubject==="english"? "enCatScreen":"modeScreen"); }
+function learnBack(){window.speechSynthesis?.cancel();if(learnDeck[0]?.trail)return go("modeScreen"); go(curSubject==="english"? "enCatScreen":"modeScreen"); }
 
 function beginLearnSession(cards, scope){
   const available=visibleLearnCards(cards);
@@ -3200,6 +3277,7 @@ function advanceLearnCard(){
     learnCards=learnDeck.concat(learnReviewCards);
     learnReviewPhase=true; learnIdx=learnDeck.length; learnRevealed=false; renderLearn(); return;
   }
+  if(learnDeck[0]?.trail)return testTrail();
   try{localStorage.setItem(learnCursorKey,String((learnStart+learnDeck.length)%learnAvailable));}catch(e){}
   startRecall();
 }
@@ -3259,6 +3337,7 @@ function speak(txt, lang, append=false){
 function speakCard(){
   const c = learnCards[learnIdx]; if(!c) return;
   if(curSubject==="cantonese"){
+    if(!c.cantonese)return speak(learnRevealed?c.back:c.front,"zh-CN");
     speak(c.cantonese,"zh-HK");
   } else if(c.front!==undefined){
     const text=learnRevealed ? c.back : c.front;
@@ -3289,6 +3368,7 @@ function speakQuestion(){
 
 /* ============== 测试 ============== */
 function startTest(mode, cfg){
+  if(mode==="isle")return beginTrail(false,true);
   if(mode==="term")return beginTerm(termUnits.indexOf(termUnit),"all");
   if(mode==="topic"){topicPractice(currentTopic);return;}
   if(mode==="trip")return smartTrip();
@@ -3548,7 +3628,7 @@ function showResult(){
     <div class="emoji">${emoji}</div>
     <h2>${msg}</h2>
     ${testMode==="trip"?'<div class="advice">🐳 '+voyageState().pet+' · '+(schoolWins>0&&voyageState().n%3<schoolWins?"解锁新航段！":"继续探索")+'<br>'+voyageStops[voyageState().stage][1]+'</div>':""}
-    ${testMode==="term"?termResult():""}
+    ${testMode==="term"?termResult():testMode==="isle"?trailResult():""}
     <div class="score">${testCorrect} / ${total}</div>
     <p>答对 ${testCorrect} 题，得到 ${testCorrect} 颗⭐</p>
     <div class="advice">${advice}</div>

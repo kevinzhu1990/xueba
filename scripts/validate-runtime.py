@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(channel="chrome")
     t=b.new_page(viewport=dict(width=375,height=812))
     errors=[]
-    t.on("pageerror",lambda e:errors.append(str(e)))
+    t.on("pageerror",lambda e:errors.append(e.stack))
     t.goto(url,timeout=90000)
     t.click('.auth-card .sun')
     print(t.evaluate(r"""()=>{
@@ -116,5 +116,48 @@ with sync_playwright() as pw:
     t.get_by_role("button",name="重新加载").click()
     t.wait_for_selector("#home.active")
     assert t.evaluate("dailyCount()") == 1
+    p=b.new_page(viewport=dict(width=360,height=800))
+    p.on("pageerror",lambda e:errors.append(e.stack))
+    p.goto(url,timeout=90000)
+    p.click('.auth-card .sun')
+    print(p.evaluate("""()=>{
+      window.checkTrail=(ok,msg)=>{if(!ok) throw Error(msg)};
+      const grade=store.grade;
+      switchAtlas(1);switchAtlas(0);
+      checkTrail(new Set(atlasKeys).size===12,'atlas');
+      for(let g=1;g<=6;g++){
+        store.grade=g;
+        for(const k of atlasKeys){
+          const bank=DATA[k].questions, rows=makeStages(k).flat();
+          checkTrail(rows.length===bank.filter(inScope).length&&new Set(rows.map(x=>x.i)).size===rows.length&&
+            rows.every(x=>x.q===bank[x.i]&&inScope(x.q)&&x.q.gradeMin<=g),'scope '+k+g);
+        }
+      }
+      store.grade=grade;
+      openSubject('math');renderTrail(1);beginTrail(true);
+      const deck=trailGroup.slice();
+      for(let i=0;i<deck.length*2;i++)document.getElementById('learnNext').click();
+      checkTrail(testMode==='isle'&&testQueue.length===deck.length&&testQueue.every(x=>deck.includes(x)),'deck');
+      window.answerTrail=hit=>{
+        const correct=correctText(testQueue[testIdx].i);
+        [...document.querySelectorAll('#qOptions button')].find(x=>(x.textContent===correct)===hit).click();
+        clearAutoNextTimers();nextQuestion();
+      };
+      const missed=testQueue[0].i;
+      deck.forEach((_,i)=>answerTrail(i>0));
+      document.getElementById('nextIsle').click();
+      checkTrail(testQueue.length===1&&testQueue[0].i===missed,'retry');
+      answerTrail(true);
+      checkTrail(stageDone(deck)&&supplyBook().count===deck.length,'pass');
+      beginTrail(false,true);deck.forEach(()=>answerTrail(true));
+      checkTrail(supplyBook().count===deck.length,'duplicate reward');
+      renderTrail(2);beginTrail(false);answerTrail(true);
+      return {scopes:72,remaining:trailGroup.length-1};
+    }"""))
+    p.reload(timeout=90000)
+    p.wait_for_selector("#home.active")
+    p.click('[data-subject=math]')
+    assert p.evaluate("()=>{beginTrail(false);return trailIndex===2&&testQueue.length===trailStages[2].length-1}")
+    assert not errors,errors
     b.close()
 http.shutdown()

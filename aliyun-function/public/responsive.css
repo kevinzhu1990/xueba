@@ -233,3 +233,54 @@ textarea:focus-visible {
     transition-duration: .01ms !important;
   }
 }
+
+/* 学科海岛地图，使用单词小岛同一张海面和岛屿图集。 */
+body.seaView {background:#0ed7df url(english/media/6e/6e574893db4ab236d75c.webp) center top/cover fixed no-repeat;}
+body.seaView #app {max-width:760px;padding-inline:clamp(10px,3vw,24px)}
+body.seaView :is(.backbtn,.profile-chip,.star-box,.sound-btn) {background:#fffffff5;color:#105891;border:2px solid #fff;box-shadow:0 4px #00699f45;border-radius:22px}
+body.seaView #home .topbar {display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:0 0 12px}
+body.seaView #home .topbar h1{font-size:clamp(21px,4vw,30px);color:#0a5597;text-shadow:1px 2px white,-1px -1px white;letter-spacing:-.5px}
+body.seaView #home .topbar :is(button,.star-box){min-height:40px;padding:6px 11px;width:auto;min-width:36px;font-size:15px}
+body.seaView #home #profileBtn{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mapHead,.trailNav,#atlasTabs,.dock{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px auto}
+.mapHead,.trailNav,.dock,#atlasTabs{color:#124c73;background:#fffffff5;border:3px solid white;border-radius:24px;box-shadow:0 5px 0 #00689436;padding:10px 14px}
+.mapHead{width:fit-content;font-size:clamp(17px,3vw,23px);margin:16px auto 12px}
+.mapHead button,#atlasTabs button,.trailNav button,.homeDock button{cursor:pointer;font:inherit;font-weight:800;border:0;background:none;border-radius:22px;min-height:40px;color:#105791;padding:6px 12px}
+.mapHead button{font-size:15px;color:#76440d;background:#ffedac}
+#atlasTabs{width:min(330px,96%);padding:3px;gap:2px;border-radius:32px}
+#atlasTabs button{flex:1}
+#atlasTabs button[aria-pressed=true],.trailNav button{background:linear-gradient(#41b9fa,#0687e1);color:white;box-shadow:0 3px #0874bb}
+.trailNav{justify-content:space-between;padding:5px 7px;max-width:430px}
+.trailNav button{font-size:26px;line-height:1;min-width:44px}
+.trailNav button:disabled{opacity:.35}
+.seaGrid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,28px) 3%;margin:17px auto 23px;max-width:min(100%,76vh)}
+.seaPath{position:absolute;width:100%;height:95%;inset:0;opacity:.86;pointer-events:none}
+.seaTile{position:relative;cursor:pointer;border:0;background:none;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:end;font:inherit;color:#643c12;font-weight:900;padding:0}
+.seaTile:before{content:"";position:absolute;width:98%;aspect-ratio:4;bottom:49px;border:3px solid #ffffffaa;border-radius:50%;background:#aef8ff99;box-shadow:0 0 0 6px #fff3}
+.seaTile .isleArt{display:block;position:relative;width:100%;aspect-ratio:1;background:url(english/media/b1/b1160c935ab25a9a4a0c.webp) no-repeat 0 0/300% 200%;filter:url(#seaAlpha);transition:transform .25s}
+.seaName,.seaTile small{position:relative;display:block}
+.seaName{margin-top:-3px;max-width:112%;font-size:clamp(14px,3.7vw,19px);padding:5px 11px;line-height:1.3;border-radius:25px;background:linear-gradient(#fff,#fff1bd);border:3px solid white;box-shadow:0 4px #ebb74d;white-space:nowrap}
+.seaTile small{margin-top:7px;font-size:clamp(12px,2.5vw,14px);background:#075785e8;color:white;border-radius:20px;line-height:1.5;padding:1px 9px}
+.seaTile[aria-pressed=true] .seaName{background:#ffe458;box-shadow:0 4px #de8004,0 0 0 4px #ffed76}
+.seaTile[aria-pressed=true]:after{content:'▼';position:absolute;top:-12px;color:#ffdf35;font-size:25px;text-shadow:0 2px 1px #b46400}
+.seaTile:active .isleArt{transform:scale(.92)}
+@media(hover:hover){.seaTile:hover .isleArt{transform:translateY(-6px)}}
+.dock{display:block;text-align:center;max-width:550px;font-size:17px;margin:14px auto}
+.homeDock{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:7px}
+.homeDock button{padding:6px 0;background:#dff5ff;font-size:24px;border-radius:16px;box-shadow:0 3px #afe0f3}
+.homeDock button:nth-child(2){background:#fff0bc;color:#905007;box-shadow:0 3px #ffd776}
+.homeDock button:nth-child(3){background:#f1e3ff;color:#654093;box-shadow:0 3px #d6b6ff}
+.homeDock button:last-child{background:#d4f9e8;color:#036547;box-shadow:0 3px #89e4bf}
+.homeDock small{display:block;font-size:clamp(13px,3vw,16px);font-weight:800}
+#modeScreen #modeSubjName{background:#fff;border-radius:25px;width:fit-content;font-size:23px;margin:4px auto 12px;padding:6px 18px;color:#145583}
+.morePlay summary{cursor:pointer;font-weight:800}
+.seaView :is(#learnCount,.footer-note){background:#fffffff0;padding:8px 10px;color:#145583;border-radius:16px}
+.seaView :is(#learnScreen,#testScreen,#setupScreen,#resultScreen,#recallScreen,#enCatScreen){max-width:560px;margin:auto}
+.seaView .card{box-shadow:0 7px #0167933b;border:3px solid #fff}
+.seaView .opt{box-shadow:0 3px #048ac42b}
+@media(max-width:590px){
+ body.seaView #home .topbar h1{flex-basis:100%;text-align:center}
+ body.seaView #home .topbar :is(button,.star-box){padding:5px 8px;font-size:14px}
+ body.seaView #home #profileBtn{max-width:105px}
+ .seaName{padding:5px 8px}
+}
