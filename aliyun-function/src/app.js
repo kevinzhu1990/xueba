@@ -226,6 +226,7 @@ function createApp({
     return {uid};
   }
 
+  const reserveSms=require('./sms-quota').smsQuota(storage,tokenSecret,process.env.SMS_DAILY_LIMIT);
   async function sendSms(req) {
     if(!sms) return json(503,{error:"尚未开通短信验证"});
     const phone = account(parseBody(req).username);
@@ -234,6 +235,10 @@ function createApp({
        rateLimited({headers:{}},"sms-phone",phone,1,60000))
       return json(429,{error:"请求频繁，稍后再试"});
     try {
+      const quota=await reserveSms(phone);
+      if(quota==='daily')return json(429,{error:"今日短信额度已用完，请改用邮箱注册或明天再试"});
+      if(quota==='phone')return json(429,{error:"该号码今日已请求 5 次，请明天再试"});
+      if(quota!=='ok')return json(429,{error:"请间隔 60 秒再获取验证码"});
       if(await sms.send(phone)) return json(200,{ok:true});
     } catch {}
     return json(503,{error:"短信发送未成功，请稍后重试"});

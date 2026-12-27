@@ -3,6 +3,7 @@
 function smsProvider(env = process.env) {
   const {SMS_KEY_ID:accessKeyId, SMS_KEY_SECRET:accessKeySecret, SMS_SIGN:signName,
     SMS_TEMPLATE:templateCode, SMS_SCHEME:schemeName} = env;
+  if (!(env.OSS_BUCKET || env.OSS_BUCKET_NAME)) return null;
   if (![accessKeyId,accessKeySecret,signName,templateCode,schemeName].every(Boolean)) return null;
   const sdk = require('@alicloud/dypnsapi20170525');
   const { $OpenApiUtil } = require('@alicloud/openapi-core');
