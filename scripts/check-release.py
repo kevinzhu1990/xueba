@@ -25,6 +25,27 @@ with sync_playwright() as pw:
     }"""))
     t.locator('#parentScreen button').filter(has_text='针对练习').first.click()
     assert t.evaluate("curSubject==='math'&&testQueue.length>0&&testQueue.every(x=>inScope(x.q))")
+    def answer(hit):
+        t.evaluate('''hit=>{
+          const q=testQueue[testIdx].q;
+          const buttons=Array.from(document.querySelectorAll('#qOptions .opt'));
+          buttons.find(b=>(b.textContent===String(q.o[q.a]))===hit).click();
+          clearAutoNextTimers();
+        }''',hit)
+        t.click('#qNext')
+    first=t.evaluate('testQueue[0].i')
+    count=t.evaluate('testQueue.length')
+    for pos in range(count):answer(pos!=0)
+    assert t.locator('.focus-note').count()==1
+    t.click('.focus-note summary')
+    assert '正确答案' in t.inner_text('.focus-note')
+    t.click('#focus-retry')
+    assert t.evaluate('testQueue.map(x=>x.i)')==[first]
+    answer(True)
+    assert '都订正了' in t.inner_text('#focus-summary')
+    assert t.evaluate('store.wrong.math.includes('+str(first)+')')
+    t.click('#focus-report')
+    assert t.locator('#parentScreen').is_visible()
     t.goto(base+'english/index.html',wait_until='domcontentloaded',timeout=90000)
     t.click('.pet-entry')
     t.click('[data-pet=nursery]')

@@ -218,6 +218,13 @@
     .admin-grid{ grid-template-columns:1fr; }
   }
 [hidden]{display:none!important}
+#focus-summary{margin:12px 0;overflow-wrap:anywhere}
+#focus-summary .focus-note{text-align:left;background:#eaf7ff;border-radius:16px;padding:13px;margin:10px 0;color:#164970;line-height:1.6}
+#focus-summary summary{font-weight:750;cursor:pointer}
+#focus-summary .focus-note p{font-size:16px;color:#325675;margin:8px 0;white-space:pre-line}
+#focus-summary .focus-note b{color:#087953}
+#focus-summary button{margin-top:12px}
+#focus-report{background:#166aa5}
 </style>
 <style>
 .island-link{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:10px auto 16px;padding:13px 16px;border-radius:18px;background:linear-gradient(115deg,#006ba8,#007975);color:white;text-decoration:none;font-weight:800;box-shadow:0 4px #005475;max-width:960px;font-size:17px}
@@ -3436,6 +3443,8 @@ function renderQuestion(){
   const meta = `${testMode==="term"?gradeLabel(termGrade)+(termHalf===1?"上 · ":"下 · "):""}${testMode==="trip"?"🐳 "+voyageStops[voyageState().stage][0]+" · ":""}${q.gradeMin===7?"进阶选学 · ":""}${q.level||"基础"}${(q.tags&&q.tags[0])? " · "+q.tags[0] : ""}`;
   document.getElementById("qType").textContent =
     `第 ${testIdx+1} / ${testQueue.length} 题 · ${meta}` + (testMode==="wrong"?" · 错题重练":"");
+  if(testMode==='focus')document.getElementById("qType").textContent=
+    (item.prep?'基础回顾':focusRound.retry?'错题订正':'针对练习')+' · '+(item.prep?q.tags?.[0]||q.tag:focusRound.tag)+' · '+(testIdx+1)+'/'+testQueue.length;
   document.getElementById("qText").textContent = q.q;
   const hint = document.getElementById("qHint");
   let hintHtml = q.text? `<span class="read-text">${q.text}</span>` : "";
@@ -3465,6 +3474,7 @@ function choose(btn, correct, qIndex){
   answered=true;
   document.querySelector("#testScreen .card")?.classList.add("answered-layout");
   const q = DATA[curSubject].questions[qIndex];
+  if(testMode==='focus'&&!correct)focusRound.misses.push({item:testQueue[testIdx],choice:btn.textContent});
   recordAnswer(curSubject, correct);
   recordAnswerMeta(q, correct);                 // 最近正确率 + 知识点统计
   const qStat = recordQuestionResult(curSubject, qIndex, correct);
@@ -3612,7 +3622,7 @@ function showResult(){
   const total = testQueue.length;
   const score = Math.round(testCorrect/total*100);
   const rec=window.XUEBA_ADAPTIVE?.recommendedLevel(store,curSubject);
-  if(rec&&total>=4&&testMode!=="wrong"&&testMode!=="topic"){
+  if(rec&&total>=4&&testMode!=="focus"&&testMode!=="wrong"&&testMode!=="topic"){
     const next=Math.min(rec.level,maxAccessibleLevel());
     if(next!==getSubjectLevel(curSubject)&&unmasteredItems(curSubject,next).length){setSubjectLevel(curSubject,next);save();}
   }
@@ -3634,10 +3644,11 @@ function showResult(){
     ${testMode==="term"?termResult():testMode==="isle"?trailResult():""}
     <div class="score">${testCorrect} / ${total}</div>
     <p>答对 ${testCorrect} 题，得到 ${testCorrect} 颗⭐</p>
-    <div class="advice">${advice}</div>
+    ${testMode==='focus'?focusSummary():'<div class="advice">'+advice+'</div>'}
     <section class="hub-box"><h2>${schoolWins?'本轮送出 '+schoolWins+' 份补给':'我的小岛物资'}</h2><div class="schoolWallet">${islandWallet()}</div>${supplyButtons()}</section>
-    <button class="nextbtn show" onclick="startTest(testMode)" style="background:linear-gradient(135deg,#a06bff,#8254ff);margin-bottom:12px;">🔁 再做一次</button>
+    ${testMode==='focus'?'':`    <button class="nextbtn show" onclick="startTest(testMode)" style="background:linear-gradient(135deg,#a06bff,#8254ff);margin-bottom:12px;">🔁 再做一次</button>
     <button class="nextbtn show" onclick="startTest('wrong')" style="background:linear-gradient(135deg,#4a90e2,#56ccf2);margin-bottom:12px;">📕 练错题本</button>
+`}
     <button class="nextbtn show" onclick="go('home')" style="background:#cfd9e2;color:#33414f;">🏠 回首页</button>
   `;
 }
@@ -3864,8 +3875,14 @@ function weakQueue(subject,tag){
     const node=link.nodeById(link.lookup(q)?.nodeId);
     for(const id of node?.prerequisiteIds||[])if(!link.nodeMastered(store,link.nodeById(id)))pre.add(id);
   }
+  // Keep the oldest unpractised errors ahead of new questions within the same skill.
+  const priority=x=>{
+    const st=store.qstats?.[subject]?.[x.i];
+    return st?.wrongs&&!st.rightStreak?0:st?.updatedAt?2:1;
+  };
+  focus.sort((a,b)=>priority(a)-priority(b)||String(store.qstats?.[subject]?.[a.i]?.updatedAt||'').localeCompare(String(store.qstats?.[subject]?.[b.i]?.updatedAt||'')));
   const prep=pool.filter(x=>!focus.includes(x)&&pre.has(link.lookup(x.q)?.nodeId)).slice(0,2);
-  return [...prep,...focus].slice(0,10);
+  return [...prep.map(x=>({...x,prep:true})),...focus].slice(0,10);
 }
 function startWeakTask(i){
   const row=getWeakTags()[i];
@@ -3873,7 +3890,41 @@ function startWeakTask(i){
   const queue=weakQueue(row.subject,row.tag);
   if(!queue.length)return;
   dailyActiveTaskId=null;openSubject(row.subject);
-  testQueue=queue;testMode='trip';testIdx=testCorrect=schoolWins=0;go('testScreen');renderQuestion();
+  beginFocus(row.tag,queue,false);
+}
+let focusRound=null;
+function beginFocus(tag,queue,retry){
+  focusRound={tag,retry,misses:[],subject:curSubject,profile:activeProfile?.id};
+  testQueue=queue;testMode='focus';testIdx=testCorrect=schoolWins=0;go('testScreen');renderQuestion();
+}
+function retryFocus(){
+  const r=focusRound;
+  if(!r||r.profile!==activeProfile?.id||r.subject!==curSubject||!canAccessSubject(curSubject))return;
+  const allowed=new Set(unmasteredItems(curSubject,'all').map(x=>x.i));
+  const queue=r.misses.map(m=>m.item).filter(x=>allowed.has(x.i));
+  if(queue.length)beginFocus(r.tag,queue,true);
+  else openParentDashboard();
+}
+function focusSummary(){
+  const r=focusRound;
+  const missed=r.misses.length;
+  const skills=testQueue.filter(x=>!x.prep).length;
+  const prep=testQueue.length-skills;
+  const prepWrong=r.misses.filter(m=>m.item.prep).length;
+  const breakdown=[];
+  if(prep)breakdown.push('基础题答对 '+(prep-prepWrong)+' / '+prep);
+  if(skills)breakdown.push('专项题答对 '+(skills-missed+prepWrong)+' / '+skills);
+  const notes=r.misses.map(({item,choice},j)=>{
+    const q=item.q;
+    return '<details class="focus-note"><summary>'+ (j+1)+' · '+reportText(q.q)+'</summary>'+
+      (q.text?'<p>'+reportText(q.text)+'</p>':'')+
+      '<p>你选了 '+reportText(choice)+'</p><b>正确答案　'+reportText(q.o[q.a])+'</b><p>'+reportText(q.explain)+'</p></details>';
+  }).join('');
+  return '<section id="focus-summary"><h2>'+reportText(r.tag)+'</h2><p>'+breakdown.join('　')+'</p>'+
+    (missed?'<div class="advice">点开题目看解析，想好后再试一次。</div>'+notes+
+     '<button class="nextbtn show" id="focus-retry" onclick="retryFocus()">只重练这 '+missed+' 道错题</button>':
+     '<div class="advice">'+(r.retry?'这轮错题都订正了！':'这组题全部答对了！')+'下次复习时，再试着独立答一次。</div>')+
+    '<button class="nextbtn show" id="focus-report" onclick="openParentDashboard()">查看学习报告</button></section>';
 }
 function reportText(text){
   const el=document.createElement('span');el.textContent=String(text);return el.innerHTML;
