@@ -60,6 +60,8 @@
     english:["自然拼读","基础词汇","常见句型","日常对话","短文阅读","写作表达"],
     science:["观察与记录","物质与变化","生命世界","地球与宇宙","工程与技术","科学探究"]
   };
+  // Keep historical lesson cards intact. Only real concepts enter the practice index.
+  const practiceNodes=COURSE_MAP.map((n,i)=>({...n,id:n.id||n.subject+'-'+n.grade+'-'+i,source:'hand'}));
   [1,2,3,4,5,6].forEach(grade=>{
     FULL_COURSE_UNITS.math.forEach((unit,i)=>COURSE_MAP.push({id:`math-${grade}-${i+1}`,subject:"math",grade,semester:i<3?1:2,unit,knowledgePoint:`${grade}年级${unit}`,prerequisite:[],core:true,level:grade>=4?3:2,status:"not_started",mastery:0,defaultLevel:grade>=4?3:2,order:grade*10+i}));
   });
@@ -282,6 +284,81 @@
       addCard(DATA, kp.subject, `${kp.grade}年级${kp.semester}册 · ${kp.unit}`, `知识点：${kp.knowledgePoint}\n前置知识：${prerequisites.join("、") || "无"}\n路线：${kp.core ? "校内课程主线" : "拓展副线"}`, kp.unit, kp.level);
     });
   }
+
+  let assignments=new WeakMap();
+  const GENERIC_TAGS = new Set(["综合","综合练习","知识点","未分类",""]);
+  function nodeIdFor(subject, tag){ return `${subject}::${tag}`; }
+  function linkQuestions(DATA){
+    assignments=new WeakMap();
+    const handByKey = new Map();
+    practiceNodes.filter(n=>n.source==="hand").forEach(n=>{
+      handByKey.set(`${n.subject}|${n.knowledgePoint}`, n);
+      handByKey.set(`${n.subject}|${n.unit}`, n);
+    });
+    // 先移除上次派生节点，保证可重复调用
+    for(let i=practiceNodes.length-1;i>=0;i--) if(practiceNodes[i].source==="tag") practiceNodes.splice(i,1);
+    const tagNodes = new Map();
+    let total=0, hand=0, tagged=0, unclassified=0;
+    const bySubject = {};
+    Object.keys(DATA).forEach(subject=>{
+      const stat = bySubject[subject] = {total:0, hand:0, tagged:0, unclassified:0};
+      (DATA[subject].questions||[]).forEach(q=>{
+        if(q.sameAs!=null||q.retired) return; // 隐藏重复题不计入覆盖率
+        total++; stat.total++;
+        const tag = String((q.tags&&q.tags[0]) || q.tag || q.unit || "").trim();
+        const unit = String(q.unit||"").trim();
+        const handNode = handByKey.get(`${subject}|${tag}`) || handByKey.get(`${subject}|${unit}`);
+        if(handNode){ assignments.set(q,{nodeId:handNode.id,nodeSource:"hand"}); hand++; stat.hand++; return; }
+        if(!tag || GENERIC_TAGS.has(tag) || tag===(SUBJECT_META[subject]||{}).name){
+          assignments.set(q,{nodeId:null,nodeSource:"unclassified"}); unclassified++; stat.unclassified++; return;
+        }
+        const id = nodeIdFor(subject, tag);
+        if(!tagNodes.has(id)){
+          const node = {id, subject, grade:q.gradeMin||null, semester:null, unit:unit||tag,
+            knowledgePoint:tag, prerequisite:[], core:q.courseType==="core",
+            level:q.lv||2, defaultLevel:q.lv||2, status:"not_started", mastery:0,
+            order:1000+tagNodes.size, source:"tag", questionCount:0};
+          tagNodes.set(id, node); practiceNodes.push(node);
+        }
+        const node = tagNodes.get(id);
+        node.questionCount++;
+        if(q.gradeMin!=null) node.grade = node.grade==null ? q.gradeMin : Math.min(node.grade, q.gradeMin);
+        assignments.set(q,{nodeId:id,nodeSource:"tag"}); tagged++; stat.tagged++;
+      });
+    });
+    // 先修解析：手写节点 prerequisite 写的是知识点名，解析为节点 id（手写优先，其次标签节点）
+    practiceNodes.forEach(n=>{
+      const names = n.prerequisite||n.prerequisites||[];
+      n.prerequisiteIds = names.map(name=>{
+        const h = handByKey.get(`${n.subject}|${name}`);
+        if(h && h.id!==n.id) return h.id;
+        const t = tagNodes.get(nodeIdFor(n.subject, name));
+        return t ? t.id : null;
+      }).filter(Boolean);
+    });
+    const coverage = {total, hand, tagged, unclassified,
+      linked: hand+tagged,
+      pct: total ? Math.round((hand+tagged)/total*1000)/10 : 0,
+      nodes: practiceNodes.length,
+      handNodes: practiceNodes.filter(n=>n.source==="hand").length,
+      tagNodes: tagNodes.size, bySubject};
+    window.XUEBA_COURSE_LINK = Object.assign(window.XUEBA_COURSE_LINK||{}, {coverage});
+    return coverage;
+  }
+  function nodeById(id){ return practiceNodes.find(n=>n.id===id) || null; }
+  // 节点掌握判断：沿用 mastery[subject][tag]（标签即知识点名）
+  function nodeMastered(store, node){
+    if(!node) return false;
+    const rec = store && store.mastery && store.mastery[node.subject] && store.mastery[node.subject][node.knowledgePoint];
+    return !!(rec && rec.masteryLevel>=3);
+  }
+  // 题目先修是否未掌握（无先修或先修已掌握 → false）
+  function prerequisiteUnmastered(store, q){
+    const node = nodeById(assignments.get(q)?.nodeId);
+    if(!node || !node.prerequisiteIds || !node.prerequisiteIds.length) return false;
+    return node.prerequisiteIds.some(id=>!nodeMastered(store, nodeById(id)));
+  }
+  window.XUEBA_COURSE_LINK = {linkQuestions, nodeById, nodeMastered, prerequisiteUnmastered, COURSE_MAP:practiceNodes, lookup:q=>assignments.get(q)};
 
   function applyCurriculumEnhancements(DATA) {
     Object.keys(SUBJECT_META).forEach(k=>ensureSubject(DATA,k));

@@ -115,6 +115,8 @@
     const q = item.q;
     const tag = qTag(q);
     const rec = masteryRecord(store, subject, tag);
+    // Defer new material when foundations need work, without hiding review items.
+    if(!rec.attempts && window.XUEBA_COURSE_LINK?.prerequisiteUnmastered(store,q)) return 5;
     if(q.courseType === "core" && rec.attempts === 0) return 1;
     if(q.courseType === "core" && rec.masteryLevel < 3) return 2;
     if((store.wrong?.[subject] || []).includes(item.i) || rec.recentResults.slice(-3).includes(0)) return 3;

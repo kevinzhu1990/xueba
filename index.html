@@ -3033,9 +3033,9 @@ function renderParent(){
   const recArrow = rec.dir==="up"? "⬆️ 可适当加难" : rec.dir==="down"? "⬇️ 建议先巩固基础" : "➡️ 保持当前难度";
   // 薄弱知识点
   const weakTagsHtml = report.weakTags.length
-    ? report.weakTags.slice(0,6).map(t=>{
+    ? report.weakTags.slice(0,6).map((t,i)=>{
         const color = t.rate>=85? "#1c8f48" : t.rate>=70? "#b07d00" : "#d63b3b";
-        return `<li><b>${t.tag}</b>：正确率 <span style="color:${color}">${t.rate}%</span>（${t.attempts}题）· ${t.status}</li>`;
+        return `<li><b>${reportText((DATA[t.subject]?.name||'历史记录')+' · '+t.tag)}</b>：正确率 <span style="color:${color}">${t.rate}%</span>（${Number(t.attempts)} 次）· ${t.status} ${t.rate<70&&weakQueue(t.subject,t.tag).length?'<button class="hub-btn soft" onclick="startWeakTask('+i+')">针对练习</button>':''}</li>`;
       }).join("")
     : "<li>还没有足够的答题数据，多练几道题就能看出薄弱知识点。</li>";
   // 最近薄弱题点
@@ -3060,7 +3060,7 @@ function renderParent(){
       .map(([tag,v])=>({tag,rate:Math.round((v.correct||0)/(v.attempts||1)*100)}))
       .sort((a,b)=>a.rate-b.rate)
       .slice(0,2)
-      .map(x=>x.tag).join("、") || "暂无";
+      .map(x=>reportText(x.tag.replace("::"," · "))).join("、") || "暂无";
     return `<tr><td>${c.avatar||"🧒"} ${c.name}</td><td>${gradeLabel(c.grade)}</td><td>${total}</td><td>${rate}%</td><td>${childStore.stars||c.stars||0}</td><td>${weak}</td></tr>`;
   }).join("");
   const courseRows = stats.map(s=>{
@@ -3099,6 +3099,9 @@ function renderParent(){
       <thead><tr><th>科目</th><th>题库总数</th><th>知识点</th><th>已掌握</th><th>重复率</th><th>下一推荐知识点</th></tr></thead>
       <tbody>${bankRows}</tbody>
     </table>
+    <div class="setup-label">近七天答题记录</div>
+    <table class="parent-table"><thead><tr><th>日期</th><th>作答次数</th><th>正确率</th></tr></thead><tbody>${weekPractice().map(d=>'<tr><td>'+d.date+'</td><td>'+d.n+'</td><td>'+d.rate+'</td></tr>').join('')}</tbody></table>
+    <div class="setup-label">知识点练习建议</div>
     <ul style="margin:6px 0 0 18px;line-height:1.7;font-size:15px;color:#4d5f70">${weakTagsHtml}</ul>
     <div class="parent-note">
       当前推荐难度：${recArrow}。${rec.text}<br>
@@ -3797,9 +3800,10 @@ function recordAnswerMeta(q, isCorrect){
   if(store.recent.length>30) store.recent = store.recent.slice(-30);
   store.tagstats = store.tagstats || {};
   (q.tags||[]).forEach(tag=>{
-    const st = store.tagstats[tag] || {attempts:0, correct:0};
+    const key=q.subject+"::"+tag;
+    const st = store.tagstats[key] || {attempts:0, correct:0};
     st.attempts++; if(isCorrect) st.correct++;
-    store.tagstats[tag] = st;
+    store.tagstats[key] = st;
   });
 }
 // 根据最近 10 题正确率推荐难度方向
@@ -3824,20 +3828,56 @@ function gradeMatch(q, win){
   return q.gradeMin<=win[1] && q.gradeMax>=win[0];
 }
 // 统计薄弱知识点
-function getWeakTags(minAttempts){
+function getWeakTags(minAttempts,subject){
   minAttempts = minAttempts || 3;
   const out = [], ts = store.tagstats || {};
-  for(const tag in ts){
-    const st = ts[tag];
+  for(const key of Object.keys(ts)){
+    const at=key.indexOf('::'),scope=at>0?key.slice(0,at):'';
+    if(subject && scope!==subject)continue;
+    const tag=scope?key.slice(at+2):key;
+    const st=ts[key];
     if(st.attempts < minAttempts) continue;
     const rate = Math.round(st.correct/st.attempts*100);
     const status = rate>=85? "已掌握" : rate>=70? "继续练习" : "建议复习";
-    out.push({tag, rate, attempts:st.attempts, status});
+    out.push({tag, subject:scope, rate, attempts:st.attempts, status});
   }
   out.sort((a,b)=>a.rate-b.rate);
   return out;
 }
 // 生成家长查看报告
+function weekPractice(){
+  return Array.from({length:7},(_,i)=>{
+    const d=new Date();d.setDate(d.getDate()+i-6);
+    const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+    const day=store.days?.[key]||store.dailyStats?.[key]||{};
+    const n=Number(day.attempts||day.total||0);
+    return {date:key.slice(5),n,rate:n?Math.round(100*(day.correct||0)/n)+'%':'—'};
+  });
+}
+function weakQueue(subject,tag){
+  if(!Object.hasOwn(DATA,subject)||!canAccessSubject(subject))return [];
+  const link=window.XUEBA_COURSE_LINK;
+  const pool=unmasteredItems(subject,'all');
+  const focus=pool.filter(x=>x.q.tags?.includes(tag)||x.q.tag===tag);
+  const pre=new Set();
+  for(const {q} of focus){
+    const node=link.nodeById(link.lookup(q)?.nodeId);
+    for(const id of node?.prerequisiteIds||[])if(!link.nodeMastered(store,link.nodeById(id)))pre.add(id);
+  }
+  const prep=pool.filter(x=>!focus.includes(x)&&pre.has(link.lookup(x.q)?.nodeId)).slice(0,2);
+  return [...prep,...focus].slice(0,10);
+}
+function startWeakTask(i){
+  const row=getWeakTags()[i];
+  if(!row)return;
+  const queue=weakQueue(row.subject,row.tag);
+  if(!queue.length)return;
+  dailyActiveTaskId=null;openSubject(row.subject);
+  testQueue=queue;testMode='trip';testIdx=testCorrect=schoolWins=0;go('testScreen');renderQuestion();
+}
+function reportText(text){
+  const el=document.createElement('span');el.textContent=String(text);return el.innerHTML;
+}
 function getParentReport(){
   const stats = allSubjectStats();
   const totalAttempts = stats.reduce((s,x)=>s+x.attempts,0);
@@ -4505,7 +4545,7 @@ function reviewPool(k){
  return [...new Set((store.wrong[k]||[]).map(i=>d[i]?.sameAs??Number(i)))].filter(i=>d[i]&&inScope(d[i])&&!isMastered(k,i));
 }
 function variedQueue(s,pool,n){
- const weak=new Set(getWeakTags(3).filter(t=>t.rate<70).map(t=>t.tag));
+ const weak=new Set(getWeakTags(3,s).filter(t=>t.rate<70).map(t=>t.tag));
  const now=Date.now(),rank=x=>{
    const st=store.qstats?.[s]?.[x.i],age=now-Date.parse(st?.updatedAt||'');
    if(st?.wrongs&&st.rightStreak===0&&age>600000)return 0;
@@ -6436,6 +6476,7 @@ runStartupStep("complete-bank",()=>{
  const missing=Object.entries(expected).filter(([k,n])=>DATA[k]?.questions.length!==n).map(([k])=>k);
  if(missing.length||termUnits.length!==48||!window.XUEBA_ADAPTIVE)throw Error("题库加载不完整 "+missing.join(","));
 });
+runStartupStep("course-links",()=>window.XUEBA_COURSE_LINK.linkQuestions(DATA));
 window.XUEBA_RUNTIME_STATUS={ready:window.XUEBA_STARTUP_ERRORS.length===0,errors:window.XUEBA_STARTUP_ERRORS,counts:Object.fromEntries(Object.entries(DATA).map(([key,value])=>[key,value.questions?.length||0]))};
 function initApp(){
   if(!window.XUEBA_RUNTIME_STATUS.ready){

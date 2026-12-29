@@ -1243,6 +1243,21 @@ dialog.town-panel{width:min(544px,95vw);max-height:93dvh;overflow-y:auto;padding
 .town-panel .town-stock{margin-left:auto;padding:8px 14px;background:#ffefbf;color:#89400c;border-radius:25px}
 .town-map{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);position:relative;isolation:isolate;width:100%;aspect-ratio:1.5;background:url(media/27/2769f62e8fa5a4c1dda1.webp) center/100% 100% no-repeat;border-radius:22px;padding:5% 7% 8%;gap:3% 2%}
 .town-plot{min-height:0;position:relative;flex-direction:column;justify-content:flex-end;isolation:isolate}
+.nest-card{display:grid;grid-template-columns:23% 1fr auto;align-items:center;gap:6px;text-align:left;background:linear-gradient(125deg,#dcf6ff,#f0fff5);border-radius:20px;margin:12px 0;padding:12px 7px}
+.nest-card small,.nest-card progress{display:block;margin-top:5px;font-size:13px}
+.nest-card progress{width:100%;accent-color:#139d85}
+.nest-card button,.pet-panel .nest-open{border-radius:16px;padding:10px 8px;background:#ffe489;color:#744903;font-weight:800;box-shadow:0 3px #edb147}
+.pet-panel .nest-open{width:100%;margin:3px 0 8px}
+.nest-card button:disabled{background:#deebf5;color:#486385;box-shadow:none}
+.hatch-art{display:block;width:100%;filter:drop-shadow(0 2px 2px #42527630)}
+.nest-guest{position:absolute;right:13%;bottom:9%;width:20%;z-index:4;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.nest-guest,.nest-card .hatch-art{animation:pal-leap .5s ease-out}}
+.yard-item{position:absolute;bottom:26%;font-size:clamp(19px,6vw,32px);filter:drop-shadow(0 2px 1px #354c5966);z-index:1}
+.yard-0{left:0}.yard-1{right:0}
+.yard-tools{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
+.yard-tools button{border-radius:16px;font-size:24px;min-height:46px;background:#e5f7fe;border:2px solid transparent}
+.yard-tools button:first-child{font-size:14px;color:#145d89}
+.yard-tools button[aria-pressed=true]{border-color:#f4ac22;background:#fff1bb}
 .town-plot .town-art{position:absolute;height:88%;width:auto;top:2%;filter:drop-shadow(0 3px 2px #69330048)}
 .town-plot.tier-2 .town-art{height:94%;top:-3%}
 .town-plot.tier-3 .town-art{height:100%;top:-8%;filter:drop-shadow(0 0 4px #fff8a4)}
@@ -2981,15 +2996,29 @@ function maxForm(p,i){
  const h=p.fed[i], badges=p.badges[i];
  return h>=10&&badges===3?3:h>=6&&badges?2:h>=3?1:0;
 }
+const hatchGoals=[3,10,20];
+const hatchProgress=p=>p.earned.length+(p.schoolBonus||0);
 function validVillage(v,p){
  const vec=(a,len,n)=>Array.isArray(a)&&a.length===len&&a.every(k=>Number.isInteger(k)&&k>=0&&k<=n);
- return !!(v&&p&&Object.keys(v).sort().join(' ')==='forms order tiers'&&
+ return !!(v&&p&&Object.keys(v).filter(k=>!['garden','brood','guest'].includes(k)).sort().join(' ')==='forms order tiers'&&
+    (!Object.hasOwn(v,'garden')||vec(v.garden,12,9))&&
+    (!Object.hasOwn(v,'brood')||(Number.isInteger(v.brood)&&v.brood>=0&&v.brood<=7))&&
+    (!Object.hasOwn(v,'guest')||(Number.isInteger(v.guest)&&v.guest>=0&&v.guest<=3&&(!v.guest||(v.brood&(1<<(v.guest-1))))))&&
     vec(v.order,6,5)&&new Set(v.order).size===6&&vec(v.tiers,6,3)&&v.tiers[0]&&
     vec(v.forms,8,3)&&v.forms.every((f,i)=>f<=maxForm(p,i))&&planks(v,p)>=0);
 }
 function combineVillage(base,mine,theirs,pets){
  const a=base||firstVillage(),l=mine||firstVillage(),r=theirs||firstVillage();
  const out=firstVillage();
+ // Hatches are permanent. Merge each decoration slot independently.
+ if(l.brood||r.brood){
+   out.brood=(l.brood||0)|(r.brood||0);
+   out.guest=((l.guest||0)===(a.guest||0)?r:l).guest||0;
+ }
+ if(l.garden||r.garden)out.garden=Array.from({length:12},(_,i)=>{
+   const local=l.garden?.[i]||0;
+   return local===(a.garden?.[i]||0)?r.garden?.[i]||0:local;
+ });
  // Layout is cosmetic. Preserve local moves, never duplicate a building.
  out.order=(l.order.join()===a.order.join()?r:l).order.slice();
  // First honour confirmed work, then spend remaining planks on offline changes.
@@ -3044,15 +3073,64 @@ window.town=(()=>{
    return v.forms[id]?'进化成'+forms[n-1]+'啦！':'变回原来的样子啦！';
  }
  function open(context){
-   ctx=context;moving=false;message='';fresh=-1;
+   ctx=context;editing=false;moving=false;message='';fresh=-1;
    selected=v.tiers.findIndex(x=>!x);
    if(selected<0)selected=ctx.v.trips[course]?.island??0;
    render();modal.scrollTop=0;
  }
+ const critters=[
+   ['泡泡鳐','海湾','我会用小翅膀在海里滑翔。','#46bfe8','#267bbd'],
+   ['莓果兔','稀有','耳朵一动，就能听到果子落地。','#ff91ad','#d95089'],
+   ['星光龙','珍稀','我用星星给夜航的小船带路。','#ab90ff','#714dcc']
+ ];
+ const decorItems=['清空','🌴','🌻','🍄','🌷','🪨','⛲','🎏','🏮','🐚'];
+ let editing=false,side=0;
+ function figure(i,egg=false){
+   const [, , ,light,dark]=critters[i];
+   const ears=[
+    '<path d="M35 48Q-7 19 6 53Q7 79 41 74M65 48Q107 19 94 53Q93 79 59 74"/>',
+    '<ellipse cx="34" cy="30" rx="11" ry="26" transform="rotate(-15 34 30)"/><ellipse cx="66" cy="30" rx="11" ry="26" transform="rotate(15 66 30)"/>',
+    '<path d="M23 49L10 18L42 36Q50 1 58 36L90 18L77 49M33 67L5 58L12 84L40 72M67 67L95 58L88 84L60 72"/>'
+   ];
+   return '<svg viewBox="0 0 100 100" class="hatch-art" aria-hidden="true"><ellipse cx="50" cy="90" rx="30" ry="5" fill="#246c8524"/><g fill="'+light+'" stroke="'+dark+'" stroke-width="3" stroke-linejoin="round">'+
+    (egg?'<path d="M50 8C20 8 1 89 50 89S80 8 50 8Z"/><path d="M23 55L34 48L45 57L56 48L67 57L77 48" fill="none"/>':
+    ears[i]+'<rect x="17" y="30" width="66" height="57" rx="28"/>')+'</g>'+
+    (egg?'<circle fill="#fff9db" cx="42" cy="32" r="7"/><circle fill="#fff9db" cx="58" cy="71" r="8"/>':
+    '<ellipse cx="50" cy="73" rx="21" ry="12" fill="#fff6d7"/><path fill="#ffdc47" d="M50 26L54 34L63 35L56 41L58 49L50 45L42 49L44 41L37 35L46 34Z"/>'+
+    [35,65].map(x=>'<ellipse cx="'+x+'" cy="56" rx="5" ry="7" fill="#233450"/><circle cx="'+(x-1)+'" cy="54" r="2" fill="white"/>').join('')+
+    '<path d="M44 64Q50 73 56 64" fill="none" stroke="#523045" stroke-width="3" stroke-linecap="round"/><path d="M25 65h7M68 65h7" stroke="#ff758d" stroke-width="5" stroke-linecap="round"/>')+'</svg>';
+ }
+ const guest=()=>v.guest?'<span class="nest-guest" role="img" aria-label="'+critters[v.guest-1][0]+'">'+figure(v.guest-1)+'</span>':'';
+ function nursery(context,notice=''){
+   ctx=context;
+   const done=hatchProgress(pets());
+   const cards=critters.map(([name,rarity,desc],i)=>{
+     const born=!!(v.brood&(1<<i)),need=hatchGoals[i],active=v.guest===i+1;
+     return '<div class="nest-card">'+figure(i,!born)+'<div><b>'+name+' · '+rarity+'</b><small>'+(born?desc:'完成不同题目 '+Math.min(done,need)+' / '+need)+'</small>'+
+      (born?'':'<progress value="'+Math.min(done,need)+'" max="'+need+'"></progress>')+'</div>'+
+      button(born?'companion':'hatch',born?(active?'休息':'陪伴'):done>=need?'孵化':'还差 '+(need-done),i,'',!born&&done<need?'disabled':'')+'</div>';
+   }).join('');
+   showDialog(dialogTop('精灵图鉴',10)+'<p role="status">'+(notice||'每完成一道不同的题，就多一份孵化能量。孵化不扣点心和木材。')+'</p>'+cards+
+    '<div class="town-actions">'+button('pet','回宠物屋')+button('village','去装修小岛')+'</div>','voy-modal town-panel');
+   modal.scrollTop=0;
+ }
+ function decorations(n){
+   return [0,1].map(j=>{
+     const item=v.garden?.[2*n+j];
+     return item?'<span aria-hidden="true" class="yard-item yard-'+j+'">'+decorItems[item]+'</span>':'';
+   }).join('');
+ }
+ function editor(){
+   const current=v.garden?.[2*selected+side]||0;
+   return '<p>选地块，再选左右位置和装饰。自动保存，不扣木材。</p><div class="town-actions">'+
+    ['左侧','右侧'].map((label,j)=>button('side',names[selected]+label,j,side===j?'town-primary':'')).join('')+
+    '</div><div class="yard-tools">'+decorItems.map((label,j)=>button('place',label,j,'','aria-pressed="'+(current===j)+'"')).join('')+
+    '</div><div class="town-actions">'+button('finish','完成装修',0,'town-primary')+'</div>';
+ }
  function plot(n){
    const tier=v.tiers[n],next=tier?'★'.repeat(tier):'+';
    const tag=tier?'<span class="town-stars">'+next+'</span>':'<span class="town-plus">+</span>';
-   return button('select',(tier?piece(n):'')+tag+'<b>'+names[n]+'</b>',n,
+   return button('select',(tier?piece(n):'')+decorations(n)+tag+'<b>'+names[n]+'</b>',n,
      'town-plot tier-'+tier+(n===fresh?' town-built':''),'aria-label="'+names[n]+(tier?'，'+tier+' 星':'，可建造')+'" aria-pressed="'+(selected===n)+'"');
  }
  function render(){
@@ -3068,8 +3146,13 @@ window.town=(()=>{
    const catalog=Array.from({length:8},(_,j)=>n*8+j);
    const learned=catalog.filter(i=>pets().earned.includes(i+course*48));
    const cards=catalog.map(i=>button('hear',art(i,true)+'<small>'+(course?cantonese[i][1]:words[i][0])+'</small>',i,learned.includes(i)?'known':'','aria-label="'+words[i][1]+'，听发音"')).join('');
-   showDialog(title+
-     '<div class="town-map">'+slots+'</div>'+
+   const map='<div class="town-map">'+slots+'</div>';
+   if(editing){
+     showDialog(dialogTop('自由装修',11)+map+editor(),'voy-modal town-panel');
+     return;
+   }
+   showDialog(title+map+
+     '<div class="town-actions">'+button('decorate','🌷 自由装修')+button('nursery','🥚 精灵图鉴')+'</div>'+
      '<div class="town-count"><span>建好 '+amount+' / 6 座</span><span>★ '+count+' / 18</span>'+button('move',moving?'取消移动':'换位置')+'</div>'+
      '<div class="town-focus">'+piece(n)+'<div><strong>'+names[n]+'</strong><span role="status">'+note+'</span></div></div>'+
      '<div class="town-actions">'+(moving?button('move','留在这里'):action+task)+'</div>'+
@@ -3088,6 +3171,30 @@ window.town=(()=>{
    wake();
    if(k==='hear'){speak(n,b,true);return}
    stopWord();fresh=-1;message='';
+   if(k==='nursery'){nursery(ctx);return}
+   if(k==='village'){open(ctx);editing=true;render();return}
+   if(k==='hatch'||k==='companion'){
+     if(!critters[n])return;
+     const bit=1<<n;
+     if(k==='hatch'){
+       if((v.brood&bit)||hatchProgress(pets())<hatchGoals[n])return;
+       v.brood=(v.brood||0)|bit;v.guest=n+1;
+       chime([440,554,659,880],.13);
+     }else{
+       if(!(v.brood&bit))return;
+       v.guest=v.guest===n+1?0:n+1;
+     }
+     save();nursery(ctx,critters[n][0]+(k==='hatch'?'破壳啦！快去宠物屋看看。':v.guest?'来陪你了！':'去休息啦。'));
+     return;
+   }
+   if(k==='decorate'){editing=true;moving=false;side=0}
+   if(k==='finish')editing=false;
+   if(editing&&k==='side')side=n;
+   if(editing&&k==='place'){
+     if(!v.garden)v.garden=Array(12).fill(0);
+     v.garden[2*selected+side]=n;
+     save();
+   }
    if(k==='help'){guide();return}
    if(k==='pet'){petHome.open(ctx);return}
    if(k==='go'){ctx.island(n);return}
@@ -3107,7 +3214,7 @@ window.town=(()=>{
    render();
    if(k==='back')modal.scrollTop=0;
  });
- return {data:()=>v,init,load,open,art:piece,balance,formMenu,evolve,wings};
+ return {data:()=>v,init,load,open,nursery,guest,art:piece,balance,formMenu,evolve,wings};
 })();
 
 window.petHome=(()=>{
@@ -3224,14 +3331,14 @@ window.petHome=(()=>{
    const n=pet(),hearts=p.fed[n],lv=level(hearts),goal=petSteps[lv]||10;
    const badge=p.badges[n];
    const decor=p.room.map((k,i)=>k?'<div class="pet-prop side'+i+'">'+gift(k-1)+'</div>':'').join('');
-   const stage='<div class="pet-stage">'+decor+btn('pat',avatar(n)+'<span class="love-pop" aria-hidden="true">♥</span>',0,'pet-friend','style="--pet-size:'+(33+lv*2.6)+'%" aria-label="摸摸'+name()+'"')+
+   const stage='<div class="pet-stage">'+decor+town.guest()+btn('pat',avatar(n)+'<span class="love-pop" aria-hidden="true">♥</span>',0,'pet-friend','style="--pet-size:'+(33+lv*2.6)+'%" aria-label="摸摸'+name()+'"')+
     '<div class="pet-badges">'+(badge&1?'<b>★ 英</b>':'')+(badge&2?'<b>★ 粤</b>':'')+'</div></div>';
    const top='<div class="pet-top"><h2 id="dialogtitle">'+name()+'的家</h2>'+btn('tab','换伙伴',4)+btn('guide',supply(),0,'pet-bag','aria-label="点心 '+pantry(p)+'，查看规则"')+
     '<button type="button" class="close" data-act="close" aria-label="关闭">'+icon('close')+'</button></div>';
    const progress='<div class="pet-growth"><strong>Lv.'+lv+' '+titles[lv-1]+'</strong><i><u style="width:'+hearts/goal*100+'%"></u></i><b>♥ '+hearts+'/'+goal+'</b></div>';
    const icons=[art(15),gift(3),gift(1),gift(8)];
    const nav='<div class="pet-tabs">'+tabs.map((t,i)=>btn('tab',icons[i]+t,i,'','aria-pressed="'+(tab===i)+'"')).join('')+'</div>';
-   showDialog(top+stage+progress+nav+'<div class="pet-body">'+task()+'</div>'+'<div class="pet-extra">'+btn('tab',town.art(6)+'进化',5)+btn('town',town.art(0)+'我的岛')+btn('guide','成长手册',0,'pet-help')+'</div>','voy-modal pet-panel');
+   showDialog(top+stage+progress+btn('nursery','🥚 孵化与精灵图鉴 · '+hatchGoals.filter((_,i)=>town.data().brood&(1<<i)).length+'/3',0,'nest-open')+nav+'<div class="pet-body">'+task()+'</div>'+'<div class="pet-extra">'+btn('tab',town.art(6)+'进化',5)+btn('town',town.art(0)+'我的岛')+btn('guide','成长手册',0,'pet-help')+'</div>','voy-modal pet-panel');
  }
  function guide(){
    showDialog(dialogTop('宠物成长手册',10)+'<div class="pet-guide"><p>第一次来送 1 份点心。每完成一道不同的题再得 1 份和 1 块木材。英语、粤语和对话分开算，以前学过的也算。探险要完成整组。</p><p>听伙伴想吃什么，选对水果就能增加 1 点亲密度。点一下伙伴也能和它打招呼。游戏里的水果只给小岛伙伴吃哦。</p>'+
@@ -3253,6 +3360,7 @@ window.petHome=(()=>{
    wake();
    switch(el.dataset.pet){
      case 'tab':tab=n;round=null;info='';if(tab<2)ask();else draw();break;
+     case 'nursery':town.nursery(ctx);break;
      case 'town':town.open(ctx);break;
      case 'form':info=town.evolve(pet(),n);save();draw();celebrate();break;
      case 'switch':ctx.v.buddy=n;tab=0;save();ask();break;
