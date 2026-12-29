@@ -46,6 +46,24 @@ with sync_playwright() as pw:
     assert t.evaluate('store.wrong.math.includes('+str(first)+')')
     t.click('#focus-report')
     assert t.locator('#parentScreen').is_visible()
+    t.evaluate('''()=>{
+      const now=Date.now();
+      const past=(seconds,wrongs,rightStreak)=>({updatedAt:new Date(now-1000*seconds).toISOString(),wrongs,rightStreak});
+      const records=Array.from({length:8},(_,i)=>({questionId:i,isCorrect:true,usedSeconds:5}));
+      if(reviewSignals(records.slice(0,7))(0))throw Error('cold start');
+      const slow=reviewSignals([...records,{questionId:9,isCorrect:true,usedSeconds:30}]);
+      if(!slow(9)||slow(1))throw Error('timing');
+      const ranks=[[599,2,0,5],[600,2,0,0],[601,1,0,1],[86400,0,1,2],[86400,0,2,3],[259200,0,2,2],[604800,0,3,2],[1209600,0,4,2]];
+      for(const [age,w,n,expected] of ranks)if(reviewPriority(past(age,w,n),true,now)!==expected)throw Error('review interval');
+      const x=unmasteredItems('math','all')[0];
+      store.qstats.math[x.i]=past(601,3,0);
+      store.days[todayKey()].attempts=9;
+      startTodayLearning();
+      if(curSubject!=='math'||testQueue.length!==1||testQueue[0].i!==x.i||!inScope(x.q))throw Error('daily queue');
+    }''')
+    assert '易错题回顾' in t.inner_text('#qType')
+    answer(True)
+    assert '本轮复习了 1 道题' in t.inner_text('#resultCard')
     t.goto(base+'english/index.html',wait_until='domcontentloaded',timeout=90000)
     t.click('.pet-entry')
     t.click('[data-pet=nursery]')

@@ -3443,6 +3443,10 @@ function renderQuestion(){
   const meta = `${testMode==="term"?gradeLabel(termGrade)+(termHalf===1?"上 · ":"下 · "):""}${testMode==="trip"?"🐳 "+voyageStops[voyageState().stage][0]+" · ":""}${q.gradeMin===7?"进阶选学 · ":""}${q.level||"基础"}${(q.tags&&q.tags[0])? " · "+q.tags[0] : ""}`;
   document.getElementById("qType").textContent =
     `第 ${testIdx+1} / ${testQueue.length} 题 · ${meta}` + (testMode==="wrong"?" · 错题重练":"");
+  if(testMode==='trip'&&item.reviewRank!=null){
+    const reason=['易错题回顾','错题再试','间隔复习','再巩固一次','日常练习','温习'][item.reviewRank];
+    document.getElementById('qType').textContent=reason+' · 第 '+(testIdx+1)+' / '+testQueue.length+' 题';
+  }
   if(testMode==='focus')document.getElementById("qType").textContent=
     (item.prep?'基础回顾':focusRound.retry?'错题订正':'针对练习')+' · '+(item.prep?q.tags?.[0]||q.tag:focusRound.tag)+' · '+(testIdx+1)+'/'+testQueue.length;
   document.getElementById("qText").textContent = q.q;
@@ -3642,6 +3646,7 @@ function showResult(){
     <h2>${msg}</h2>
     ${testMode==="trip"?'<div class="advice">🐳 '+voyageState().pet+' · '+(schoolWins>0&&voyageState().n%3<schoolWins?"解锁新航段！":"继续探索")+'<br>'+voyageStops[voyageState().stage][1]+'</div>':""}
     ${testMode==="term"?termResult():testMode==="isle"?trailResult():""}
+    ${testMode==='trip'&&testQueue.some(x=>x.reviewRank<4)?'<div class="advice">本轮复习了 '+testQueue.filter(x=>x.reviewRank<4).length+' 道题，下一轮会按你的答题记录调整。</div>':''}
     <div class="score">${testCorrect} / ${total}</div>
     <p>答对 ${testCorrect} 题，得到 ${testCorrect} 颗⭐</p>
     ${testMode==='focus'?focusSummary():'<div class="advice">'+advice+'</div>'}
@@ -4642,7 +4647,7 @@ function voyageHome(){
  <div class="voytext"><small>航程 ${cycle} · 第 ${stage+1} 站　${'★'.repeat(n%3)+'☆'.repeat(3-n%3)}</small>
  <h2>${title} ${icon}</h2><div id="whaleLine" aria-live="polite">${line}</div></div></div>
  <div class="voyfoot"><strong>${pet}</strong> · 首次答对 ${3-n%3} 题，${stage===2?'开启下一段航程':'到达下一站'}</div>
- <div class="hub-row"><button class="hub-btn" onclick="smartTrip()">启航练 5 题</button><button class="hub-btn soft" onclick="fieldTrip(0)">🔭 看实景</button></div>`;
+ <div class="hub-row"><button class="hub-btn" onclick="smartTrip()">启航练习 · 最多 5 题</button><button class="hub-btn soft" onclick="fieldTrip(0)">🔭 看实景</button></div>`;
 }
 function whaleTap(b){b=b.firstElementChild;
  const {stage,pet,n}=voyageState();
@@ -4650,16 +4655,54 @@ function whaleTap(b){b=b.firstElementChild;
  document.getElementById('whaleLine').textContent=[pet+' 喷了一朵水花！再摸摸我吧。','藏宝图上有一弯月亮，去看实景吧！','我会守着宝箱，陪你一起解题！'][stage];
  if(b.textContent.endsWith("🐳"))document.getElementById('whaleLine').textContent=voyageStops[stage][1];
 }
+// Session-only scheduling metadata. Never change question IDs or mastery scores.
+function reviewSignals(records){
+ const latest=new Map(),times=[];
+ for(const r of records){
+   latest.set(r.questionId,r);
+   if(r.isCorrect&&r.usedSeconds>=1&&r.usedSeconds<=120)times.push(r.usedSeconds);
+ }
+ times.sort((a,b)=>a-b);
+ const threshold=times.length>=8?Math.max(15,2*times[Math.floor(times.length/2)]):Infinity;
+ return id=>{
+   const r=latest.get(id);
+   return !!(r?.isCorrect&&r.usedSeconds>threshold&&r.usedSeconds<=120);
+ };
+}
+function reviewPriority(st,deliberate,now){
+ const age=now-Date.parse(st?.updatedAt||'');
+ if(!Number.isFinite(age))return 4;
+ if(age>=0&&age<600000)return 5;
+ if(st.wrongs&&!st.rightStreak)return st.wrongs>=2?0:1;
+ const days=[1,1,3,7,14][Math.min(st.rightStreak||0,4)];
+ if(age>=days*86400000)return 2;
+ if(deliberate&&age>=86400000)return 3;
+ return 4;
+}
+function dailyCandidates(k,now){
+ const deliberate=reviewSignals((store.answerRecords||[]).filter(r=>r.subject===k));
+ const buckets=[[],[],[],[],[],[]];
+ for(const x of unmasteredItems(k,'all')){
+   if(!(x.q.gradeMin<=6))continue;
+   const rank=reviewPriority(store.qstats?.[k]?.[x.i],deliberate(x.q.id),now);
+   buckets[rank].push({...x,reviewRank:rank});
+ }
+ return {k,buckets,first:buckets.findIndex(b=>b.length),available:buckets.slice(0,5).reduce((n,b)=>n+b.length,0)};
+}
 function smartTrip(count=5){
- const options=Object.keys(DATA).filter(canAccessSubject).map(k=>{
-   const pool=unmasteredItems(k,'all').filter(x=>x.q.gradeMin<=6);
-   const due=pool.filter(x=>{const st=store.qstats?.[k]?.[x.i];return st?.wrongs&&!st.rightStreak&&Date.now()-Date.parse(st.updatedAt)>600000}).length;
-   const fresh=pool.filter(x=>!store.qstats?.[k]?.[x.i]?.updatedAt).length;
-   return {k,pool,score:Math.min(5,due)*10+Math.min(5,fresh)+Math.random()};
- }).filter(x=>x.pool.length).sort((a,b)=>b.score-a.score);
+ const now=Date.now();
+ const options=Object.keys(DATA).filter(canAccessSubject).map(k=>dailyCandidates(k,now)).filter(o=>o.first>=0);
+ shuffle(options);
+ options.sort((a,b)=>a.first-b.first||Math.min(count,b.buckets[b.first].length)-Math.min(count,a.buckets[a.first].length)||Math.min(count,b.available)-Math.min(count,a.available));
  if(!options.length){document.getElementById('whaleLine').textContent="本组已完成，换个年级或去看实景吧！";return}
- const {k,pool}=options.find(x=>x.pool.length>=5)||options[0];dailyActiveTaskId=null;openSubject(k);
- testQueue=variedQueue(k,pool,count);testMode='trip';testIdx=testCorrect=schoolWins=0;go("testScreen");renderQuestion();
+ const {k,buckets,first}=options[0];
+ const queue=[];
+ for(let rank=first;rank<6&&queue.length<count;rank++){
+   if(!buckets[rank].length||(rank===5&&queue.length))continue;
+   queue.push(...variedQueue(k,buckets[rank],count-queue.length));
+ }
+ dailyActiveTaskId=null;openSubject(k);
+ testQueue=queue;testMode='trip';testIdx=testCorrect=schoolWins=0;go("testScreen");renderQuestion();
 }
 const fieldData=[
  ["The_Earth_seen_from_Apollo_17","地球","NASA / Apollo 17 crew","地球上大片蓝色区域主要是什么？",["海洋","森林","沙漠"],0,"这里是海洋。再找一找，白色的云带在哪里？"],
