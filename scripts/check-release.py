@@ -12,6 +12,13 @@ with sync_playwright() as pw:
     t.goto(base+'index.html',wait_until='domcontentloaded',timeout=90000)
     t.click('.auth-card .sun')
     print(t.evaluate("""()=>{
+      const samples=[];
+      for(const date of ['2026-01-01','2026-01-08'])for(let i=0;i<3;i++)
+        samples.push({subject:'math',tags:['加法'],date,createdAt:date,questionId:'q'+i,isCorrect:date==='2026-01-08'&&i<2});
+      const duplicate={...samples[5],isCorrect:true,createdAt:'2026-01-09',date:'2026-01-09'};
+      const report=skillComparison([duplicate,...samples,{...duplicate,subject:'english'}],'2026-01-14');
+      if(report.weak.length!==1||report.better[0]?.change!==67||report.weak[0].now.n!==3)throw Error('period comparison');
+      if(skillComparison(samples,'2026-01-15').comparable)throw Error('expired record');
       const link=window.XUEBA_COURSE_LINK;
       const {total,linked,unclassified}=link.coverage;
       if(!linked||linked+unclassified!==total)throw Error('link count');
@@ -23,6 +30,8 @@ with sync_playwright() as pw:
       if(weekPractice().length!==7)throw Error('trend');
       return {total,linked,unclassified};
     }"""))
+    assert '明天优先复习' in t.inner_text('#insights')
+    assert t.locator('#insights').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
     t.locator('#parentScreen button').filter(has_text='针对练习').first.click()
     assert t.evaluate("curSubject==='math'&&testQueue.length>0&&testQueue.every(x=>inScope(x.q))")
     def answer(hit):

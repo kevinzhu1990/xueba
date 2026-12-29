@@ -225,6 +225,12 @@
 #focus-summary .focus-note b{color:#087953}
 #focus-summary button{margin-top:12px}
 #focus-report{background:#166aa5}
+#insights{margin:14px 0;background:#edf8ff;border:1px solid #c8e5f7;color:#244767;padding:16px;border-radius:20px;line-height:1.55;text-align:left;font-size:15px;overflow-wrap:anywhere}
+#insights h2{font-size:20px;color:#104575;margin:0}
+#insights h3{font-size:16px;margin:13px 0 4px}
+#insights ul{list-style:none;margin:6px 0;padding:0}
+#insights li{padding:9px 12px;border-radius:12px;background:white;margin:5px 0}
+#insights small{display:block;margin-top:10px;color:#42617b}
 </style>
 <style>
 .island-link{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:10px auto 16px;padding:13px 16px;border-radius:18px;background:linear-gradient(115deg,#006ba8,#007975);color:white;text-decoration:none;font-weight:800;box-shadow:0 4px #005475;max-width:960px;font-size:17px}
@@ -3020,6 +3026,54 @@ function getQuestionBankReport(){
     return {name:DATA[key].name,total:qs.length,knowledge:tags.size,learned:masteredCount(key),repeat:qs.length?Math.round((1-unique/qs.length)*100):0,next};
   });
 }
+function skillComparison(records,today=todayKey()){
+  const day=86400000, end=Date.parse(today), groups=new Map();
+  const rows=records.filter(r=>r&&Object.hasOwn(DATA,r.subject)&&r.questionId&&typeof r.isCorrect==='boolean'&&Array.isArray(r.tags))
+    .sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
+  for(const r of rows){
+    const age=(end-Date.parse(r.date))/day;
+    if(!Number.isInteger(age)||age<0||age>=14)continue;
+    const tag=r.tags[0];
+    if(!tag||['综合练习','知识点','未分类'].includes(tag))continue;
+    const key=JSON.stringify([r.subject,tag]);
+    if(!groups.has(key))groups.set(key,{subject:r.subject,tag,periods:[new Map(),new Map()]});
+    const period=groups.get(key).periods[age<7?0:1];
+    if(!period.has(r.questionId))period.set(r.questionId,r.isCorrect);
+  }
+  const summary=m=>{
+    const hits=[...m.values()].filter(Boolean).length;
+    return {hits,n:m.size,rate:m.size?Math.round(100*hits/m.size):null};
+  };
+  const result=[...groups.values()].map(({subject,tag,periods})=>{
+    const [now,prev]=periods.map(summary);
+    return {subject,tag,now,prev,change:now.n>=3&&prev.n>=3?now.rate-prev.rate:null};
+  });
+  return {
+    weak:result.filter(x=>x.now.n>=3&&x.now.rate<70).sort((a,b)=>a.now.rate-b.now.rate),
+    better:result.filter(x=>x.change>0).sort((a,b)=>b.change-a.change),
+    comparable:result.some(x=>x.change!==null)
+  };
+}
+function parentInsights(){
+  const report=skillComparison(store.answerRecords||[]);
+  const name=x=>reportText(DATA[x.subject].name+' · '+x.tag);
+  const weak=report.weak.slice(0,3).map(x=>'<li>'+name(x)+'<br>首次答对 '+x.now.hits+' / '+x.now.n+' 题</li>').join('');
+  const better=report.better.slice(0,3).map(x=>'<li>'+name(x)+'<br>前 7 天 '+x.prev.hits+'/'+x.prev.n+' → 近 7 天 '+x.now.hits+'/'+x.now.n+'，提高 '+x.change+' 个百分点</li>').join('');
+  const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
+  const tasks=Object.keys(DATA).filter(canAccessSubject).flatMap(k=>dailyCandidates(k,tomorrow.getTime()).buckets.slice(0,4).flat().map(x=>({...x,k})))
+    .sort((a,b)=>a.reviewRank-b.reviewRank).slice(0,5);
+  const counts=new Map();
+  for(const {k,q} of tasks){
+    const label=DATA[k].name+' · '+(q.tags?.[0]||q.tag||'基础练习');
+    counts.set(label,(counts.get(label)||0)+1);
+  }
+  const plan=[...counts].map(([key,n])=>'<li>'+reportText(key)+'　'+n+' 题</li>').join('');
+  return '<section id="insights"><h2>近两周学习观察</h2>'+
+    '<h3>🌱 正在进步</h3>'+(better?'<ul>'+better+'</ul>':report.comparable?'可比较的知识点暂未出现正确率提升。':'同一知识点在两周内各练满 3 道不同题目后，再比较进步。')+
+    '<h3>🔎 近 7 天建议巩固</h3>'+(weak?'<ul>'+weak+'</ul>':'暂未发现练满 3 道不同题且首次正确率低于 70% 的知识点。')+
+    '<h3>📅 明天优先复习</h3>'+(plan?'<ul>'+plan+'</ul>预计到明天此时可先复习这 '+tasks.length+' 题，计入每日目标。':'暂时没有到期题，明天可从日常练习开始。')+
+    '<small>按已保存的记录统计。每个 7 天内，同一道题只看第一次作答。复习建议会随新答题记录更新。</small></section>';
+}
 function renderParent(){
   const report = getParentReport();
   const stats = report.stats;
@@ -3086,6 +3140,7 @@ function renderParent(){
       <thead><tr><th>孩子</th><th>年级</th><th>今日</th><th>正确率</th><th>星星</th><th>薄弱点</th></tr></thead>
       <tbody>${childOverview || "<tr><td colspan=\"6\">还没有孩子档案</td></tr>"}</tbody>
     </table>`:""}
+    ${parentInsights()}
     <div class="parent-summary">
       <div class="parent-box"><b>${totalAttempts}</b><span>总答题</span></div>
       <div class="parent-box"><b>${avgRate}%</b><span>总正确率</span></div>
