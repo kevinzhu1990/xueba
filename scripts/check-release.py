@@ -19,6 +19,12 @@ with sync_playwright() as pw:
       const report=skillComparison([duplicate,...samples,{...duplicate,subject:'english'}],'2026-01-14');
       if(report.weak.length!==1||report.better[0]?.change!==67||report.weak[0].now.n!==3)throw Error('period comparison');
       if(skillComparison(samples,'2026-01-15').comparable)throw Error('expired record');
+      const days=Array.from({length:7},(_,i)=>({date:'01-0'+(i+1),n:0,hits:0,rate:'—'}));
+      if(weeklyView([],days).includes('<svg'))throw Error('empty chart');
+      days[0]={date:'01-01',n:1,hits:0,rate:'0%'};
+      days[2]={date:'01-03',n:3,hits:3,rate:'100%'};
+      const sample=weeklyView(report.skills,days);
+      if(!sample.includes('75%')||sample.includes('<line ')||!sample.includes('样本不足'))throw Error('weekly chart');
       const link=window.XUEBA_COURSE_LINK;
       const {total,linked,unclassified}=link.coverage;
       if(!linked||linked+unclassified!==total)throw Error('link count');
@@ -73,6 +79,11 @@ with sync_playwright() as pw:
     assert '易错题回顾' in t.inner_text('#qType')
     answer(True)
     assert '本轮复习了 1 道题' in t.inner_text('#resultCard')
+    t.evaluate('openParentDashboard()')
+    assert t.locator('#insights svg').count()==1
+    t.locator('.heat summary').first.click()
+    assert t.locator('.heat[open]').count()==1
+    assert t.locator('#insights').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
     t.goto(base+'english/index.html',wait_until='domcontentloaded',timeout=90000)
     t.click('.pet-entry')
     t.click('[data-pet=nursery]')

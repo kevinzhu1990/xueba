@@ -231,6 +231,17 @@
 #insights ul{list-style:none;margin:6px 0;padding:0}
 #insights li{padding:9px 12px;border-radius:12px;background:white;margin:5px 0}
 #insights small{display:block;margin-top:10px;color:#42617b}
+#insights .week-stats,#insights .heat-grid{display:grid;gap:6px;margin:10px 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#insights .week-stats{grid-template-columns:repeat(3,1fr);text-align:center;font-size:13px}
+.week-stats div,.heat{padding:10px 5px;background:white;border-radius:12px}
+.week-stats b{display:block;color:#0565a2;font-size:21px}
+.heat-grid{align-items:start}
+.heat{font-size:13px;padding:10px;background:#e1e7ee}
+.heat b{display:block;margin-top:4px}
+.heat.h1{background:#ffe3cf;color:#863e13}
+.heat.h2{background:#fff2bc;color:#694e0e}
+.heat.h3{background:#c6f4e3;color:#0b5747}
+#insights summary{cursor:pointer}
 </style>
 <style>
 .island-link{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:10px auto 16px;padding:13px 16px;border-radius:18px;background:linear-gradient(115deg,#006ba8,#007975);color:white;text-decoration:none;font-weight:800;box-shadow:0 4px #005475;max-width:960px;font-size:17px}
@@ -3049,10 +3060,31 @@ function skillComparison(records,today=todayKey()){
     return {subject,tag,now,prev,change:now.n>=3&&prev.n>=3?now.rate-prev.rate:null};
   });
   return {
+    skills:result.filter(x=>x.now.n).sort((a,b)=>a.now.rate-b.now.rate),
     weak:result.filter(x=>x.now.n>=3&&x.now.rate<70).sort((a,b)=>a.now.rate-b.now.rate),
     better:result.filter(x=>x.change>0).sort((a,b)=>b.change-a.change),
     comparable:result.some(x=>x.change!==null)
   };
+}
+function weeklyView(skills,days=weekPractice()){
+  const total=days.reduce((n,d)=>n+d.n,0), hits=days.reduce((n,d)=>n+d.hits,0);
+  const active=days.filter(d=>d.n).length;
+  const points=days.map((d,i)=>d.n?[22+44*i,93-70*d.hits/d.n]:null);
+  const chart=points.map((pt,i)=>{
+    const prev=points[i-1],x=22+44*i;
+    const line=pt&&prev?'<line x1="'+prev[0]+'" y1="'+prev[1]+'" x2="'+x+'" y2="'+pt[1]+'" stroke="#00897b" stroke-width="3"/>':'';
+    return line+(pt?'<circle cx="'+x+'" cy="'+pt[1]+'" r="4" fill="#00897b"/><text x="'+x+'" y="'+(pt[1]-9)+'">'+days[i].rate+'</text>':'')+
+      '<text x="'+x+'" y="113">'+days[i].date.slice(3)+'日</text>';
+  }).join('');
+  const tiles=skills.map(x=>{
+    const n=x.now.n,r=x.now.rate,level=n<3?0:r<70?1:r<85?2:3;
+    return '<details class="heat h'+level+'"><summary>'+reportText(DATA[x.subject].name+' · '+x.tag)+'<b>'+['样本不足','需巩固','练习中','较稳定'][level]+' · '+x.now.hits+'/'+n+'</b></summary>首次正确率 '+r+'%'+(x.prev.n?'，前 7 天答对 '+x.prev.hits+'/'+x.prev.n+' 题':'，前 7 天无记录')+'</details>';
+  });
+  return '<h2>学习周报</h2><small>'+days[0].date+' 至 '+days[6].date+' · 含今天，全部作答计入</small>'+
+    '<div class="week-stats"><div><b>'+active+'</b>练习天数</div><div><b>'+total+'</b>答题次数</div><div><b>'+(total?Math.round(100*hits/total)+'%':'—')+'</b>正确率</div></div>'+
+    '<h3>每日正确率</h3>'+(total?'<svg viewBox="0 0 308 120" role="img" aria-label="近七天每日正确率，详细数据见下方答题记录" style="display:block;width:100%;background:white;border-radius:12px;font-size:11px;text-anchor:middle;fill:#224963"><path d="M10 23H298M10 58H298M10 93H298" stroke="#dceaf6"/>'+chart+'</svg><small>空白日期没有作答记录。</small>':'本周还没有作答记录。')+
+    '<h3>知识点热力图</h3>'+(tiles.length?'<small>点开查看上周表现。每题只计近 7 天首次作答，少于 3 题暂不分级。</small><div class="heat-grid">'+tiles.slice(0,6).join('')+'</div>'+
+      (tiles.length>6?'<details><summary>展开其余 '+(tiles.length-6)+' 个知识点</summary><div class="heat-grid">'+tiles.slice(6).join('')+'</div></details>':''):'完成带知识点的练习后，这里会显示学习情况。');
 }
 function parentInsights(){
   const report=skillComparison(store.answerRecords||[]);
@@ -3068,7 +3100,7 @@ function parentInsights(){
     counts.set(label,(counts.get(label)||0)+1);
   }
   const plan=[...counts].map(([key,n])=>'<li>'+reportText(key)+'　'+n+' 题</li>').join('');
-  return '<section id="insights"><h2>近两周学习观察</h2>'+
+  return '<section id="insights">'+weeklyView(report.skills)+'<h2 style="margin-top:18px">近两周学习观察</h2>'+
     '<h3>🌱 正在进步</h3>'+(better?'<ul>'+better+'</ul>':report.comparable?'可比较的知识点暂未出现正确率提升。':'同一知识点在两周内各练满 3 道不同题目后，再比较进步。')+
     '<h3>🔎 近 7 天建议巩固</h3>'+(weak?'<ul>'+weak+'</ul>':'暂未发现练满 3 道不同题且首次正确率低于 70% 的知识点。')+
     '<h3>📅 明天优先复习</h3>'+(plan?'<ul>'+plan+'</ul>预计到明天此时可先复习这 '+tasks.length+' 题，计入每日目标。':'暂时没有到期题，明天可从日常练习开始。')+
@@ -3922,7 +3954,7 @@ function weekPractice(){
     const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
     const day=store.days?.[key]||store.dailyStats?.[key]||{};
     const n=Number(day.attempts||day.total||0);
-    return {date:key.slice(5),n,rate:n?Math.round(100*(day.correct||0)/n)+'%':'—'};
+    return {date:key.slice(5),n,hits:Number(day.correct||0),rate:n?Math.round(100*(day.correct||0)/n)+'%':'—'};
   });
 }
 function weakQueue(subject,tag){
